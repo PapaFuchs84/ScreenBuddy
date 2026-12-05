@@ -7,6 +7,7 @@
 #include <httplib.h>
 
 #include "app.h"
+#include "football.h"
 #include "bf6.h"
 #include "friends.h"
 #include "ha.h"
@@ -155,6 +156,13 @@ bool SettingsServer::start() {
         json_reply(res, {{"config", config::public_view(cfg)}, {"version", VERSION}, {"discord_ready", app.discord_ready()},
                          {"screen", {w, h}}, {"first_run", !cfg["ui"].value("setup_done", false)},
                          {"active", app.active_pages()}, {"config_file", u8(app.cfg_path())}});
+    });
+    svr.Get("/api/football/teams", [](const httplib::Request& req, httplib::Response& res) {
+        const auto league=trim(req.get_param_value("league"));
+        if(league!="bl1"&&league!="bl2"&&league!="bl3") return json_reply(res,{{"ok",false},{"error","Liga muss bl1, bl2 oder bl3 sein"}},400);
+        const auto teams=football::fetch_teams(league,football::season_for(std::time(nullptr)));
+        ojson result=ojson::array();for(const auto&t:teams)result.push_back({{"team_id",t.id},{"name",t.name},{"short_name",t.short_name}});
+        json_reply(res,{{"ok",!teams.empty()},{"league",league},{"season",football::season_for(std::time(nullptr))},{"teams",std::move(result)}});
     });
     svr.Post("/api/config", [&app](const httplib::Request& req, httplib::Response& res) {
         ojson merged;

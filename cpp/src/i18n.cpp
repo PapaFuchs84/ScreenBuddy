@@ -38,6 +38,11 @@ static const std::unordered_map<std::string, std::string>& en() {
         {"Freunde", "Friends"},
         {"Battlefield 6 · Rangliste", "Battlefield 6 · Leaderboard"},
         {"Blog-Updates", "Blog updates"},
+        {"Fußball", "Football"},
+        {"Nächstes Spiel", "Next match"}, {"Weitere Spiele", "Upcoming matches"},
+        {"Läuft auf", "On TV"}, {"voraussichtlich", "expected"}, {"keine Angabe", "not available"},
+        {"Tabelle", "Table"}, {"Ticker", "Ticker"}, {"LIVE", "LIVE"},
+        {"Keine Spiele gefunden", "No matches found"}, {"Fußball-Favoriten in den Einstellungen wählen", "Choose football favourites in settings"},
         // Streaming-Neustarts (TMDB)
         {"Neu bei Streaming", "New on streaming"},
         {"Kein Key", "No key"},

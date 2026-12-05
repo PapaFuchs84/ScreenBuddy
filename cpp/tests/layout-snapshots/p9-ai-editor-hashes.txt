@@ -1,2 +1,2 @@
-custom-editor-ai.de 4beef30fb96a4c03
-custom-editor-ai.en a4d2ff5a27d101cd
+custom-editor-ai.de 16b19d30c8b1165e
+custom-editor-ai.en 614ffcdb996fcf12

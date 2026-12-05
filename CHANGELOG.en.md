@@ -4,6 +4,10 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+- New: **Football** page with favourite clubs: next match with live score and scorers, upcoming matches, table, expected broadcaster. Data from OpenLigaDB (ODbL 1.0), no login.
+
 ## [2.15.2] - 2026-11-26
 
 **Test status 2.15.2:** C++ suites without failures: fl-tests 3581 (AI status 303), fl-layout-ui-tests 1877, fl-custom-view-tests 2144, fl-plugin-snapshot-tests 2101, fl-builtin-snapshot-tests 4221 images, fl-hardware-hud-tests 184. Not tested: AI Status live on display/Companion.

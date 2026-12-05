@@ -17,11 +17,12 @@
 #include "secure.h"
 #include "theme.h"
 #include "tmdb_logic.h"
+#include "football.h"
 #include "util.h"
 
 namespace fl::config {
 
-const std::vector<std::string> PAGES = {"system", "friends", "discord", "bf6", "rss", "streaming", "homeassistant", "spotify", "ai"};
+const std::vector<std::string> PAGES = {"system", "friends", "discord", "bf6", "rss", "streaming", "football", "homeassistant", "spotify", "ai"};
 
 bool is_page_key(const std::string& k) {
     if (std::count(PAGES.begin(), PAGES.end(), k)) return true;
@@ -62,6 +63,7 @@ const ojson& defaults() {
         // providers = Zeilen „ID|Name“ (TMDB-Provider-IDs); refresh_minutes mindestens 60 (Cache 1 h)
         j["streaming"] = {{"enabled", false}, {"title", "Neu bei Streaming"}, {"api_key", ""}, {"region", ""},
                           {"providers", tmdb::default_provider_lines()}, {"max_items", 5}, {"refresh_minutes", 60}};
+        j["football"] = {{"enabled", false}, {"title", "Fußball"}, {"favourites", ojson::array()}};
         j["homeassistant"] = {{"enabled", false}, {"title", "Home Assistant"}, {"url", ""}, {"token", ""},
                               {"entities", ojson::array()}};
         j["spotify"] = {{"enabled", false}, {"title", "Spotify"}, {"client_id", ""}, {"amp", true}, {"amp_color", "level"}};
@@ -299,6 +301,10 @@ static ojson coerce(const std::string& sec, const std::string& key, const ojson&
             }
             return out;
         }
+        if (k == Key{"football", "favourites"}) {
+            auto parsed=football::parse_favourites(value); if(!parsed.valid) throw std::invalid_argument("Ungültige Fußball-Favoriten / invalid football favourites");
+            return football::favourite_lines(parsed.values);
+        }
         std::vector<std::string> out;
         const size_t cap = k == Key{"homeassistant", "entities"} ? 4 : k == Key{"friends", "aliases"} ? 200 : 50;
         for (auto& x : value) {
@@ -460,6 +466,7 @@ static const std::map<std::string, std::string> HEADERS = {
     {"bf6", "Battlefield-6-Rangliste (EA-IDs, Konsole mit Suffix @psn / @xbox)"},
     {"rss", "Blog-Updates (RSS)"},
     {"streaming", "Streaming-Neustarts (TMDB-Key, Region, Anbieter als ID|Name; Quelle TMDB/JustWatch)"},
+    {"football", "Fußball (OpenLigaDB; Favoriten als Liga|Team-ID|Name)"},
     {"companion", "Companion-App (Android) im Heimnetz: WebSocket über TLS, Kopplung per QR-Code; Kopplungen in companion.json"},
     {"ui", "Einstellungsoberfläche (läuft nur lokal auf diesem PC)"},
 };

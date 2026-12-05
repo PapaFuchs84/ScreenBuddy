@@ -2,6 +2,7 @@
 #include "render_hardware_hud.h"
 // © 2026 FuchsLabs
 #include "app.h"
+#include "football.h"
 #include "frame_pacing.h"
 #include <windows.h>
 #include <timeapi.h>
@@ -255,6 +256,7 @@ struct App::RendererSet {
     render::Bf6Renderer bf6;
     render::RssRenderer rss;
     render::StreamRenderer stream;
+    render::FootballRenderer football;
     render::SysRenderer system;
     render::HaRenderer ha;
     render::SpotifyRenderer spotify;
@@ -265,6 +267,7 @@ struct App::RendererSet {
           bf6(w, h, cfg["bf6"].value("title", "Battlefield 6 · Rangliste")),
           rss(w, h, cfg["rss"].value("title", "Blog-Updates")),
           stream(w, h, cfg["streaming"].value("title", "Neu bei Streaming")),
+          football(w,h,cfg["football"].value("title","Fußball")),
           system(w, h, cfg["system"].value("title", "System"), cfg["system"].value("net_unit", "bit")),
           ha(w, h, cfg["homeassistant"].value("title", "Home Assistant")),
           spotify(w, h, cfg["spotify"].value("title", "Spotify")), ai(w,h) {}
@@ -362,6 +365,9 @@ App::App(ojson cfg, std::filesystem::path cfg_path, std::unique_ptr<Output> out,
     if (b(cfg_["streaming"], "enabled") && !preview_dir_)
         streaming_ = std::make_unique<tmdb::TmdbFeed>(cfg_["streaming"], cfg_["ui"].value("language", "de"),
                                                       cfg_path_.parent_path() / L"cache" / L"tmdb-logos");
+    auto football_favourites=football::parse_favourites(cfg_["football"].value("favourites",ojson::array()));
+    if(b(cfg_["football"],"enabled")&&!preview_dir_&&football_favourites.valid&&!football_favourites.values.empty())
+        football_=std::make_unique<football::Feed>(std::move(football_favourites.values));
     if (b(sy,"enabled",true) || b(cfg_["game_mode"],"enabled")) {
         auto settings=sy;if(b(cfg_["game_mode"],"enabled"))settings["ping_target"]=cfg_["game_mode"]["ping_target"];
         sys_=std::make_unique<sysinfo::SysMonitor>(settings);
@@ -571,6 +577,7 @@ std::optional<Image> App::page_preview(const std::string& key,const nlohmann::js
     if(key=="ai") {ai::Model sample;return rs.ai.render_arranged(sample.snapshot(CLOCK),*parsed.overlay,0,CLOCK).image;}
     if(key=="rss") return rs.rss.render_arranged(posts(i18n::lang()),CLOCK,*parsed.overlay,0,CLOCK).image;
     if(key=="streaming") {auto logos=stream_logos();return rs.stream.render_arranged(tmdb::State::Ok,stream(),CLOCK,*parsed.overlay,0,CLOCK,&logos).image;}
+    if(key=="football") return rs.football.render_arranged({},*parsed.overlay,CLOCK).image;
     if(key=="bf6") return rs.bf6.render_arranged(players(),CLOCK,*parsed.overlay,0,CLOCK).image;
     if(key=="friends") return rs.friends.render_friends_arranged(render::samples::friends(),true,"",*parsed.overlay,0,CLOCK).image;
     if(key=="discord") return rs.discord.render_friends_arranged(render::samples::friends(),true,"",*parsed.overlay,0,CLOCK).image;
@@ -641,6 +648,7 @@ std::optional<Image> App::custom_preview(const custom::View& view,const std::str
         }
         if(tile.source=="rss") data["count"]=posts(i18n::lang()).size();
         if(tile.source=="streaming") data["count"]=stream().size();
+        if(tile.source=="football") data["count"]=football_?football_->snapshot().matches.size():0;
         if(tile.source=="bf6") data["count"]=players().size();
         if(tile.source=="friends" || tile.source=="discord") data["count"]=render::samples::friends().size();
         if(tile.source=="spotify") {auto snap=render::samples::spotify();data={{"playing",snap.playing},{"title",snap.title},{"artist",snap.artist}};}
@@ -648,6 +656,7 @@ std::optional<Image> App::custom_preview(const custom::View& view,const std::str
         if(tile.source=="system") return rs.system.render_arranged(system(),*overlay,CLOCK).image;
         if(tile.source=="rss") return rs.rss.render_arranged(posts(i18n::lang()),CLOCK,*overlay,0,CLOCK).image;
         if(tile.source=="streaming") {auto logos=stream_logos();return rs.stream.render_arranged(tmdb::State::Ok,stream(),CLOCK,*overlay,0,CLOCK,&logos).image;}
+        if(tile.source=="football") return rs.football.render_arranged(football_?football_->snapshot():football::Snapshot{},*overlay,CLOCK).image;
         if(tile.source=="bf6") return rs.bf6.render_arranged(players(),CLOCK,*overlay,0,CLOCK).image;
         if(tile.source=="friends") return rs.friends.render_friends_arranged(render::samples::friends(),true,"",*overlay,0,CLOCK).image;
         if(tile.source=="discord") return rs.discord.render_friends_arranged(render::samples::friends(),true,"",*overlay,0,CLOCK).image;
@@ -675,6 +684,7 @@ App::~App() {
     if (bf6_) bf6_->stop();
     if (rss_) rss_->stop();
     if (streaming_) streaming_->stop();
+    if (football_) football_->stop();
     if (game_) game_->stop();
     if (sys_) sys_->stop();
 }
@@ -762,6 +772,7 @@ std::vector<std::string> App::active_pages(bool companion, const std::vector<std
                                         {"bf6", bf6_ != nullptr},
                                         {"rss", rss_ != nullptr},
                                         {"streaming", streaming_ != nullptr},
+                                        {"football", b(cfg_["football"],"enabled")},
                                         {"homeassistant", ha_ != nullptr}, {"spotify", spotify_ != nullptr}};
     std::vector<std::string> out;
     bool network = dp_.value("output", "serial") == "network";
@@ -1125,6 +1136,11 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                         auto drawn=rs.stream.render_arranged(snap.state,snap.items,snap.updated,*arrangement,0,0,&snap.logos);custom::TileDraw out{std::move(drawn.image)};auto rows=touch::stream_rows(snap.items);
                         for(const auto& target:drawn.targets)if(target.item<rows.size())out.targets.push_back({target.rect_px,rows[target.item],{}});return out;
                     }
+                    if(tile.source=="football" && football_) {
+                        auto snap=football_->snapshot();
+                        if(!custom::visible(tile,{{"count",snap.matches.size()},{"ready",snap.updated>0}})) return {};
+                        return custom::TileDraw{rs.football.render_arranged(snap,*arrangement).image};
+                    }
                     if(tile.source=="bf6" && bf6_) {
                         auto players=bf6_->players();auto updated=bf6_->updated();
                         if(!custom::visible(tile,{{"count",players.size()},{"ready",updated.has_value()}})) return {};
@@ -1413,6 +1429,12 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                 };
             }
             out.push_back(std::move(pe));
+        } else if (key == "football") {
+            const auto snap=football_?football_->snapshot():football::Snapshot{};
+            auto selected=builtin_layouts_->get(key,device);auto arrangement=selected.overlay;
+            if(arrangement&&r.football.uses_arrangement(*arrangement))
+                out.push_back({key,1,[snap,arrangement](int,RendererSet& rs){return rs.football.render_arranged(snap,*arrangement).image;}});
+            else out.push_back({key,1,[snap](int,RendererSet& rs){return rs.football.render(snap);}});
         } else if (key == "streaming") {
             auto snap = streaming_->snapshot();
             auto selected=builtin_layouts_->get(key,device);
@@ -2270,6 +2292,7 @@ void App::run() {
     if (bf6_) bf6_->start(dirty);
     if (rss_) rss_->start(dirty);
     if (streaming_) streaming_->start(dirty);
+    if (football_) football_->start(dirty);
     if (ha_) ha_->start();
     if (spotify_) spotify_->start();
     if (meter_) meter_->start();
@@ -2613,6 +2636,7 @@ void App::run() {
     if (bf6_) bf6_->stop();
     if (rss_) rss_->stop();
     if (streaming_) streaming_->stop();
+    if (football_) football_->stop();
     if (game_) game_->stop();
     if (sys_) sys_->stop();
     if (out_) {

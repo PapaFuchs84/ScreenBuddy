@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Seite football: football.cpp (OpenLigaDB, Abrufregeln), render_football.cpp, ui_page_football.cpp, /api/football/teams, fl-football-tests.
+
 ## 2.15.2 – 2026-11-26
 
 - KI-Status: Standardansicht mit einheitlicher oberer Leiste (AiRenderer::render ruft Renderer::header), Regressionstest in ai_status_tests.
