@@ -38,6 +38,7 @@ namespace fl {
 namespace bf6 { class Bf6Stats; }
 namespace rss { class RssFeeds; }
 namespace tmdb { class TmdbFeed; }
+namespace football { class Feed; }
 namespace sysinfo { class SysMonitor; }
 namespace discord { class DiscordFeed; }
 namespace friends { class FriendsHub; }
@@ -283,6 +284,7 @@ private:
     std::unique_ptr<ai::Service> ai_;
     std::unique_ptr<rss::RssFeeds> rss_;
     std::unique_ptr<tmdb::TmdbFeed> streaming_;
+    std::unique_ptr<football::Feed> football_;
     std::unique_ptr<sysinfo::SysMonitor> sys_;
     std::unique_ptr<game::Runtime> game_;
     std::unique_ptr<discord::DiscordFeed> discord_;

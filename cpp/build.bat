@@ -25,6 +25,7 @@ if errorlevel 1 set "CMAKE=C:\Program Files (x86)\Microsoft Visual Studio\2022\B
 "%BUILD_DIR%\fl-device-profile-tests.exe" || goto :fail
 "%BUILD_DIR%\fl-tests.exe" || goto :fail
 "%BUILD_DIR%\fl-tmdb-tests.exe" || goto :fail
+"%BUILD_DIR%\fl-football-tests.exe" || goto :fail
 "%BUILD_DIR%\fl-plugin-tests.exe" || goto :fail
 "%BUILD_DIR%\fl-plugin-zones-tests.exe" || goto :fail
 "%BUILD_DIR%\fl-builtin-catalog-tests.exe" || goto :fail

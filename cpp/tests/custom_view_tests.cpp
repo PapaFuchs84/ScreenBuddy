@@ -80,7 +80,7 @@ int main() try {
             if(!drawn.targets.empty()){drawn.targets.front().action();CHECK(switched);}
         }
     }
-    CHECK(config::defaults()["display"]["pages"]==ojson(config::PAGES));CHECK(config::PAGES==std::vector<std::string>({"system","friends","discord","bf6","rss","streaming","homeassistant","spotify","ai"}));
+    CHECK(config::defaults()["display"]["pages"]==ojson(config::PAGES));CHECK(config::PAGES==std::vector<std::string>({"system","friends","discord","bf6","rss","streaming","football","homeassistant","spotify","ai"}));
     gfx_init();SysSnapshot snap;snap.cpu_pct=42;snap.ram_pct=23;
     render::SysRenderer renderer(480,320,"System","bit");
     auto draw=[&](const custom::Layout& layout,std::optional<SysSnapshot> data) {

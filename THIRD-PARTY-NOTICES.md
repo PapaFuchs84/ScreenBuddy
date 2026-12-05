@@ -58,6 +58,10 @@ ScreenBuddy ruft nur auf Wunsch des Nutzers und mit dessen eigenen Zugangsdaten 
 - TMDB API v3 (api.themoviedb.org, Key des Nutzers) für die Seite „Streaming-Neustarts“ – TMDB API Terms of Use. **This product uses the TMDB API but is not endorsed or certified by TMDB.** Anbieterdaten (Watch Providers): **JustWatch**. Es werden Titel, Datum und die Anbieter-Logos angezeigt (Bilder von `image.tmdb.org`, geliefert von TMDB/JustWatch; einmal geladen und lokal unter `cache/tmdb-logos/` zwischengespeichert, Rückfall: Kürzel). Die Anbieter-Logos sind Marken bzw. geschützte Zeichen der jeweiligen Anbieter und werden nur zur Kennzeichnung des Dienstes gezeigt. Das offizielle TMDB-Logo ist noch nicht eingebunden (Textnachweis)
 - RSS-/Atom-Feeds, die der Nutzer einträgt (z. B. heise.de) – Rechte liegen bei den jeweiligen Verlagen; es werden nur Titel angezeigt
 
+## OpenLigaDB
+
+OpenLigaDB (api.openligadb.de) supplies data for the optional Football page under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Attribution: “Data: OpenLigaDB (ODbL 1.0)” / “Daten: OpenLigaDB (ODbL 1.0)”. The app retrieves match, team and table data only; team crests and icons are never loaded.
+
 ## Marken
 
 TMDB, JustWatch, Netflix, Prime Video, Disney+, Apple TV+, WOW, RTL+, Battlefield, EA, Discord, Steam, Xbox, PlayStation, Windows, Segoe und Bahnschrift sind Marken bzw. geschützte Namen ihrer jeweiligen Inhaber. FuchsLabs steht in keiner Verbindung zu ihnen und wird von ihnen nicht unterstützt. Name und Fuchs-Logo „FuchsLabs“ sind von einer Open-Source-Lizenz des Codes ausgenommen.

@@ -17,11 +17,12 @@
 #include "secure.h"
 #include "theme.h"
 #include "tmdb_logic.h"
+#include "football.h"
 #include "util.h"
 
 namespace fl::config {
 
-const std::vector<std::string> PAGES = {"system", "friends", "discord", "bf6", "rss", "streaming", "homeassistant", "spotify", "ai"};
+const std::vector<std::string> PAGES = {"system", "friends", "discord", "bf6", "rss", "streaming", "football", "homeassistant", "spotify", "ai"};
 
 bool is_page_key(const std::string& k) {
     if (std::count(PAGES.begin(), PAGES.end(), k)) return true;
@@ -62,6 +63,7 @@ const ojson& defaults() {
         // providers = Zeilen „ID|Name“ (TMDB-Provider-IDs); refresh_minutes mindestens 60 (Cache 1 h)
         j["streaming"] = {{"enabled", false}, {"title", "Neu bei Streaming"}, {"api_key", ""}, {"region", ""},
                           {"providers", tmdb::default_provider_lines()}, {"max_items", 5}, {"refresh_minutes", 60}};
+        j["football"] = {{"enabled", false}, {"title", "Fußball"}, {"favourites", ojson::array()}};
         j["homeassistant"] = {{"enabled", false}, {"title", "Home Assistant"}, {"url", ""}, {"token", ""},
                               {"entities", ojson::array()}};
         j["spotify"] = {{"enabled", false}, {"title", "Spotify"}, {"client_id", ""}, {"amp", true}, {"amp_color", "level"}};
@@ -179,6 +181,14 @@ ojson load(const std::filesystem::path& path) {
             if (p.is_string() && is_page_key(p.get<std::string>()) &&
                 !std::count(pages.begin(), pages.end(), p.get<std::string>()))
                 pages.push_back(p.get<std::string>());
+    // Neue Seite „Fußball“: bestehende Sichtbarkeitslisten kennen sie nicht und würden sie sonst nie zeigen
+    // (sie bleibt trotzdem aus, bis football.enabled gesetzt und ein Verein gewählt ist).
+    if (!std::count(pages.begin(), pages.end(), "football"))
+        for (auto [sec, key] : {std::pair{"display", "visible_pages"}, std::pair{"companion", "pages"}}) {
+            auto& list = cfg[sec][key];
+            if (list.is_array() && !list.empty() && std::find(list.begin(), list.end(), ojson("football")) == list.end())
+                list.push_back("football");
+        }
     for (auto& p : PAGES)
         if (!std::count(pages.begin(), pages.end(), p)) pages.push_back(p);
     cfg["display"]["pages"] = pages;
@@ -298,6 +308,10 @@ static ojson coerce(const std::string& sec, const std::string& key, const ojson&
                 out.push_back(std::to_string(p.id) + (name.empty() ? "" : "|" + name));
             }
             return out;
+        }
+        if (k == Key{"football", "favourites"}) {
+            auto parsed=football::parse_favourites(value); if(!parsed.valid) throw std::invalid_argument("Ungültige Fußball-Favoriten / invalid football favourites");
+            return football::favourite_lines(parsed.values);
         }
         std::vector<std::string> out;
         const size_t cap = k == Key{"homeassistant", "entities"} ? 4 : k == Key{"friends", "aliases"} ? 200 : 50;
@@ -460,6 +474,7 @@ static const std::map<std::string, std::string> HEADERS = {
     {"bf6", "Battlefield-6-Rangliste (EA-IDs, Konsole mit Suffix @psn / @xbox)"},
     {"rss", "Blog-Updates (RSS)"},
     {"streaming", "Streaming-Neustarts (TMDB-Key, Region, Anbieter als ID|Name; Quelle TMDB/JustWatch)"},
+    {"football", "Fußball (OpenLigaDB; Favoriten als Liga|Team-ID|Name)"},
     {"companion", "Companion-App (Android) im Heimnetz: WebSocket über TLS, Kopplung per QR-Code; Kopplungen in companion.json"},
     {"ui", "Einstellungsoberfläche (läuft nur lokal auf diesem PC)"},
 };

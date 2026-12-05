@@ -20,6 +20,7 @@
 #include "spotify.h"
 #include "plugin_zones.h"
 #include "ai_status.h"
+#include "football.h"
 
 namespace fl::render {
 
@@ -125,6 +126,14 @@ private:
     struct Row { ai::Session session; float y=0, opacity=0; bool present=false; double changed=0; size_t ordinal=1; };
     std::map<std::string,Row> rows_;
     double previous_ = 0;
+};
+
+class FootballRenderer : public Renderer {
+public:
+    FootballRenderer(int w,int h,std::string title) : Renderer(w,h,std::move(title)) {}
+    Image render(const football::Snapshot& snapshot,std::time_t now=0);
+    BuiltinDrawOut render_arranged(const football::Snapshot& snapshot,const builtin::Overlay& overlay,std::time_t now=0);
+    bool uses_arrangement(const builtin::Overlay& overlay) const;
 };
 
 class Bf6Renderer : public Renderer {

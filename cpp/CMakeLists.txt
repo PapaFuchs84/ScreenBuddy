@@ -31,7 +31,7 @@ set(CORE_SOURCES
     src/custom_view.cpp
     src/custom_view_editor.cpp
     src/ui_page_custom_views.cpp
-    src/ai_status.cpp src/ai_usage.cpp src/render_ai.cpp src/ui_page_ai.cpp
+    src/ai_status.cpp src/ai_usage.cpp src/render_ai.cpp src/ui_page_ai.cpp src/football.cpp src/render_football.cpp
     src/builtin_catalog.cpp src/layout_edit.cpp src/ui_layout_grid.cpp src/ui_editor.cpp src/ui_tile_palette.cpp
     src/ui_page_layout.cpp
     src/plugin_schedule.cpp src/device_profile.cpp src/distribution.cpp src/util.cpp src/secure.cpp src/i18n.cpp src/config.cpp src/gfx.cpp src/theme.cpp src/render.cpp src/page_samples.cpp src/page_frame.cpp
@@ -39,7 +39,7 @@ set(CORE_SOURCES
     src/serial_display.cpp src/monitor_display.cpp src/winsetup.cpp src/tray.cpp src/webui.cpp src/app.cpp
     src/installer.cpp src/resources.cpp src/native_settings.cpp src/ui_shell_material.cpp src/touch.cpp src/update.cpp
     src/ui_kit.cpp src/ui_logic.cpp src/ui_pages.cpp src/ui_page_general.cpp src/ui_page_system.cpp src/ui_page_friends.cpp src/ui_page_discord.cpp
-    src/ui_page_bf6.cpp src/ui_page_rss.cpp src/ui_page_streaming.cpp src/ui_page_homeassistant.cpp src/ui_page_spotify.cpp src/ui_page_companion.cpp src/ui_page_plugins.cpp src/ui_page_store.cpp src/ui_page_app.cpp src/ui_page_design.cpp
+    src/ui_page_bf6.cpp src/ui_page_rss.cpp src/ui_page_streaming.cpp src/ui_page_football.cpp src/ui_page_homeassistant.cpp src/ui_page_spotify.cpp src/ui_page_companion.cpp src/ui_page_plugins.cpp src/ui_page_store.cpp src/ui_page_app.cpp src/ui_page_design.cpp
     src/companion.cpp src/companion_server.cpp src/network_display.cpp
     src/plugins.cpp src/plugin_sign.cpp src/plugin_catalog.cpp src/plugin_catalog_net.cpp src/plugin_store.cpp src/plugin_transport.cpp src/plugin_settings.cpp src/plugin_render.cpp src/plugin_zones.cpp third_party/qrcodegen/qrcodegen.cpp)
 
@@ -74,6 +74,11 @@ target_link_options(fl-monitor-tests PRIVATE /MANIFEST:NO)
 add_executable(fl-tmdb-tests tests/tmdb_tests.cpp src/tmdb_logic.cpp)
 target_include_directories(fl-tmdb-tests PRIVATE src)
 target_link_libraries(fl-tmdb-tests PRIVATE nlohmann_json::nlohmann_json)
+
+# OpenLigaDB parsing, policy and renderer smoke checks; no network calls.
+add_executable(fl-football-tests tests/football_tests.cpp)
+target_link_libraries(fl-football-tests PRIVATE flcore)
+target_link_options(fl-football-tests PRIVATE /MANIFEST:NO)
 
 # Schlüssel-Hilfen (offizielle Links, Schritte DE/EN); unter Linux: tests/build-linux.sh
 add_executable(fl-psn-tests tests/psn_tests.cpp src/psn_logic.cpp)

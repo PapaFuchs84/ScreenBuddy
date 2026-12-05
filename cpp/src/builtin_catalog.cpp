@@ -46,8 +46,14 @@ Catalog make(std::string key, Label label, std::vector<BlockSpec> blocks) {
             c.blocks[i].thresholds={{{compact[i],regular[i],{zones::max_area,zones::max_area}}}};
     }
     if(c.key=="ai") for(auto& b:c.blocks) b.thresholds={{{{64,24},{100,42},{zones::max_area,zones::max_area}}}};
+    if(c.key=="football") for(auto& b:c.blocks) b.thresholds={{{{80,24},{120,28},{zones::max_area,zones::max_area}}}};
+    if(c.key=="football") {
+        // Standard: 2 × 2 (nächstes Spiel mit „Läuft auf“ darunter, Tabelle, weitere Spiele, Ticker).
+        c.standard.layout["rows"]={1,1};c.standard.layout["zones"].erase(4);
+        c.standard.blocks[4]["zone"]="zone_0";
+    }
     c.portrait=c.standard;
-    c.enabled=(c.key=="ai" || c.key=="rss" || c.key=="streaming" || c.key=="bf6" || c.key=="friends" || c.key=="discord" || c.key=="system" || c.key=="spotify");
+    c.enabled=(c.key=="ai" || c.key=="rss" || c.key=="streaming" || c.key=="football" || c.key=="bf6" || c.key=="friends" || c.key=="discord" || c.key=="system" || c.key=="spotify");
     c.blocks.insert(c.blocks.end(),tiles.begin(),tiles.end());
     return c;
 }
@@ -102,6 +108,7 @@ const std::vector<Catalog>& catalogs() {
             spec("ai.claude.cost_session",{"Claude · Sitzungskosten","Claude · Session cost"}),spec("ai.codex.tokens_session",{"Codex · Sitzungstokens","Codex · Session tokens"})}),
         make("rss",{"RSS","RSS"},{spec("rss.liste",{"Beiträge","Posts"},false,"post"),spec("rss.hinweis",{"Zustand","Status"},true)}),
         make("streaming",{"Streaming","Streaming"},{spec("streaming.liste",{"Titel","Titles"},false,"title"),spec("streaming.hinweis",{"Zustand","Status"},true)}),
+        make("football",{"Fußball","Football"},{spec("football.next",{"Nächstes Spiel","Next match"},true),spec("football.table",{"Tabelle","Table"}),spec("football.upcoming",{"Weitere Spiele","Upcoming matches"}),spec("football.ticker",{"Ticker","Ticker"}),spec("football.tv",{"Läuft auf","On TV"})}),
         make("bf6",{"BF6","BF6"},{spec("bf6.rangliste",{"Rangliste","Ranking"},false,"player"),spec("bf6.hinweis",{"Zustand","Status"},true)}),
         make("friends",{"Freunde","Friends"},{spec("freunde.liste",{"Freunde","Friends"},false,"profile"),spec("freunde.hinweis",{"Zustand","Status"},true)}),
         make("discord",{"Discord","Discord"},{spec("freunde.liste",{"Freunde","Friends"},false,"profile"),spec("freunde.hinweis",{"Zustand","Status"},true)}),

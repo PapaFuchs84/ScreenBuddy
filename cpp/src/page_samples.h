@@ -12,4 +12,5 @@ std::vector<HaEntity> ha();
 SysSnapshot system();
 ai::Snapshot ai_status();
 std::vector<Post> posts(const std::string& lang = "de");
+football::Snapshot football();   // laufendes Beispielspiel, erfundene Namen
 }  // namespace fl::render::samples

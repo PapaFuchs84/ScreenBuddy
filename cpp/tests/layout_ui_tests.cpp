@@ -495,7 +495,7 @@ static void builtin_editor_tests(const fs::path& root, const builtin::Catalog& c
     const auto file=h.dir/"layouts"/("builtin."+key+".layout.json");
     CHECK(!fs::exists(file));auto apply=h.find<Button>(L"Übernehmen");CHECK(apply && apply->enabled);
     apply->on_click();h.drain();CHECK(!fs::exists(file));CHECK(h.application.builtin_layout_get(key)["layout_revision"]==0);
-    if(key=="system" || key=="spotify" || key=="ai") {
+    if(key=="system" || key=="spotify" || key=="ai" || key=="football") {
         if(key=="spotify") {
             auto invalid=grid->model;invalid.blocks[5]["shown"]=false;grid->on_edit(invalid,{});
             CHECK(plugins::edit::equal(grid->model,original));CHECK(h.toast_text==L"Pflichtblock kann nicht entfernt werden.");

@@ -68,7 +68,7 @@ static void test_config() {
     fs::remove(tmp);
     ojson cfg = config::load(tmp);
     CHECK_EQ(cfg["ui"]["port"].get<int>(), 8765);
-    CHECK_EQ(cfg["display"]["pages"].size(), 9u);
+    CHECK_EQ(cfg["display"]["pages"].size(), 10u);
     ojson in = {{"display", {{"brightness", "250"}, {"theme", "dunkel"}, {"color_bg", "#aabbcc"}}},
                 {"discord", {{"token", "geheim"}, {"guild_ids", {"123456789012345678", " ", "5"}}}},
                 {"rss", {{"feeds", {"a.de", "a.de", " b.de "}}}}};
@@ -146,7 +146,7 @@ static void test_config() {
                                                         {"visible_pages", {"system", "plugin:wetter", "plugin:"}}}}});
     CHECK_EQ(with_plugin["display"]["pages"][0], ojson("plugin:wetter"));
     CHECK_EQ(with_plugin["display"]["pages"][1], ojson("system"));
-    CHECK_EQ(with_plugin["display"]["pages"].size(), 10u);
+    CHECK_EQ(with_plugin["display"]["pages"].size(), 11u);
     CHECK_EQ(with_plugin["display"]["visible_pages"], ojson::array({"system", "plugin:wetter"}));
     CHECK(config::is_page_key("plugin:wetter"));
     CHECK(!config::is_page_key("plugin:"));
@@ -1099,7 +1099,7 @@ static void test_themes() {
     {
         std::set<std::string> dots;
         for (auto& page : ui::create_pages()) if (page->shows_status()) dots.insert(page->info().id);
-        CHECK(dots == std::set<std::string>({"system", "friends", "discord", "bf6", "rss", "streaming", "homeassistant", "spotify", "companion"}));
+        CHECK(dots == std::set<std::string>({"system", "friends", "discord", "bf6", "rss", "streaming", "football", "homeassistant", "spotify", "companion"}));
     }
     // Mitgelieferte Beispiel-Themes (Stil-Anlehnung): gültig und gut lesbar
     for (const char* f : {"cupertino-stil", "material-stil", "fluent-stil"}) {

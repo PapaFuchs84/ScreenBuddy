@@ -1,5 +1,5 @@
-game-mode-editor.de bd6c8b9259dffd28
-game-mode-editor.en 2fa9d2ed071cc732
+game-mode-editor.de 123c0c6b6d388a04
+game-mode-editor.en b522d39c9a469a29
 game-mode-render.de.1520 454899c7dbfea74c
 game-mode-render.de.480 f76c7614eecff11d
 game-mode-render.en.1520 83f98fbde676b8df
