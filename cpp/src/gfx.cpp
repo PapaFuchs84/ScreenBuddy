@@ -10,6 +10,7 @@
 #include <wrl/client.h>
 
 #include <atomic>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <map>
@@ -339,6 +340,104 @@ Image resize(const Image& img, int w, int h) {
     auto mode = (w < img.w && h < img.h) ? WICBitmapInterpolationModeFant : WICBitmapInterpolationModeHighQualityCubic;
     check(sc->Initialize(bmp.Get(), w, h, mode), "Skalierer");
     return image_from(sc.Get());
+}
+
+namespace {
+const Image& takt_scene_source() {
+    static std::once_flag once;
+    static Image scene;
+    std::call_once(once, [] {
+        const auto bytes = res::get(res::TAKTIK_SCENE_JPG);
+        if (auto decoded = decode_image(std::string(bytes))) scene = std::move(*decoded);
+    });
+    return scene;
+}
+
+Image scene_crop(const Image& source, int x, int y, int w, int h, int out_w, int out_h) {
+    if (source.empty() || w < 1 || h < 1 || out_w < 1 || out_h < 1) return {};
+    x = std::clamp(x, 0, source.w - 1); y = std::clamp(y, 0, source.h - 1);
+    w = std::clamp(w, 1, source.w - x); h = std::clamp(h, 1, source.h - y);
+    Image crop(w, h);
+    for (int row = 0; row < h; ++row)
+        std::copy_n(source.px.data() + size_t(y + row) * source.w + x, w, crop.px.data() + size_t(row) * w);
+    return resize(crop, out_w, out_h);
+}
+
+Image scene_cover(const Image& source, int w, int h, float focus_x, float focus_y) {
+    if (source.empty() || w < 1 || h < 1) return {};
+    const double scale = std::max(double(w) / source.w, double(h) / source.h);
+    const int cw = std::clamp(int(std::lround(w / scale)), 1, source.w);
+    const int ch = std::clamp(int(std::lround(h / scale)), 1, source.h);
+    const int x = std::clamp(int(std::lround(focus_x * source.w - cw / 2.0)), 0, source.w - cw);
+    const int y = std::clamp(int(std::lround(focus_y * source.h - ch / 2.0)), 0, source.h - ch);
+    return scene_crop(source, x, y, cw, ch, w, h);
+}
+
+void scene_shade(Image& image, float left_alpha, float middle_alpha = 0, bool top_gradient = false) {
+    for (int y = 0; y < image.h; ++y) for (int x = 0; x < image.w; ++x) {
+        float a = left_alpha;
+        if (top_gradient) a *= std::max(0.f, 1.f - float(y) / std::max(1, image.h) / .45f);
+        else if (middle_alpha >= 0) {
+            const float p = float(x) / std::max(1, image.w);
+            a = p <= .33f ? left_alpha + (middle_alpha - left_alpha) * (p / .33f)
+                          : p >= .55f ? 0.f : middle_alpha * (1.f - (p - .33f) / .22f);
+        }
+        auto& p = image.px[size_t(y) * image.w + x];
+        const unsigned r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+        const unsigned na = unsigned(std::clamp(a, 0.f, 1.f) * 255.f + .5f);
+        const unsigned nr = (r * (255 - na) + 10 * na + 127) / 255;
+        const unsigned ng = (g * (255 - na) + 16 * na + 127) / 255;
+        const unsigned nb = (b * (255 - na) + 22 * na + 127) / 255;
+        p = 0xff000000u | (nr << 16) | (ng << 8) | nb;
+    }
+}
+
+template<class Create>
+const Image& cached_scene(std::map<std::pair<int, int>, Image>& cache, std::mutex& mutex, int w, int h, Create create) {
+    std::lock_guard lock(mutex);
+    auto [it, inserted] = cache.try_emplace({w, h});
+    if (inserted) it->second = create();
+    return it->second;
+}
+}
+
+const Image& taktik_scene_background(int w, int h) {
+    static std::mutex mutex;
+    static std::map<std::pair<int, int>, Image> cache;
+    return cached_scene(cache, mutex, w, h, [=] {
+        auto image = scene_cover(takt_scene_source(), w, h, .665f, .5f);
+        scene_shade(image, .78f, -1.f);
+        return image;
+    });
+}
+
+const Image& taktik_scene_header(int w, int h) {
+    static std::mutex mutex;
+    static std::map<std::pair<int, int>, Image> cache;
+    return cached_scene(cache, mutex, w, h, [=] {
+        const auto& source = takt_scene_source();
+        auto image = scene_crop(source, int(source.w * .08f), int(source.h * .355f), int(source.w * .86f),
+                                std::max(1, int(source.w * .86f * h / std::max(1, w))), w, h);
+        scene_shade(image, .94f, .66f);
+        if (!image.empty()) {
+            const int line = std::clamp(h / 12, 2, 4);
+            for (int y = h - line; y < h; ++y) for (int x = 0; x < w; ++x)
+                image.px[size_t(y) * w + x] = 0xff10181eu;
+            for (int y = h - line; y < h; ++y) for (int x = 0; x < w / 5; ++x)
+                image.px[size_t(y) * w + x] = 0xffff9142u;
+        }
+        return image;
+    });
+}
+
+const Image& taktik_scene_intro(int w, int h) {
+    static std::mutex mutex;
+    static std::map<std::pair<int, int>, Image> cache;
+    return cached_scene(cache, mutex, w, h, [=] {
+        auto image = scene_cover(takt_scene_source(), w, h, .665f, .5f);
+        scene_shade(image, .7f, 0, true);
+        return image;
+    });
 }
 
 Image thumbnail(const Image& img, int max_w, int max_h) {

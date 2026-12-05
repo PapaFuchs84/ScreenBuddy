@@ -29,6 +29,8 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
     // HUD elements go onto a transparent canvas; the dimmed previous page is mixed in below (one packed
     // pass instead of uploading and drawing the full-size bitmap with opacity in software Direct2D).
     Canvas canvas(W,H,1,colors.bg,0);
+    const bool taktik=render::theme().style==fl::theme::Style::Taktik;
+    if(taktik) canvas.image(taktik_scene_intro(W,H),0,0);
     // HUD grid fades in over the dimmed page.
     if(phase.reveal>.7f){   // only once the page is mostly dimmed, so the lines never read as dark scratches
         const Color grid=mixc(colors.bg,colors.primary,.13f*(phase.reveal-.7f)/.3f);
@@ -73,12 +75,12 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
         } else canvas.image(logo_scaled_,logo_x,logo_y,phase.reveal);
     }
     // Title block: label, game name, progress bar with ticks.
-    const float title_y=logo_w>0?logo_y+logo_h+H*.07f:H*.5f;
+    const float title_y=taktik?H*.2f:logo_w>0?logo_y+logo_h+H*.07f:H*.5f;
     Font label{std::clamp(std::round(9*unit),10.f,26.f),true};
-    canvas.text(W*.5f,title_y-H*.055f,"GAME MODE",label,mixc(colors.bg,colors.secondary,phase.reveal),"mm");
+    canvas.text(taktik?28*unit:W*.5f,title_y-H*.055f,"GAME MODE",label,mixc(colors.bg,colors.secondary,phase.reveal),taktik?"lm":"mm");
     Font f{float(std::clamp(H/15,12,40)),true};if(render::theme().style==fl::theme::Style::Vice){f.bold=false;f.family=L"Bangers";f.size+=6;}auto title=name.empty()?"n/a":name;
     while(title.size()>4 && canvas.textlength(title,f)>W*.85f) {auto points=to_u32(title);points.resize(points.size()-2);title=from_u32(points)+"…";}
-    canvas.text(W*.5f,title_y,title,f,mixc(colors.bg,colors.text,phase.reveal),"mm");
+    canvas.text(taktik?28*unit:W*.5f,title_y,title,f,mixc(colors.bg,taktik?Color{255,255,255}:colors.text,phase.reveal),taktik?"lm":"mm");
     const float bar_w=W*.36f,bar_h=std::max(2.f,std::round(3*unit)),bar_x=(W-bar_w)/2,bar_y=title_y+H*.06f;
     const float loaded=smooth(elapsed/2.0);
     canvas.rectangle(bar_x,bar_y,bar_x+bar_w,bar_y+bar_h,mixc(colors.bg,colors.primary,.22f*phase.reveal));

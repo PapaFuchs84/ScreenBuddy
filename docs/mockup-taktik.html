@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Theme „Taktik-HUD“ – Mockup v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10181e;--card:#19242c;--head:#1d2a33;--line:#44596a;--text:#eef3f4;--muted:#a9bcc4;--acc:#ff9142;--hud:#a9d3dc;--ok:#8fd67f;--bad:#ff7566;
+--hf:"Chakra Petch",Bahnschrift,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1240px;background:#252a2e;color:var(--text);font:500 13px/1.3 var(--hf);padding:20px}
+h1{font:700 24px var(--hf);letter-spacing:.04em}
+h2{font:600 13px var(--hf);color:#cfd8d2;margin:18px 0 8px;letter-spacing:.08em}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.screen{width:480px;height:320px;background:var(--bg);position:relative;overflow:hidden}
+.hd{height:34px;position:relative}
+.hd svg{position:absolute;inset:0}
+.hd .t{position:absolute;left:34px;top:0;height:33px;line-height:33px;font:700 19px var(--hf);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.hd .c{position:absolute;right:10px;top:0;line-height:33px;font:700 18px var(--hf);color:var(--acc);font-variant-numeric:tabular-nums}
+.fox{position:absolute;left:8px;top:7px;width:19px;height:19px;background:var(--acc);clip-path:polygon(0 0,32% 28%,68% 28%,100% 0,92% 62%,50% 100%,8% 62%)}
+.ft{position:absolute;left:0;right:0;bottom:0;height:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:1px 8px;font-size:11px;color:var(--muted)}
+.ft b{color:var(--acc);font-weight:600}
+/* Karte: abgeschrägte Ecke + Eckwinkel */
+.k{position:absolute;background:var(--card);padding:7px 9px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.k::before{content:"";position:absolute;left:0;top:0;width:10px;height:10px;border-left:2px solid var(--acc);border-top:2px solid var(--acc)}
+.k::after{content:"";position:absolute;right:0;bottom:0;width:10px;height:10px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc)}
+.lab{color:var(--acc);font-weight:700;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.sub{color:var(--muted);font-weight:500;font-size:11px;margin-left:6px;letter-spacing:0;text-transform:none}
+.big{font:700 34px/1.1 var(--hf);font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:2.5px 0;color:var(--muted)}.kv b{color:var(--text);font-size:15px}
+.bar{height:7px;background:repeating-linear-gradient(90deg,#33444f 0 6px,transparent 6px 8px);margin-top:3px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 8px)}
+.li{display:flex;align-items:center;gap:9px;height:32px;border-bottom:1px solid #2b3a45;padding:0 9px}
+.dot{width:9px;height:9px;transform:rotate(45deg);background:var(--ok)}
+.li .n{font:600 15px var(--hf);flex:1}.li .s{color:var(--muted);font-size:12px}
+.tag{border:1px solid var(--line);color:var(--hud);font-size:10px;padding:0 4px;font-weight:700}
+/* Rahmen */
+.tv{border:10px solid #050606;border-radius:6px;width:740px;height:424px;background:var(--bg);position:relative;overflow:hidden}
+.tv .screen{transform:scale(1.5,1.2625);transform-origin:0 0}
+.phone{border:9px solid #050606;border-radius:30px;width:448px;height:240px;overflow:hidden;position:relative;background:#000}
+.phone .screen{transform:scale(.69375);transform-origin:0 0;margin-left:52px}
+/* Einstellungen */
+.app{display:grid;grid-template-columns:200px 1fr;width:720px;height:330px;background:var(--bg)}
+aside{background:var(--head);border-right:1px solid var(--line);padding:14px 10px}
+.brand{font:700 18px var(--hf);letter-spacing:.14em;color:var(--acc);margin:0 0 12px 6px}
+nav div{padding:8px 10px;font-size:13px}
+nav div.on{background:var(--acc);color:var(--bg);font-weight:700;clip-path:polygon(0 0,100% 0,100% 100%,8px 100%,0 calc(100% - 8px))}
+.main{position:relative}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;letter-spacing:.1em;padding:8px 16px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.btn.alt{background:var(--hud)}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sw i{width:62px;height:30px;border:1px solid #fff3}.sw span{font-size:11px;color:#cfd8d2;margin-right:10px}
+/* v2: Szene als Bild */
+.hd .t{color:#0f181d;z-index:2}.hd .fox{background:#0f181d;z-index:2}.hd .c{z-index:2;background:#10181ee6;top:5px;right:6px;line-height:23px;padding:0 7px;color:#ff9142}
+.hd canvas{position:absolute;left:0;top:0}
+.screen>canvas.bg{position:absolute;left:0;top:34px}
+.screen>.hd{z-index:1}
+.k{background:#19242ceb}.li{background:#10181ec9}.ft{background:#10181ee6}
+.hero{width:720px;height:200px;display:block;margin-bottom:8px}
+/* v3: Foto-Szene, helle Schrift auf dunklem Verlauf */
+.hd .t{color:#fff;text-shadow:0 1px 3px #000}.hd .fox{background:#ff9142}
+.gmt{color:#fff!important;text-shadow:0 2px 8px #000}
+</style></head><body>
+<h1>THEME „TAKTIK-HUD“ · Mockup v3</h1>
+<p style="color:#cfd8d2">Eigene Gestaltung im Militär-/Taktik-Stil. Keine Logos, Grafiken, Schriften oder Namen von EA/DICE. Schrift: Chakra Petch (SIL OFL).</p>
+
+
+
+<h2>SZENE (dein KI-Bild)</h2><canvas class="hero" data-scene="hero" width="1440" height="400" style="width:960px;height:267px"></canvas><h2>DISPLAY 480×320 (USB-Display)</h2>
+<div class="row">
+<div class="screen" id="sys"><div class="hd"><div class="fox"></div><div class="t">System</div><div class="c">20:15</div></div>
+ <div class="k" style="left:6px;top:39px;width:232px;height:127px"><div class="lab">CPU<span class="sub">Ryzen 7 5700X</span></div><div style="display:flex;gap:12px"><div style="width:90px"><div class="big">23 %</div><div class="bar"><i style="width:23%"></i></div></div><div style="flex:1;padding-top:6px"><div class="kv">Temp<b>61 °C</b></div><div class="kv">Takt<b>4,45 GHz</b></div><div class="kv">Lüfter<b>1180 RPM</b></div></div></div></div>
+ <div class="k" style="left:6px;top:171px;width:232px;height:128px"><div class="lab">GPU<span class="sub">RTX 4070</span></div><div style="display:flex;gap:12px"><div style="width:90px"><div class="big">91 %</div><div class="bar"><i style="width:91%;filter:hue-rotate(-30deg)"></i></div></div><div style="flex:1;padding-top:6px"><div class="kv">Temp<b style="color:var(--acc)">77 °C</b></div><div class="kv">Lüfter<b>45 %</b></div><div class="kv">VRAM<b>5,2/12 GB</b></div></div></div></div>
+ <div class="k" style="left:243px;top:39px;width:231px;height:62px"><div class="kv" style="padding:0"><span class="lab">RAM</span><b>48 %</b></div><div style="color:var(--muted);font-size:11px">15,4 / 32 GB</div><div class="bar"><i style="width:48%"></i></div></div>
+ <div class="k" style="left:243px;top:106px;width:231px;height:60px"><div class="kv" style="padding:0"><span class="lab">Datenträger</span><b>71 %</b></div><div style="color:var(--muted);font-size:11px">C: belegt</div><div class="bar"><i style="width:71%"></i></div></div>
+ <div class="k" style="left:243px;top:171px;width:231px;height:128px"><div class="lab">Netzwerk<span class="sub">Skynet</span></div><div class="kv">▼ Down<b style="color:var(--ok)">20,0 Mbit/s</b></div><div class="kv">▲ Up<b style="color:var(--acc)">1,4 Mbit/s</b></div><svg width="213" height="52" style="background:linear-gradient(#2b3a45 1px,transparent 1px) 0 0/100% 13px"><path d="M0 38L26 14 52 12 78 30 104 44 130 40 156 18 182 10 213 34" fill="none" stroke="#a9d3dc" stroke-width="2"/><path d="M0 44L52 40 104 46 156 42 213 45" fill="none" stroke="#ff9142" stroke-width="2"/></svg></div>
+ <div class="ft"><span>SEKTOR 01 · LIVE</span><b>FuchsLabs</b></div></div>
+
+<div class="screen" id="fr"><div class="hd"><div class="fox"></div><div class="t">Freunde</div><div class="c">20:15</div></div>
+ <div style="position:absolute;top:36px;left:0;right:0">
+ <div class="li"><i class="dot"></i><span class="n">NightOwl</span><span class="s">im Spiel · Forza Horizon</span><span class="tag">STEAM</span></div>
+ <div class="li"><i class="dot"></i><span class="n">Maja</span><span class="s">online</span><span class="tag">DC</span></div>
+ <div class="li"><i class="dot" style="background:var(--acc)"></i><span class="n">Ronny84</span><span class="s">abwesend</span><span class="tag">XBOX</span></div>
+ <div class="li"><i class="dot"></i><span class="n">TinyTank</span><span class="s">im Spiel · Helldivers 2</span><span class="tag">PSN</span></div>
+ <div class="li"><i class="dot" style="background:var(--bad)"></i><span class="n">Kai</span><span class="s">nicht stören</span><span class="tag">DC</span></div>
+ <div class="li" style="opacity:.82"><i class="dot" style="background:var(--muted)"></i><span class="n">Lea</span><span class="s">offline</span><span class="tag">STEAM</span></div>
+ <div class="li" style="opacity:.82"><i class="dot" style="background:var(--muted)"></i><span class="n">Moritz</span><span class="s">offline</span><span class="tag">XBOX</span></div>
+ <div class="li" style="opacity:.82"><i class="dot" style="background:var(--muted)"></i><span class="n">Sam</span><span class="s">offline</span><span class="tag">DC</span></div></div>
+ <div class="ft"><span>4 ONLINE</span><b>FuchsLabs</b></div></div>
+</div>
+
+<div class="row" style="margin-top:14px">
+<div class="screen" id="ki"><div class="hd"><div class="fox"></div><div class="t">KI-Status</div><div class="c">20:15</div></div>
+ <div class="k" style="left:6px;top:39px;width:232px;height:260px;text-align:center"><div class="lab">Claude</div>
+ <svg width="150" height="150" viewBox="0 0 150 150" style="margin-top:14px"><circle cx="75" cy="75" r="60" fill="none" stroke="#33444f" stroke-width="12" stroke-dasharray="7 3"/><circle cx="75" cy="75" r="60" fill="none" stroke="#ff9142" stroke-width="12" stroke-dasharray="234 377" transform="rotate(-90 75 75)"/><text x="75" y="86" text-anchor="middle" fill="#eef3f4" font="700" style="font:700 32px 'Chakra Petch'">62 %</text></svg>
+ <div class="kv" style="margin-top:14px">5 Stunden<b>Reset 22:40</b></div><div class="kv">Woche<b>38 %</b></div></div>
+ <div class="k" style="left:243px;top:39px;width:231px;height:260px;text-align:center"><div class="lab">Codex</div>
+ <svg width="150" height="150" viewBox="0 0 150 150" style="margin-top:14px"><circle cx="75" cy="75" r="60" fill="none" stroke="#33444f" stroke-width="12" stroke-dasharray="7 3"/><circle cx="75" cy="75" r="60" fill="none" stroke="#a9d3dc" stroke-width="12" stroke-dasharray="90 377" transform="rotate(-90 75 75)"/><text x="75" y="86" text-anchor="middle" fill="#eef3f4" style="font:700 32px 'Chakra Petch'">24 %</text></svg>
+ <div class="kv" style="margin-top:14px">5 Stunden<b>Reset 23:05</b></div><div class="kv">Woche<b>11 %</b></div></div>
+ <div class="ft"><span>NUTZUNG</span><b>FuchsLabs</b></div></div>
+
+<div class="screen" id="gm"><canvas data-scene="splash" width="960" height="640" style="width:480px;height:320px"></canvas><div class="gmt" style="position:absolute;left:26px;top:34px;color:#0f181d;font:700 40px var(--hf);letter-spacing:6px">EINSATZ</div><div style="position:absolute;left:28px;top:82px;background:#10181e;color:#ff9142;font:700 15px var(--hf);letter-spacing:7px;padding:3px 10px">GAME MODE</div><div style="position:absolute;inset:12px;border:0;background:linear-gradient(#ff9142,#ff9142) 0 0/26px 3px,linear-gradient(#ff9142,#ff9142) 0 0/3px 26px,linear-gradient(#ff9142,#ff9142) 100% 0/26px 3px,linear-gradient(#ff9142,#ff9142) 100% 0/3px 26px,linear-gradient(#ff9142,#ff9142) 0 100%/26px 3px,linear-gradient(#ff9142,#ff9142) 0 100%/3px 26px,linear-gradient(#ff9142,#ff9142) 100% 100%/26px 3px,linear-gradient(#ff9142,#ff9142) 100% 100%/3px 26px;background-repeat:no-repeat"></div></div>
+</div>
+
+<h2>COMPANION · TV (Game-Mode-Start) und Handy quer (System), gleiche Bilder wie am Display</h2>
+<div class="row"><div class="tv" id="tv"></div><div class="phone" id="ph"></div></div>
+
+<h2>EINSTELLUNGEN (App und Weboberfläche)</h2>
+<div class="app"><aside><div class="brand">SCREENBUDDY</div><nav><div class="on">DESIGN</div><div>Display</div><div>Seiten</div><div>Game-Mode</div><div>Companion</div><div>Freunde</div><div>Plugins</div></nav></aside>
+<div class="main"><div class="hd" id="shd" style="width:520px;overflow:hidden"><div class="t" style="left:14px">Design</div></div>
+ <div class="k" style="left:14px;top:48px;width:240px;height:150px"><div class="lab">Theme</div><div class="kv">Design<b style="color:var(--acc)">Taktik-HUD</b></div><div class="kv">Kopfleisten-Szene<b>Hafen + Trupp</b></div><div style="margin-top:14px"><span class="btn">ÜBERNEHMEN</span></div></div>
+ <div class="k" style="left:266px;top:48px;width:240px;height:150px"><div class="lab">Game-Mode</div><div style="color:var(--muted);margin:6px 0 34px">Startbild passend zum Theme</div><span class="btn alt">VORSCHAU</span></div>
+ <div class="k" style="left:14px;top:210px;width:492px;height:106px"><div class="lab">Palette · Kontrast Text 14:1, Akzent 7:1, gedämpft 7,6:1</div><div class="sw" style="margin-top:10px"><i style="background:#10181e"></i><span>Grund</span><i style="background:#19242c"></i><span>Karte</span><i style="background:#ff9142"></i><span>Signal</span><i style="background:#a9d3dc"></i><span>HUD</span><i style="background:#8fd67f"></i><span>OK</span><i style="background:#ff7566"></i><span>Alarm</span></div></div>
+</div></div>
+
+<script>
+const img=new Image();
+function cover(c,W,H,fx,fy,zoom){const s=Math.max(W/img.width,H/img.height)*(zoom||1),sw=W/s,sh=H/s;c.drawImage(img,(img.width-sw)*fx,(img.height-sh)*fy,sw,sh,0,0,W,H)}
+function scene(cv,kind){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.imageSmoothingQuality='high';
+ if(kind==='head'){const sw=img.width*.86,sh=sw*H/W,sx=img.width*.08,sy=img.height*.355;c.drawImage(img,sx,sy,sw,sh,0,0,W,H);
+  let g=c.createLinearGradient(0,0,W*.55,0);g.addColorStop(0,'rgba(10,16,22,.94)');g.addColorStop(.6,'rgba(10,16,22,.66)');g.addColorStop(1,'rgba(10,16,22,0)');c.fillStyle=g;c.fillRect(0,0,W*.55,H);
+  c.fillStyle='#10181e';c.fillRect(0,H-4,W,4);c.fillStyle='#ff9142';c.fillRect(0,H-4,W*.2,4)}
+ else if(kind==='splash'){cover(c,W,H,.665,.5,1);const g=c.createLinearGradient(0,0,0,H*.45);g.addColorStop(0,'rgba(8,12,18,.7)');g.addColorStop(1,'rgba(8,12,18,0)');c.fillStyle=g;c.fillRect(0,0,W,H*.45)}
+ else cover(c,W,H,.5,.5,1)}
+function pagebg(cv){const c=cv.getContext('2d');cover(c,960,572,.62,.5,1);c.fillStyle='rgba(10,16,22,.78)';c.fillRect(0,0,960,572)}
+img.onload=()=>{
+document.querySelectorAll('.hd').forEach(h=>{const w=h.id==='shd'?520:480,cv=document.createElement('canvas');cv.width=w*2;cv.height=68;cv.style.width=w+'px';cv.style.height='34px';h.prepend(cv);scene(cv,'head')});
+document.querySelectorAll('canvas[data-scene]').forEach(cv=>{if(cv.dataset.scene==='hero'){cv.width=1920;cv.height=Math.round(1920*img.height/img.width);cv.style.width='960px';cv.style.height=(cv.height/2)+'px'}scene(cv,cv.dataset.scene)});
+document.querySelectorAll('.screen').forEach(s=>{if(s.id==='gm')return;const cv=document.createElement('canvas');cv.className='bg';cv.width=960;cv.height=572;cv.style.width='480px';cv.style.height='286px';s.prepend(cv);pagebg(cv)});
+const sys=document.getElementById('sys');
+for(const id of ['tv','ph']){const n=(id==='tv'?document.getElementById('gm'):sys).cloneNode(true);const src=id==='tv'?document.getElementById('gm'):sys;n.removeAttribute('id');if(id==='tv')n.id='gmtv';const a=src.querySelectorAll('canvas'),b=n.querySelectorAll('canvas');a.forEach((x,i)=>b[i].getContext('2d').drawImage(x,0,0));document.getElementById(id).appendChild(n)}
+};
+img.src='../cpp/res/images/taktik-scene.jpg';
+</script>
+</body></html>

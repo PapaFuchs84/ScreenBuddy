@@ -12,6 +12,7 @@
 #include "audio_levels.h"
 #include "ha.h"
 #include "gfx.h"
+#include "resources.h"
 #include "http.h"
 #include "i18n.h"
 #include "installer.h"
@@ -1416,7 +1417,17 @@ static void test_standard_theme() {
         CHECK(theme::contrast(resolved.colors.text,bg)>=4.5);CHECK(theme::contrast(resolved.colors.muted,bg)>=4.5);
         CHECK(theme::contrast(resolved.colors.accent,bg)>=4.5);CHECK(theme::contrast(resolved.bar,bg)>=3);
     }
-    for(auto key:{"cupertino","fluent","vice-sunset","hell","dunkel"}) {CHECK(theme::valid_theme_key(key));CHECK(theme::resolve(key,theme::Store(root/"themes")).found);}
+    const auto taktik=theme::resolve(theme::TAKTIK_ID,theme::Store(root/"themes"));
+    CHECK(theme::valid_theme_key(theme::TAKTIK_ID));CHECK(taktik.found && taktik.dark && taktik.style==theme::Style::Taktik);
+    CHECK(std::string(theme::style_name(taktik.style))=="taktik");CHECK(theme::parse_style("taktik")==theme::Style::Taktik);
+    CHECK((taktik.colors.bg==Color{16,24,30}));CHECK((taktik.colors.card==Color{25,36,44}));CHECK((taktik.colors.accent==Color{255,145,66}));
+    // Der Zeichner muss den Schlüssel selbst annehmen, sonst fällt er still auf Hell zurück.
+    render::apply_theme({{"theme",theme::TAKTIK_ID}});CHECK(render::theme().style==theme::Style::Taktik);
+    render::apply_theme({{"theme","hell"}});
+    CHECK(!res::get(res::TAKTIK_SCENE_JPG).empty());
+    CHECK(taktik_scene_background(240,120).w==240 && taktik_scene_background(240,120).h==120);
+    CHECK(taktik_scene_header(240,17).w==240 && taktik_scene_intro(240,160).h==160);
+    for(auto key:{"cupertino","fluent","vice-sunset",theme::TAKTIK_ID,"hell","dunkel"}) {CHECK(theme::valid_theme_key(key));CHECK(theme::resolve(key,theme::Store(root/"themes")).found);}
     fs::remove_all(root);
 }
 int main(int argc, char** argv) {
