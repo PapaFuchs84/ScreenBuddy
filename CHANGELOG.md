@@ -4,6 +4,9 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+- Neu: Theme **Taktik-HUD** (Stahlblau und Orange) mit Bildszene in Kopfleiste, Seitenhintergrund und Game-Mode-Start; wählbar in der App und der Web-Einstellungsseite, auf dem Companion ohne App-Update.
 ## [2.15.2] - 2026-11-26
 
 **Prüfstatus 2.15.2:** C++-Suiten ohne Fehler: fl-tests 3581 (KI-Status 303), fl-layout-ui-tests 1877, fl-custom-view-tests 2144, fl-plugin-snapshot-tests 2101, fl-builtin-snapshot-tests 4221 Bilder, fl-hardware-hud-tests 184. Nicht geprüft: KI-Status live am Display/Companion.

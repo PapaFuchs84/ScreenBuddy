@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Theme Taktik-HUD: Style::Taktik, Szene als RCDATA (TAKTIK_SCENE_JPG), größenbezogener Bildcache in gfx.cpp, Kopfleiste/Hintergrund in Renderer::header_clock, eigenes Intro-Layout.
 ## 2.15.2 – 2026-11-26
 
 - KI-Status: Standardansicht mit einheitlicher oberer Leiste (AiRenderer::render ruft Renderer::header), Regressionstest in ai_status_tests.
