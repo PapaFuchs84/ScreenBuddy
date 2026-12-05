@@ -6,6 +6,7 @@ All notable changes to the app. Format based on [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+- New: **Taktik-HUD** theme (steel blue and orange) with an image scene in the header, page background and game-mode intro; selectable in the app and web settings, works on the Companion without an app update.
 - New: **Football** page with favourite clubs: next match with live score and scorers, upcoming matches, table, expected broadcaster. Data from OpenLigaDB (ODbL 1.0), no login.
 
 ## [2.15.2] - 2026-11-26

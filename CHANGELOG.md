@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog
 
 ## [Unveröffentlicht]
 
+- Neu: Theme **Taktik-HUD** (Stahlblau und Orange) mit Bildszene in Kopfleiste, Seitenhintergrund und Game-Mode-Start; wählbar in der App und der Web-Einstellungsseite, auf dem Companion ohne App-Update.
 - Neu: Seite **Fußball** mit Lieblingsvereinen: nächstes Spiel mit Live-Stand und Torschützen, weitere Spiele, Tabelle, voraussichtlicher Sender. Daten von OpenLigaDB (ODbL 1.0), ohne Anmeldung.
 
 ## [2.15.2] - 2026-11-26

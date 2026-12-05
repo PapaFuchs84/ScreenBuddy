@@ -30,6 +30,15 @@ Eingebautes, dunkles Retro-Dämmerungs-Theme: Pastell-Violett, Rosé, Pfirsich u
 - **Web-Einstellungsseite:** Hero-Szene, ruhiges Menü, Überschriften in Bangers (SIL OFL, eingebettet, Lizenz unter `cpp/res/fonts/Bangers-OFL.txt`).
 - Eigenständiger Stil: keine fremden Marken, Logos, Schriften oder Artworks. Die Szene ist eigene Vektorgrafik.
 - Stand: Display-Kopfzeile, native Auswahl und Web-UI. Das Game-Mode-Intro zeigt eine Retro-Szene (gestreifte Sonne, Bodengitter); HUD und Game-Mode übernehmen die Palette automatisch (Rosé/Pfirsich). Die Companion-App zeigt das am PC gerenderte Bild im Vice-Stil. Die native App nutzt Bangers für Titel (eingebettet, Fallback Segoe UI). Die Android-Companion-App verwendet die Vice-Farben fest in ihrer Oberfläche (`colors.xml`, mit der nächsten Companion-Version; Android-Build und Gerätetest noch offen).
+## Taktik-HUD
+
+Eingebautes, dunkles Theme im Militär-/Taktik-Stil: Stahlblau mit Signalorange. Auswahl: Einstellungen › Farben & Design › **Taktik-HUD** (Schlüssel `taktik-hud`, Profil `taktik`).
+
+- **Seiten:** Kopfleiste mit Bildausschnitt (Trupp vor brennender Hafenstadt), Titel weiß, Uhr in Orange; dasselbe Bild stark abgedunkelt als Seitenhintergrund; orange Eckwinkel an Systemkarten und Karten der Einstellungen.
+- **Game-Mode:** Startbild mit großem Bildausschnitt, Spielname oben links.
+- **Companion:** zeigt das am PC gerenderte Bild, kein App-Update nötig. Die eigenen Menüs der Android-App bleiben unverändert.
+- Eigenständiger Stil: keine fremden Marken, Logos, Schriften oder Spielgrafiken. Die Szene ist ein vom Projektinhaber bereitgestelltes KI-Bild.
+- Grenzen: Die Szene ist 1792 × 592 Pixel groß und wirkt auf großen Fernsehern leicht weich. Die Willkommensseite hat keine Szene.
 ## Auswahl
 Einstellungen › **Farben & Design**: Hell (FuchsLabs), Dunkel (FuchsLabs), **An Windows anpassen** oder eigene Themes. Die Wahl gilt für USB-Display, Bildschirm und Companion (das Bild entsteht am PC). Die Auswahl wird mit „Speichern & anwenden“ übernommen; Theme-Dateien werden sofort gespeichert.
 
@@ -87,6 +96,16 @@ Built-in dark retro-dusk theme: pastel violet, rose, peach and sand with muted t
 - **Web settings page:** hero scene, calm menu, headings in Bangers (SIL OFL, embedded; licence in `cpp/res/fonts/Bangers-OFL.txt`).
 - Original style: no third-party brands, logos, fonts or artwork. The scene is our own vector art.
 - Status: display header, native selection and web UI. The companion app shows the PC-rendered image in Vice style. The game-mode intro shows a retro scene (striped sun, floor grid); HUD and game mode pick up the palette automatically (rose/peach). The native app uses Bangers for titles (embedded, fallback Segoe UI). The Android companion app uses the Vice colours fixed in its UI (`colors.xml`, with the next companion version; Android build and device test still open).
+
+## Tactical HUD
+
+Built-in dark military/tactical theme: steel blue with signal orange. Select it under Settings › Colours & design › **Taktik-HUD** (key `taktik-hud`, profile `taktik`).
+
+- **Pages:** header with a strip of the scene (squad facing a burning harbour city), white title, orange clock; the same image, strongly darkened, as page background; orange corner brackets on system cards and settings cards.
+- **Game mode:** intro with a large crop of the scene, game name top left.
+- **Companion:** shows the PC-rendered image, no app update needed. The Android app's own menus are unchanged.
+- Original style: no third-party brands, logos, fonts or game artwork. The scene is an AI-generated image supplied by the project owner.
+- Limits: the scene is 1792 × 592 pixels and looks slightly soft on large TVs. The welcome page has no scene.
 ## Hell und Dunkel / Light and dark
 
 Alle drei Profile bieten getrennte helle und dunkle Referenzpaletten. Die sechs Beispiele unter `cpp/examples/themes` kombinieren denselben Aufbau mit passenden Flächen, Text-, Akzent- und Statusfarben. Der Hell/Dunkel-Schalter des nativen Fensters wechselt auch bei einem aktiven Designprofil die Palette; das Profil bleibt erhalten. Unter **Basis** im Theme-Editor lädt ein Profilwechsel die Referenzpalette und ersetzt die neun Farbwerte, danach sind eigene Anpassungen möglich. Theme-Dateien werden erst mit **Theme speichern** gesichert.

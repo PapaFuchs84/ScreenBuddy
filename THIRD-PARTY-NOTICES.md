@@ -73,3 +73,7 @@ Das offizielle TMDB-Logo (docs/logo/tmdb.svg) stammt von https://www.themoviedb.
 ## Bangers (Schrift / font)
 
 Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers), SIL Open Font License 1.1. Eingebettet für das Theme Vice Sunset / embedded for the Vice Sunset theme. Lizenztext / licence: [cpp/res/fonts/Bangers-OFL.txt](cpp/res/fonts/Bangers-OFL.txt).
+
+## Szene Taktik-HUD / Taktik-HUD scene
+
+cpp/res/images/taktik-scene.jpg: KI-generiertes Bild, vom Projektinhaber für das Theme Taktik-HUD bereitgestellt; keine Verbindung zu Spieleherstellern. / AI-generated image supplied by the project owner for the Taktik-HUD theme; not affiliated with any game publisher.

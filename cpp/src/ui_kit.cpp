@@ -134,8 +134,9 @@ IDWriteTextFormat* Kit::format(Font f) {
         if (f == Font::Tile) size = 32;
     }
     const bool vice_head = design.style == fl::theme::Style::Vice && (f == Font::H1 || f == Font::Brand) && fl::bangers_collection();
+    const bool taktik_head = design.style == fl::theme::Style::Taktik && (f == Font::H1 || f == Font::Brand);
     if (vice_head) size += 6;   // Bangers fällt kleiner aus als Bahnschrift
-    if (FAILED(dw_->CreateTextFormat(vice_head ? L"Bangers" : design.style == fl::theme::Style::FuchsLabs ? s.family : design.style == fl::theme::Style::Fluent ? L"Segoe UI Variable" : L"Segoe UI", vice_head ? fl::bangers_collection() : nullptr, vice_head ? DWRITE_FONT_WEIGHT_NORMAL : s.weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+    if (FAILED(dw_->CreateTextFormat(vice_head ? L"Bangers" : taktik_head ? L"Bahnschrift" : design.style == fl::theme::Style::FuchsLabs ? s.family : design.style == fl::theme::Style::Fluent ? L"Segoe UI Variable" : L"Segoe UI", vice_head ? fl::bangers_collection() : nullptr, vice_head ? DWRITE_FONT_WEIGHT_NORMAL : s.weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
                                      size, L"de-de", slot.GetAddressOf())))
         throw std::runtime_error("Native settings: CreateTextFormat");
     return slot.Get();
@@ -324,6 +325,13 @@ float Card::layout(Ctx& c, float x, float y, float w) {
 void Card::paint(Ctx& c) {
     auto& g = *this;
     c.fill(rc, c.th.card, c.kit.design.style == fl::theme::Style::FuchsLabs ? 12.f : c.kit.design.card_radius);
+    if (c.kit.design.style == fl::theme::Style::Taktik) {
+        const float arm = 10, width = 2;
+        c.line({rc.left,rc.top + 1},{rc.left + arm,rc.top + 1},c.th.accent,width);
+        c.line({rc.left + 1,rc.top},{rc.left + 1,rc.top + arm},c.th.accent,width);
+        c.line({rc.right - arm,rc.bottom - 1},{rc.right,rc.bottom - 1},c.th.accent,width);
+        c.line({rc.right - 1,rc.bottom - arm},{rc.right - 1,rc.bottom},c.th.accent,width);
+    }
     if (placeholder) {
         c.brush->SetColor(c.th.accent); c.brush->SetOpacity(c.dim);
         c.rt->DrawRoundedRectangle(D2D1::RoundedRect(inflate(rc, -1), 12, 12), c.brush, 1.5f, c.kit.dashed());

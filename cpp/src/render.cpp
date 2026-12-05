@@ -187,7 +187,7 @@ void apply_theme(const ojson& dp) {
         if (auto t = theme::parse(dp["theme_inline"], err)) { set_resolved(theme::resolve_custom(*t)); return; }
     }
     const std::string key = str("theme", "hell");
-    if (key == theme::DEFAULT_ID || key == "cupertino" || key == "fluent" || key == theme::VICE_ID || key == "windows" || key.rfind("custom:", 0) == 0) {
+    if (key == theme::DEFAULT_ID || key == "cupertino" || key == "fluent" || key == theme::VICE_ID || key == theme::TAKTIK_ID || key == "windows" || key.rfind("custom:", 0) == 0) {
         set_resolved(theme::resolve(key, theme::Store()));
     } else if (key == "eigen") {
         std::map<std::string, std::string> custom;
@@ -463,7 +463,7 @@ Renderer::Renderer(int w_, int h_, std::string title_, float forced_scale) : W(w
 }
 
 Font Renderer::font(int size, bool bold) const { Font result{(float)std::max(6, pyround_i(size * s)), bold};
-    if (g_theme.style != theme::Style::FuchsLabs) result.family = g_theme.style == theme::Style::Material ? L"Roboto" : g_theme.style == theme::Style::Fluent ? L"Segoe UI Variable" : L"Segoe UI";
+    if (g_theme.style != theme::Style::FuchsLabs && g_theme.style != theme::Style::Taktik) result.family = g_theme.style == theme::Style::Material ? L"Roboto" : g_theme.style == theme::Style::Fluent ? L"Segoe UI Variable" : L"Segoe UI";
     return result; }
 
 int Renderer::rows_per_page() const { return std::max(1, ((int)h - HEADER_H - FOOTER_H) / row_height()); }
@@ -586,18 +586,28 @@ void Renderer::header_clock(Canvas& d, const std::string& clock, const std::stri
     // Orange Kopfzeile mit Creme-Fuchs; Schrift in Navy (bzw. Weiß bei dunkler eigener Kopfzeilenfarbe)
     const Theme& t = g_theme;
     const bool vice = t.style == theme::Style::Vice;
-    d.rectangle(0, 0, w, HEADER_H - 1, t.style == theme::Style::FuchsLabs ? t.orange : t.bg);
+    const bool taktik = t.style == theme::Style::Taktik;
+    if (taktik) {
+        const int head_h = std::clamp(pyround_i(HEADER_H * s), 1, H);
+        if (head_h < H) d.image(*taktik_scene_background(W, H - head_h), 0, (float)HEADER_H);
+        d.image(*taktik_scene_header(W, head_h), 0, 0);
+    }
+    if (!taktik) d.rectangle(0, 0, w, HEADER_H - 1, t.style == theme::Style::FuchsLabs ? t.orange : t.bg);
     if (vice) vice_header_scene(d, w, HEADER_H - 1);
-    if (t.style != theme::Style::FuchsLabs && !vice) d.line({{8, HEADER_H - 1}, {w - 8, HEADER_H - 1}}, t.line, 1);
+    if (t.style != theme::Style::FuchsLabs && !vice && !taktik) d.line({{8, HEADER_H - 1}, {w - 8, HEADER_H - 1}}, t.line, 1);
     const Color vink{43, 21, 66};
     float x = t.style == theme::Style::FuchsLabs ? 8.f : theme::design(t.style).spacing;
     d.fox(x, (float)((HEADER_H - ICON) / 2), pyround_i(ICON * s), false);
     x += ICON + 6;
-    d.text(w - 8, HEADER_H / 2, clock, f_title, vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.muted, "rm");
-    float cx = w - 8 - d.textlength(clock, f_title) - 12;
-    float title_width = cx - x - (info.empty() ? 0 : d.textlength(tr(info), f_small) + 10);
-    d.text(x, HEADER_H / 2, fit(d, tr(title), f_title, std::max(0.f, title_width)), f_title, vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.text, "lm");
-    d.text(cx, HEADER_H / 2, info, f_small, vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.muted, "rm");
+    const float clock_w = d.textlength(clock, f_title);
+    if (taktik) d.rounded_rectangle(w - 8 - clock_w - 12, 5, w - 4, HEADER_H - 5, 2, t.bg);
+    d.text(w - 8, HEADER_H / 2, clock, f_title, taktik ? t.accent : vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.muted, "rm");
+    float cx = w - 8 - clock_w - 12;
+    const float info_w = info.empty() ? 0 : d.textlength(tr(info), f_small);
+    if (taktik && info_w > 0) d.rounded_rectangle(cx - info_w - 5, 8, cx + 4, 26, 2, t.bg);
+    float title_width = cx - x - (info.empty() ? 0 : info_w + 10);
+    d.text(x, HEADER_H / 2, fit(d, tr(title), f_title, std::max(0.f, title_width)), f_title, taktik ? Color{255,255,255} : vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.text, "lm");
+    d.text(cx, HEADER_H / 2, info, f_small, taktik ? Color{238,243,244} : vice ? vink : t.style == theme::Style::FuchsLabs ? t.head_text : t.muted, "rm");
 }
 
 void Renderer::footer(Canvas& d, const std::string& left) {
@@ -1280,6 +1290,14 @@ public:
             r.expressive_card(d, a, snap_, index_);
         } else {
             r.system_card(d, a, snap_, index_);
+        }
+        if (g_theme.style == theme::Style::Taktik) {
+            constexpr float arm = 10, width = 2;
+            const Color accent = g_theme.accent;
+            d.line({{a.x,a.y + 1},{a.x + arm,a.y + 1}},accent,width);
+            d.line({{a.x + 1,a.y},{a.x + 1,a.y + arm}},accent,width);
+            d.line({{a.x + a.w - arm,a.y + a.h - 1},{a.x + a.w,a.y + a.h - 1}},accent,width);
+            d.line({{a.x + a.w - 1,a.y + a.h - arm},{a.x + a.w - 1,a.y + a.h}},accent,width);
         }
     }
 private:

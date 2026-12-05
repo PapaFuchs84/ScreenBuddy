@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Theme Taktik-HUD: Style::Taktik, Szene als RCDATA (TAKTIK_SCENE_JPG), größenbezogener Bildcache in gfx.cpp, Kopfleiste/Hintergrund in Renderer::header_clock, eigenes Intro-Layout.
 - Seite football: football.cpp (OpenLigaDB, Abrufregeln), render_football.cpp, ui_page_football.cpp, /api/football/teams, fl-football-tests.
 
 ## 2.15.2 – 2026-11-26

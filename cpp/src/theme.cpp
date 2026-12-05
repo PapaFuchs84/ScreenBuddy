@@ -28,6 +28,7 @@ Design design(Style style) {
     case Style::Fluent: return {style, 8, 4, 12, false, false, true};
     case Style::Material: return {style, 20, 1000, 16, false, true, false};
     case Style::Vice: return {style, 16, 12, 14, false, false, false};
+    case Style::Taktik: return {style, 1, 2, 12, false, false, false};
     default: return {};
     }
 }
@@ -39,6 +40,7 @@ Palette profile_palette(Style style, bool dark) {
         ? Palette{{32,32,32},{44,44,44},{80,80,80},{96,205,255},{96,205,255},{255,255,255},{194,194,194},{108,203,95},{255,153,164}}
         : Palette{{243,243,243},{255,255,255},{138,138,138},{0,95,184},{0,95,184},{26,26,26},{97,97,97},{16,124,16},{196,43,28}};
     if (style == Style::Vice) return Palette{{42,33,71},{59,45,95},{122,104,168},{240,164,124},{232,121,159},{255,246,252},{220,207,232},{143,220,174},{255,143,163}};
+    if (style == Style::Taktik) return Palette{{16,24,30},{25,36,44},{68,89,106},{255,145,66},{255,145,66},{238,243,244},{169,188,196},{143,214,127},{255,117,102}};
     if (style == Style::Material) return dark
         ? Palette{{20,18,24},{33,31,38},{73,69,79},{208,188,255},{208,188,255},{230,225,229},{202,196,208},{129,199,132},{242,184,181}}
         : Palette{{254,247,255},{243,237,247},{139,135,144},{103,80,164},{103,80,164},{29,27,32},{73,69,79},{45,122,49},{179,38,30}};
@@ -50,11 +52,12 @@ const char* style_name(Style style) {
     case Style::Fluent: return "fluent";
     case Style::Material: return "material";
     case Style::Vice: return "vice";
+    case Style::Taktik: return "taktik";
     default: return "fuchslabs";
     }
 }
 std::optional<Style> parse_style(const std::string& value) {
-    for (auto s : {Style::FuchsLabs, Style::Cupertino, Style::Fluent, Style::Material, Style::Vice})
+    for (auto s : {Style::FuchsLabs, Style::Cupertino, Style::Fluent, Style::Material, Style::Vice, Style::Taktik})
         if (value == style_name(s)) return s;
     return std::nullopt;
 }
@@ -536,7 +539,7 @@ bool migrate_config(ojson& cfg, const Store& store) {
 
 // ---------------------------------------------------------------- Auflösen
 bool valid_theme_key(const std::string& k) {
-    if (k == DEFAULT_ID || k == "cupertino" || k == "fluent" || k == VICE_ID) return true;
+    if (k == DEFAULT_ID || k == "cupertino" || k == "fluent" || k == VICE_ID || k == TAKTIK_ID) return true;
     if (k == "hell" || k == "dunkel" || k == WINDOWS_ID) return true;
     return k.rfind(CUSTOM_PREFIX, 0) == 0 && valid_id(k.substr(std::strlen(CUSTOM_PREFIX)));
 }
@@ -553,9 +556,9 @@ Resolved resolve_custom(const Custom& t) {
 
 Resolved resolve(const std::string& key, const Store& store, const WindowsSettings* ws) {
     Resolved r;
-    if (key == DEFAULT_ID || key == "cupertino" || key == "fluent" || key == VICE_ID) {
-        r.style = key == DEFAULT_ID ? Style::Material : key == VICE_ID ? Style::Vice : key == "cupertino" ? Style::Cupertino : Style::Fluent;
-        r.dark = key == DEFAULT_ID || key == VICE_ID;
+    if (key == DEFAULT_ID || key == "cupertino" || key == "fluent" || key == VICE_ID || key == TAKTIK_ID) {
+        r.style = key == DEFAULT_ID ? Style::Material : key == VICE_ID ? Style::Vice : key == TAKTIK_ID ? Style::Taktik : key == "cupertino" ? Style::Cupertino : Style::Fluent;
+        r.dark = key == DEFAULT_ID || key == VICE_ID || key == TAKTIK_ID;
         r.base = r.dark ? "dunkel" : "hell";
         r.colors = profile_palette(r.style,r.dark);
         if (key == DEFAULT_ID) r.colors.header = r.colors.accent = brand::ORANGE;
