@@ -30,7 +30,7 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
     // pass instead of uploading and drawing the full-size bitmap with opacity in software Direct2D).
     Canvas canvas(W,H,1,colors.bg,0);
     const bool taktik=render::theme().style==fl::theme::Style::Taktik;
-    if(taktik) canvas.image(*taktik_scene_intro(W,H),0,0);
+    if(taktik) canvas.image(*taktik_scene_intro(W,H),0,0,phase.reveal);   // blendet über die Vorseite ein
     // HUD grid fades in over the dimmed page.
     if(phase.reveal>.7f && !taktik){   // only once the page is mostly dimmed, so the lines never read as dark scratches
         const Color grid=mixc(colors.bg,colors.primary,.13f*(phase.reveal-.7f)/.3f);
@@ -60,10 +60,11 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
     }    // Logo (zoom quantised to 8 px steps, resized only when the step changes).
     float logo_w=0,logo_h=0,logo_x=0,logo_y=0;
     if(logo && !logo->empty()) {
-        const float fit=std::min(W*.62f/logo->w,H*.42f/logo->h)*phase.scale;
+        const float fit=std::min(W*(taktik?.42f:.62f)/logo->w,H*(taktik?.34f:.42f)/logo->h)*phase.scale;
         const int sw=std::max(1,int(std::round(logo->w*fit/8))*8),sh=std::max(1,int(std::lround(double(sw)*logo->h/logo->w)));
         if(logo_src_!=logo.get() || logo_scaled_.w!=sw || logo_scaled_.h!=sh){logo_scaled_=resize(*logo,sw,sh);logo_src_=logo.get();}
         logo_w=float(sw);logo_h=float(sh);logo_x=(W-logo_w)/2;logo_y=(H-logo_h)/2-H*.06f;
+        if(taktik){logo_x=W-logo_w-28*unit;logo_y=H-logo_h-28*unit;}   // unten rechts, Titelblock bleibt oben links frei
         if(phase.shine>=0 && phase.shine<=1){
             // Shine stripe: only the columns inside the stripe are touched.
             Image shined=logo_scaled_;
@@ -79,7 +80,7 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
     Font label{std::clamp(std::round(9*unit),10.f,26.f),true};
     canvas.text(taktik?28*unit:W*.5f,title_y-H*.055f,"GAME MODE",label,mixc(colors.bg,colors.secondary,phase.reveal),taktik?"lm":"mm");
     Font f{float(std::clamp(H/15,12,40)),true};if(render::theme().style==fl::theme::Style::Vice){f.bold=false;f.family=L"Bangers";f.size+=6;}auto title=name.empty()?"n/a":name;
-    while(title.size()>4 && canvas.textlength(title,f)>W*.85f) {auto points=to_u32(title);points.resize(points.size()-2);title=from_u32(points)+"…";}
+    while(title.size()>4 && canvas.textlength(title,f)>(taktik?W-56*unit:W*.85f)) {auto points=to_u32(title);points.resize(points.size()-2);title=from_u32(points)+"…";}
     canvas.text(taktik?28*unit:W*.5f,title_y,title,f,mixc(colors.bg,taktik?Color{255,255,255}:colors.text,phase.reveal),taktik?"lm":"mm");
     const float bar_w=W*.36f,bar_h=std::max(2.f,std::round(3*unit)),bar_x=taktik?28*unit:(W-bar_w)/2,bar_y=title_y+H*.06f;
     const float loaded=smooth(elapsed/2.0);
@@ -92,7 +93,7 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
         const float k=taktik?0.f:smooth(elapsed/.75);   // Taktik: Eckwinkel bleiben am Bildrand, der Titel sitzt links
         const float pad=std::round(12*unit);
         const float bx0=std::min(logo_w>0?logo_x:bar_x,bar_x)-pad*2,bx1=W-bx0;
-        const float by0=(logo_w>0?logo_y:title_y-H*.1f)-pad,by1=bar_y+bar_h*4+pad;
+        const float by0=(logo_w>0&&!taktik?logo_y:title_y-H*.1f)-pad,by1=bar_y+bar_h*4+pad;
         const float x0=pad+(bx0-pad)*k,x1=W-pad+(bx1-(W-pad))*k,y0=pad+(by0-pad)*k,y1=H-pad+(by1-(H-pad))*k;
         const float arm=std::round(26*unit),th=std::max(2.f,std::round(2*unit));
         const Color c=colors.primary;
