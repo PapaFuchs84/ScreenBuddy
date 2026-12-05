@@ -30,7 +30,7 @@ Eingebautes, dunkles Retro-Dämmerungs-Theme: Pastell-Violett, Rosé, Pfirsich u
 - **Web-Einstellungsseite:** Hero-Szene, ruhiges Menü, Überschriften in Bangers (SIL OFL, eingebettet, Lizenz unter `cpp/res/fonts/Bangers-OFL.txt`).
 - Eigenständiger Stil: keine fremden Marken, Logos, Schriften oder Artworks. Die Szene ist eigene Vektorgrafik.
 - Stand: Display-Kopfzeile, native Auswahl und Web-UI. Das Game-Mode-Intro zeigt eine Retro-Szene (gestreifte Sonne, Bodengitter); HUD und Game-Mode übernehmen die Palette automatisch (Rosé/Pfirsich). Die Companion-App zeigt das am PC gerenderte Bild im Vice-Stil. Die native App nutzt Bangers für Titel (eingebettet, Fallback Segoe UI). Die Android-Companion-App verwendet die Vice-Farben fest in ihrer Oberfläche (`colors.xml`, mit der nächsten Companion-Version; Android-Build und Gerätetest noch offen).
-## Taktik-HUD
+## Taktik-HUD (ab 2.16.0)
 
 Eingebautes, dunkles Theme im Militär-/Taktik-Stil: Stahlblau mit Signalorange. Auswahl: Einstellungen › Farben & Design › **Taktik-HUD** (Schlüssel `taktik-hud`, Profil `taktik`).
 
@@ -97,7 +97,7 @@ Built-in dark retro-dusk theme: pastel violet, rose, peach and sand with muted t
 - Original style: no third-party brands, logos, fonts or artwork. The scene is our own vector art.
 - Status: display header, native selection and web UI. The companion app shows the PC-rendered image in Vice style. The game-mode intro shows a retro scene (striped sun, floor grid); HUD and game mode pick up the palette automatically (rose/peach). The native app uses Bangers for titles (embedded, fallback Segoe UI). The Android companion app uses the Vice colours fixed in its UI (`colors.xml`, with the next companion version; Android build and device test still open).
 
-## Tactical HUD
+## Tactical HUD (from 2.16.0)
 
 Built-in dark military/tactical theme: steel blue with signal orange. Select it under Settings › Colours & design › **Taktik-HUD** (key `taktik-hud`, profile `taktik`).
 

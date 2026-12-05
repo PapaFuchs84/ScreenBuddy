@@ -18,7 +18,7 @@ KI-Nutzung: Getrennte bestätigte Konto-Opt-ins sind standardmäßig aus. Claude
 
 **Dein Zusatzbildschirm zeigt, was dich interessiert: Systemwerte, Freunde, Spielstände und Neuigkeiten.**
 
-![Version](https://img.shields.io/badge/version-2.15.2-F77F00)
+![Version](https://img.shields.io/badge/version-2.16.0-F77F00)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Testphase-F77F00)
@@ -88,7 +88,7 @@ Alle drei Designsysteme erhalten eigene Hell-/Dunkel-Paletten; sechs Beispiele u
 | **Freunde** | Discord, Steam, Xbox und (neu in 2.9.3, optional) PlayStation in einer Liste; Konten lassen sich manuell verknüpfen, gleiche Namen werden automatisch zusammengeführt (abschaltbar); pro Freund ist ein eigener Anzeigename möglich | eigener Discord-Bot, Steam Web API, [OpenXBL](https://xbl.io), PlayStation nur über Sonys inoffizielle Schnittstelle (NPSSO-Code, Standard: aus) | sofort / 1 min / 3 min / 2 min |
 | **Discord-Freunde** | Status, Aktivität, Avatar | eigener Discord-Bot | sofort |
 | **Battlefield 6 · Rangliste** | eingetragene EA-Freunde nach Rang, mit Abzeichen, K/D und Siegquote | [gametools.network](https://api.gametools.network) | 15 min |
-| **Fußball** (noch unveröffentlicht) | nächstes Spiel mit Live-Stand und Torschützen, weitere Spiele, Tabelle und voraussichtlicher Sender für bis zu fünf Lieblingsvereine (1.–3. Liga); ohne Vereinswappen | [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), ohne Anmeldung | 1 h, im Spiel 1 min |
+| **Fußball** (neu in 2.16.0) | nächstes Spiel mit Live-Stand und Torschützen, weitere Spiele, Tabelle und voraussichtlicher Sender für bis zu fünf Lieblingsvereine (1.–3. Liga); ohne Vereinswappen | [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), ohne Anmeldung | 1 h, im Spiel 1 min |
 | **Blog-Updates** | neuester Beitrag je Blog; den Feed findet die App selbst | RSS/Atom | 30 min |
 | **Streaming-Neustarts** (neu in 2.8.0) | neue Filme und Serien der letzten 30 Tage bei deinen gewählten Streaming-Anbietern (Titel, Datum, Film/Serie, Anbieter) | [TMDB](https://www.themoviedb.org) API, Anbieterdaten von JustWatch; eigener Key | 1 h |
 | **Home Assistant** | bis zu 4 Sensoren (Wert, Einheit) oder Schalter (per Touch schaltbar) | Home-Assistant-REST-API | 15 s |

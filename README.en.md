@@ -18,7 +18,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 **Your second screen shows what matters to you: system stats, friends, game rankings and news.**
 
-![Version](https://img.shields.io/badge/version-2.15.2-F77F00)
+![Version](https://img.shields.io/badge/version-2.16.0-F77F00)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-testing-F77F00)
@@ -88,7 +88,7 @@ All three design systems have paired light/dark palettes, six examples and a nat
 | **Friends** | Discord, Steam, Xbox and (new in 2.9.3, optional) PlayStation in one list; accounts can be linked manually, matching names are merged automatically (can be switched off); each friend can get your own display name | your own Discord bot, Steam Web API, [OpenXBL](https://xbl.io), PlayStation only via Sony’s unofficial interface (NPSSO code, default: off) | instant / 1 min / 3 min / 2 min |
 | **Discord friends** | status, activity, avatar | your own Discord bot | instant |
 | **Battlefield 6 · Leaderboard** | the EA friends you add, ranked, with badge, K/D and win rate | [gametools.network](https://api.gametools.network) | 15 min |
-| **Football** (not yet released) | next match with live score and scorers, upcoming matches, table and expected broadcaster for up to five favourite clubs (German leagues 1-3); no club crests | [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), no login | 1 h, 1 min during matches |
+| **Football** (new in 2.16.0) | next match with live score and scorers, upcoming matches, table and expected broadcaster for up to five favourite clubs (German leagues 1-3); no club crests | [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), no login | 1 h, 1 min during matches |
 | **Blog updates** | newest post per blog; the app finds the feed itself | RSS/Atom | 30 min |
 | **New on streaming** (new in 2.8.0) | new movies and series of the last 30 days on your chosen streaming services (title, date, movie/series, service) | [TMDB](https://www.themoviedb.org) API, provider data from JustWatch; your own key | 1 h |
 | **Home Assistant** | up to 4 sensors (value, unit) or switches (flippable by touch) | Home Assistant REST API | 15 s |
