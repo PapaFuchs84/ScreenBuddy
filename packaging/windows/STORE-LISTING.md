@@ -2,7 +2,11 @@
 
 ## Status
 
-### 2.15.0 (aktuell / current)
+### 2.16.0 (aktuell / current)
+
+Package `ScreenBuddy-2.16.0.0-x64.msix`, prepared on 5 December 2026. The “what's new” texts below target 2.16.0; description and features gain the football page and the Taktik-HUD theme. Screenshots unchanged. / Paket `ScreenBuddy-2.16.0.0-x64.msix`, vorbereitet am 05.12.2026. Die Texte „Neues in dieser Version“ gelten für 2.16.0; Beschreibung und Funktionen nennen jetzt die Fußball-Seite und das Theme Taktik-HUD. Bilder unverändert.
+
+### 2.15.0 (vorherige Version / previous version)
 
 Package `ScreenBuddy-2.15.0.0-x64.msix`, official identity verified in Partner Center, version 2.15.0.0. Prepared on 22 November 2026. Upload, certification and publication are pending; do not report complete until confirmed in Partner Center. The “what's new” texts below target 2.15.0. Description, features and keywords remain unchanged from 2.12.0 except for the Vice Sunset theme in Design. Four new 1600 × 1200 Vice Sunset captures with captions and provenance are in `Screenshots/`. / Paket `ScreenBuddy-2.15.0.0-x64.msix`, offizielle Identität im Partner Center geprüft, Version 2.15.0.0. Vorbereitet am 22.11.2026. Upload, Zertifizierung und Veröffentlichung stehen aus und gelten erst nach Bestätigung im Partner Center als abgeschlossen. Die Texte „Neues in dieser Version“ gelten für 2.15.0. Beschreibung, Funktionen und Stichwörter bleiben gegenüber 2.12.0 unverändert, mit Ausnahme des Vice-Sunset-Themes unter Design. Vier neue 1600 × 1200 Vice-Sunset-Aufnahmen samt Bildunterschriften und Herkunftsnachweis liegen unter `Screenshots/`.
 
@@ -67,6 +71,7 @@ FREUNDE, SPIELE UND NEUIGKEITEN
 • Discord-Seite mit Status, Aktivität und Avatar (eigener Discord-Bot).
 • Battlefield-6-Rangliste eingetragener Freunde mit Rang, K/D und Siegquote.
 • Blog-Updates per RSS/Atom: der neueste Beitrag je Blog.
+• Neu: Fußball – nächstes Spiel mit Live-Stand und Torschützen, Tabelle und voraussichtlicher Sender für deine Lieblingsvereine (1.–3. Liga; Daten von OpenLigaDB, ohne Anmeldung).
 • Neu bei Streaming: neue Filme und Serien deiner gewählten Anbieter (TMDB-Daten, eigener kostenloser Schlüssel).
 
 MUSIK, SMART HOME UND KI
@@ -77,7 +82,7 @@ MUSIK, SMART HOME UND KI
 EIGENE ANSICHTEN, PLUGINS UND DESIGN
 • Eigene Ansichten: Im nativen Editor kombinierst du Einzelkacheln für System, Listen, Spotify, Home Assistant und KI im Raster zu eigenen Seiten – je Display, mit Rückgängig/Wiederholen und einem Touch-Ziel je Kachel.
 • Plugins: zusätzliche Seiten aus deklarativen Plugins mit Zonen-Layout; der integrierte, signierte Plugin-Katalog ist abschaltbar, und installierte Plugins bleiben aus, bis du sie aktivierst.
-• Design: Hell oder Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material- und Vice-Sunset-Profile.
+• Design: Hell oder Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material-, Vice-Sunset- und Taktik-HUD-Profile.
 • Neu: globale Animationsrate von 5 bis 60 Bildern pro Sekunde (Standard 30) unter Einstellungen → Anzeige → Animationen. Sie gilt für sichtbare Animationen wie Hardware-HUD, KI-Status, Spotify und Seitenübergänge. Der Wert ist ein Ziel, keine Garantie; das serielle USB-Display überträgt bauartbedingt deutlich langsamer.
 
 KOSTENLOSE ANDROID-COMPANION-APP
@@ -110,11 +115,11 @@ GUT ZU WISSEN
 8. Battlefield-6-Rangliste eingetragener Freunde mit Rang, K/D und Siegquote
 9. Spotify-Seite mit Titel, Cover, Fortschritt und Amplifier-Balken; Touch-Steuerung mit Spotify Premium
 10. Home Assistant: bis zu vier Sensoren oder per Touch schaltbare Schalter
-11. Blog-Updates per RSS/Atom und neue Filme und Serien deiner Streaming-Anbieter (TMDB)
+11. Fußball (OpenLigaDB), Blog-Updates per RSS/Atom und neue Filme und Serien deiner Streaming-Anbieter (TMDB)
 12. KI-Status für Claude Code und Codex über lokale Hooks
 13. Eigene Ansichten: Kacheln im nativen Editor zu eigenen Seiten kombinieren, je Display
 14. Plugins mit Zonen-Layout und signiertem, abschaltbarem Plugin-Katalog
-15. Designs: Hell, Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material- und Vice-Sunset-Profile
+15. Designs: Hell, Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material-, Vice-Sunset- und Taktik-HUD-Profile
 16. Touch-Unterstützung auf Monitoren: wischen, tippen und passende Ziele öffnen
 17. Kostenlose Android-Companion-App für Handy, Tablet und Android-TV, auch mehrere Geräte gleichzeitig
 18. Native Windows-Einstellungen in Deutsch und Englisch mit Live-Vorschau und bebilderter Anleitung
@@ -125,7 +130,15 @@ GUT ZU WISSEN
 
 USB-Display; Systemmonitor; Hardware-Monitor; Zweitbildschirm; Game-Mode FPS; Sensoranzeige HWiNFO; Android-Companion
 
-### Neues in dieser Version (2.15.0; höchstens 1500 Zeichen)
+### Neues in dieser Version (2.16.0; höchstens 1500 Zeichen)
+
+```text
+Neu in 2.16.0:
+• Neue Seite Fußball: bis zu fünf Lieblingsvereine, nächstes Spiel mit Live-Stand und Torschützen, Tabelle, weitere Spiele und voraussichtlicher Sender. Daten von OpenLigaDB, ohne Anmeldung.
+• Neues Theme Taktik-HUD: Stahlblau und Orange mit Bildszene auf allen Seiten und im Game-Mode-Start.
+```
+
+### Neues in dieser Version (2.15.0, vorherige Version; höchstens 1500 Zeichen)
 
 ```text
 Neu in 2.15.0:
@@ -189,6 +202,7 @@ FRIENDS, GAMES AND NEWS
 • Discord page with status, activity and avatar (your own Discord bot).
 • Battlefield 6 leaderboard of the friends you enter, with rank, K/D and win rate.
 • Blog updates via RSS/Atom: the latest post from each blog.
+• New: football – next match with live score and scorers, table and expected broadcaster for your favourite clubs (German leagues 1-3; data from OpenLigaDB, no login).
 • New on streaming: new films and series from your chosen providers (TMDB data, your own free key).
 
 MUSIC, SMART HOME AND AI
@@ -199,7 +213,7 @@ MUSIC, SMART HOME AND AI
 CUSTOM VIEWS, PLUGINS AND DESIGN
 • Custom views: in the native editor you combine single tiles for system, lists, Spotify, Home Assistant and AI on a grid into your own pages – per display, with undo/redo and a touch target per tile.
 • Plugins: additional pages from declarative plugins with a zone layout; the integrated, signed plugin catalogue can be switched off, and installed plugins stay off until you enable them.
-• Design: light or dark, match Windows, custom themes and Cupertino, Fluent, Material or Vice Sunset profiles.
+• Design: light or dark, match Windows, custom themes and Cupertino, Fluent, Material, Vice Sunset or Taktik-HUD profiles.
 • New: global animation rate from 5 to 60 frames per second (default 30) under Settings → Display → Animations. It applies to visible animations such as the Hardware HUD, AI status, Spotify and page transitions. The value is a target, not a guarantee; the serial USB display transfers considerably more slowly by design.
 
 FREE ANDROID COMPANION APP
@@ -232,11 +246,11 @@ GOOD TO KNOW
 8. Battlefield 6 leaderboard of the friends you enter, with rank, K/D and win rate
 9. Spotify page with track, cover, progress and amplifier bars; touch controls with Spotify Premium
 10. Home Assistant: up to four sensors or touch-operated switches
-11. Blog updates via RSS/Atom and new films and series from your streaming providers (TMDB)
+11. Football (OpenLigaDB), blog updates via RSS/Atom and new films and series from your streaming providers (TMDB)
 12. AI status for Claude Code and Codex through local hooks
 13. Custom views: combine tiles into your own pages in the native editor, per display
 14. Plugins with zone layout and a signed plugin catalogue that can be switched off
-15. Designs: light, dark, match Windows, custom themes, plus Cupertino, Fluent, Material and Vice Sunset profiles
+15. Designs: light, dark, match Windows, custom themes, plus Cupertino, Fluent, Material, Vice Sunset and Taktik-HUD profiles
 16. Touch support on monitors: swipe, tap and open matching targets
 17. Free Android Companion app for phone, tablet and Android TV, including several devices at once
 18. Native Windows settings in English and German with live preview and an illustrated guide
@@ -247,7 +261,15 @@ GOOD TO KNOW
 
 USB display; system monitor; hardware monitor; second screen; game mode FPS; HWiNFO sensor display; Android companion
 
-### What's new in this version (2.15.0; at most 1500 characters)
+### What's new in this version (2.16.0; at most 1500 characters)
+
+```text
+New in 2.16.0:
+• New football page: up to five favourite clubs, next match with live score and scorers, table, upcoming matches and expected broadcaster. Data from OpenLigaDB, no login.
+• New Taktik-HUD theme: steel blue and orange with an image scene on every page and in the Game Mode intro.
+```
+
+### What's new in this version (2.15.0, previous version; at most 1500 characters)
 
 ```text
 New in 2.15.0:

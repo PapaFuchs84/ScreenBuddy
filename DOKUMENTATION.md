@@ -43,7 +43,7 @@ Auf der Einstellungsseite **Plugin-Store** (Gruppe **APP**, neben Companion und 
 
 Entwickelt als 2.0.7; diese Version wurde nicht einzeln veröffentlicht, die Funktion steht ab 2.0.8 zur Verfügung. Bei aktivierter Touch-Steuerung öffnet ein Tipp auf einen BF6-Spieler sein GameTools-Profil im Browser. Die Rangliste zeigt zusätzlich Spielstunden. Ein Tipp auf einen Freund öffnet bevorzugt den Steam-Chat mit dieser Person (Steam-App nötig). Hat die Person kein Steam-Konto, öffnet sich ihr Discord-Profil (dort **Nachricht** wählen), sonst ihr Xbox-Profil auf xbox.com im Browser. Ist die App des Ziels nicht installiert, wird das nächste Ziel verwendet. Fenster und Tabs bestimmt die Plattform-App bzw. der Browser. [Bedienung, Voraussetzungen und Grenzen](docs/TOUCH-2.0.7.md). [Prüfstand](cpp/TESTPROTOKOLL.md).
 
-## Fußball (noch unveröffentlicht)
+## Fußball (ab 2.16.0)
 
 Einstellungen → **Fußball**: Seite einschalten, Liga wählen, **Vereine laden** und bis zu fünf Lieblingsvereine auswählen (1., 2. oder 3. Liga). Gespeichert als `football.favourites` (Zeilen `Liga|Team-ID|Name`).
 

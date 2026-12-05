@@ -4,7 +4,9 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.16.0] - 2026-12-05
+
+**Test status 2.16.0:** 26 C++ test programs without failures (fl-tests 3594, fl-builtin-snapshot-tests 4221 images, fl-layout-ui-tests 1929, fl-football-tests 49), installer settings test 2/2. Checked live on the USB display and on a Redmi 8 (Companion). Not checked: Android TV, tablet, football ticker during a running match.
 
 - New: **Taktik-HUD** theme (steel blue and orange) with an image scene in the header, page background and game-mode intro; selectable in the app and web settings, works on the Companion without an app update.
 - New: **Football** page with favourite clubs: next match with live score and scorers, upcoming matches, table, expected broadcaster. Data from OpenLigaDB (ODbL 1.0), no login.
