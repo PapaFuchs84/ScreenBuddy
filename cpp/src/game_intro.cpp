@@ -30,7 +30,7 @@ Image Intro::draw(const Image& target,const ImagePtr& logo,const std::string& na
     // pass instead of uploading and drawing the full-size bitmap with opacity in software Direct2D).
     Canvas canvas(W,H,1,colors.bg,0);
     const bool taktik=render::theme().style==fl::theme::Style::Taktik;
-    if(taktik) canvas.image(taktik_scene_intro(W,H),0,0);
+    if(taktik) canvas.image(*taktik_scene_intro(W,H),0,0);
     // HUD grid fades in over the dimmed page.
     if(phase.reveal>.7f && !taktik){   // only once the page is mostly dimmed, so the lines never read as dark scratches
         const Color grid=mixc(colors.bg,colors.primary,.13f*(phase.reveal-.7f)/.3f);

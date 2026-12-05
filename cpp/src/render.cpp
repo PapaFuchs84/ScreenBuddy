@@ -589,8 +589,8 @@ void Renderer::header_clock(Canvas& d, const std::string& clock, const std::stri
     const bool taktik = t.style == theme::Style::Taktik;
     if (taktik) {
         const int head_h = std::clamp(pyround_i(HEADER_H * s), 1, H);
-        if (head_h < H) d.image(taktik_scene_background(W, H - head_h), 0, (float)HEADER_H);
-        d.image(taktik_scene_header(W, head_h), 0, 0);
+        if (head_h < H) d.image(*taktik_scene_background(W, H - head_h), 0, (float)HEADER_H);
+        d.image(*taktik_scene_header(W, head_h), 0, 0);
     }
     if (!taktik) d.rectangle(0, 0, w, HEADER_H - 1, t.style == theme::Style::FuchsLabs ? t.orange : t.bg);
     if (vice) vice_header_scene(d, w, HEADER_H - 1);

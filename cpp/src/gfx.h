@@ -15,9 +15,9 @@ namespace fl {
 struct Image;
 // Eingebettete Schrift Bangers (nur Vice Sunset); nullptr, wenn nicht ladbar (dann Ersatzschrift)
 IDWriteFontCollection* bangers_collection();
-const Image& taktik_scene_background(int w, int h);
-const Image& taktik_scene_header(int w, int h);
-const Image& taktik_scene_intro(int w, int h);
+std::shared_ptr<const Image> taktik_scene_background(int w, int h);
+std::shared_ptr<const Image> taktik_scene_header(int w, int h);
+std::shared_ptr<const Image> taktik_scene_intro(int w, int h);
 
 struct Color {
     uint8_t r = 0, g = 0, b = 0;

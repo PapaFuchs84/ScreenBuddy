@@ -1425,8 +1425,8 @@ static void test_standard_theme() {
     render::apply_theme({{"theme",theme::TAKTIK_ID}});CHECK(render::theme().style==theme::Style::Taktik);
     render::apply_theme({{"theme","hell"}});
     CHECK(!res::get(res::TAKTIK_SCENE_JPG).empty());
-    CHECK(taktik_scene_background(240,120).w==240 && taktik_scene_background(240,120).h==120);
-    CHECK(taktik_scene_header(240,17).w==240 && taktik_scene_intro(240,160).h==160);
+    CHECK(taktik_scene_background(240,120)->w==240 && taktik_scene_background(240,120)->h==120);
+    CHECK(taktik_scene_header(240,17)->w==240 && taktik_scene_intro(240,160)->h==160);
     for(auto key:{"cupertino","fluent","vice-sunset",theme::TAKTIK_ID,"hell","dunkel"}) {CHECK(theme::valid_theme_key(key));CHECK(theme::resolve(key,theme::Store(root/"themes")).found);}
     fs::remove_all(root);
 }

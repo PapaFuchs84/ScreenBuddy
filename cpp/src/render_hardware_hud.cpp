@@ -271,6 +271,9 @@ Image hardware_hud(int width,int height,const SysSnapshot& snap,double tick,int 
     const float w=width/scale,h=height/scale;
     Canvas c(width,height,scale,BG);
     c.clip_push(0,0,w,h);
+    const std::array<const char*,3> pages{label("SYSTEMÜBERSICHT","SYSTEM OVERVIEW"),label("GPU-TELEMETRIE","GPU TELEMETRY"),label("CPU-TELEMETRIE","CPU TELEMETRY")};
+    // Einheitliche Kopfleiste (Icon, Titel, Seitenname, Uhr) wie bei allen Seiten; der Seitenindikator liegt darunter. Zuerst gezeichnet, weil Themes mit Seitenhintergrund (Taktik-HUD) ihn in der Leiste mitzeichnen.
+    render::Renderer(width,height,"Hardware-HUD",scale).header_clock(c,!clock.empty()?clock:!hud_test_clock.empty()?hud_test_clock:clock_hhmm(),pages[page]);
 
     // Faint animated circuitry leaves the foreground values easy to read.
     // Spacing grows for extreme aspect ratios so the grid stays at most ~24 × 16 cells.
@@ -285,9 +288,6 @@ Image hardware_hud(int width,int height,const SysSnapshot& snap,double tick,int 
     c.rectangle(scan,52,scan+1,h-36,SCAN);
     circuit(c,{{20,54},{w*.25f,54},{w*.25f+15,43},{w-20,43}},CYAN,tick);
     circuit(c,{{20,h-25},{w*.67f,h-25},{w*.67f+14,h-39},{w-20,h-39}},PINK,tick,170);
-    const std::array<const char*,3> pages{label("SYSTEMÜBERSICHT","SYSTEM OVERVIEW"),label("GPU-TELEMETRIE","GPU TELEMETRY"),label("CPU-TELEMETRIE","CPU TELEMETRY")};
-    // Einheitliche Kopfleiste (Icon, Titel, Seitenname, Uhr) wie bei allen Seiten; der Seitenindikator liegt darunter.
-    render::Renderer(width,height,"Hardware-HUD",scale).header_clock(c,!clock.empty()?clock:!hud_test_clock.empty()?hud_test_clock:clock_hhmm(),pages[page]);
     for(int i=0;i<3;++i) c.rectangle(w-100+i*26,38,w-80+i*26,41,i==page?CYAN:DIM_C);
     // A brief schematic sweep marks each page change; readings remain visible throughout.
     if(entrance<1) c.line({{20+(w-40)*entrance,58},{20+(w-40)*entrance,h-45}},mix(BG,CYAN,(1-entrance)*.6f),2);

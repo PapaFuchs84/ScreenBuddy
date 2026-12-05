@@ -393,17 +393,18 @@ void scene_shade(Image& image, float left_alpha, float middle_alpha = 0, bool to
 }
 
 template<class Create>
-const Image& cached_scene(std::map<std::pair<int, int>, Image>& cache, std::mutex& mutex, int w, int h, Create create) {
+std::shared_ptr<const Image> cached_scene(std::map<std::pair<int, int>, std::shared_ptr<const Image>>& cache, std::mutex& mutex, int w, int h, Create create) {
     std::lock_guard lock(mutex);
-    auto [it, inserted] = cache.try_emplace({w, h});
-    if (inserted) it->second = create();
-    return it->second;
+    // Wenige Groessen im Betrieb (Display, Companion, Vorschau); begrenzt, damit Kachel-/Editorgroessen den Speicher nicht fuellen.
+    if (auto it = cache.find({w, h}); it != cache.end()) return it->second;
+    if (cache.size() >= 8) cache.clear();
+    return cache.emplace(std::pair{w, h}, std::make_shared<const Image>(create())).first->second;
 }
 }
 
-const Image& taktik_scene_background(int w, int h) {
+std::shared_ptr<const Image> taktik_scene_background(int w, int h) {
     static std::mutex mutex;
-    static std::map<std::pair<int, int>, Image> cache;
+    static std::map<std::pair<int, int>, std::shared_ptr<const Image>> cache;
     return cached_scene(cache, mutex, w, h, [=] {
         auto image = scene_cover(takt_scene_source(), w, h, .665f, .5f);
         scene_shade(image, .78f, -1.f);
@@ -411,9 +412,9 @@ const Image& taktik_scene_background(int w, int h) {
     });
 }
 
-const Image& taktik_scene_header(int w, int h) {
+std::shared_ptr<const Image> taktik_scene_header(int w, int h) {
     static std::mutex mutex;
-    static std::map<std::pair<int, int>, Image> cache;
+    static std::map<std::pair<int, int>, std::shared_ptr<const Image>> cache;
     return cached_scene(cache, mutex, w, h, [=] {
         const auto& source = takt_scene_source();
         auto image = scene_crop(source, int(source.w * .08f), int(source.h * .355f), int(source.w * .86f),
@@ -430,9 +431,9 @@ const Image& taktik_scene_header(int w, int h) {
     });
 }
 
-const Image& taktik_scene_intro(int w, int h) {
+std::shared_ptr<const Image> taktik_scene_intro(int w, int h) {
     static std::mutex mutex;
-    static std::map<std::pair<int, int>, Image> cache;
+    static std::map<std::pair<int, int>, std::shared_ptr<const Image>> cache;
     return cached_scene(cache, mutex, w, h, [=] {
         auto image = scene_cover(takt_scene_source(), w, h, .665f, .5f);
         scene_shade(image, .7f, 0, true);
