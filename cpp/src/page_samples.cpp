@@ -122,4 +122,27 @@ ai::Snapshot ai_status() {
     model.ingest(R"({"provider":"codex","session_id":"sample-codex","hook_event_name":"PermissionRequest","tool_name":"ApplyPatch","model":"example-codex"})",CLOCK-5);
     return model.snapshot(CLOCK);
 }
+football::Snapshot football() {
+    football::Snapshot s;
+    s.favourites = {{"bl1", 1, "FC Fuchsbau"}};
+    s.updated = CLOCK;
+    const auto match = [](int id, std::time_t when, const char* home, const char* away) {
+        football::Match m;
+        m.id = id; m.kickoff = when; m.league = "bl1"; m.competition = "Beispielliga"; m.matchday = "12. Spieltag";
+        m.home_name = home; m.away_name = away; m.home_id = 1; m.away_id = 2;
+        m.german_weekday = 6; m.german_hour = 15; m.german_minute = 30;
+        return m;
+    };
+    auto live = match(1, CLOCK - 3000, "FC Fuchsbau", "SV Waldrand");
+    live.home_score = 2; live.away_score = 1;
+    live.goals = {{1, 0, 12, "A. Beispiel", false, false}, {1, 1, 30, "B. Muster", false, false}, {2, 1, 44, "C. Probe", true, false}};
+    s.matches = {live, match(2, CLOCK + 6 * 86400, "TSV Lichtung", "FC Fuchsbau"), match(3, CLOCK + 13 * 86400, "FC Fuchsbau", "SC Dachsberg")};
+    const char* const names[] = {"FC Fuchsbau", "SV Waldrand", "TSV Lichtung", "SC Dachsberg", "VfL Igelhain", "SpVgg Rehwiese"};
+    for (int i = 0; i < 6; ++i) {
+        football::TableRow r;
+        r.team_id = i + 1; r.rank = i + 1; r.matches = 12; r.points = 26 - 3 * i; r.name = names[i]; r.short_name = names[i];
+        s.table.push_back(r);
+    }
+    return s;
+}
 }

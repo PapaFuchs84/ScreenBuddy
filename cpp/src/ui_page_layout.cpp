@@ -448,7 +448,7 @@ private:
     std::string block_category(const std::string& id) const {
         if(catalog_) {
             const auto& key=catalog_->key;
-            return key=="system"?"system":(key=="spotify"||key=="streaming")?"media":(key=="bf6"||key=="friends")?"games":"other";
+            return key=="system"?"system":(key=="spotify"||key=="streaming"||key=="football")?"media":(key=="bf6"||key=="friends")?"games":"other";
         }
         for(const auto& w:base_.widgets) if(w.id==id) return w.type=="clock"?"time":(w.type=="metric"||w.type=="bar")?"system":"other";
         return "other";

@@ -181,6 +181,14 @@ ojson load(const std::filesystem::path& path) {
             if (p.is_string() && is_page_key(p.get<std::string>()) &&
                 !std::count(pages.begin(), pages.end(), p.get<std::string>()))
                 pages.push_back(p.get<std::string>());
+    // Neue Seite „Fußball“: bestehende Sichtbarkeitslisten kennen sie nicht und würden sie sonst nie zeigen
+    // (sie bleibt trotzdem aus, bis football.enabled gesetzt und ein Verein gewählt ist).
+    if (!std::count(pages.begin(), pages.end(), "football"))
+        for (auto [sec, key] : {std::pair{"display", "visible_pages"}, std::pair{"companion", "pages"}}) {
+            auto& list = cfg[sec][key];
+            if (list.is_array() && !list.empty() && std::find(list.begin(), list.end(), ojson("football")) == list.end())
+                list.push_back("football");
+        }
     for (auto& p : PAGES)
         if (!std::count(pages.begin(), pages.end(), p)) pages.push_back(p);
     cfg["display"]["pages"] = pages;

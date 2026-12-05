@@ -40,7 +40,7 @@ public:
         auto management=views.add<ButtonRow>();management->add(T(L"Umbenennen",L"Rename"),Button::Secondary,[this]{if(name_) host_->surface().focus(name_,true);});
         management->add(T(L"Löschen",L"Delete"),Button::Danger,[this]{erase();});
         auto& palette=*shell_->section[EditorShell::Palette];
-        filter_=palette.add<Combo>(std::vector<Text>{T(L"Alle Quellen",L"All sources"),Text(L"System"),Text(L"Spotify"),Text(L"RSS"),Text(L"Streaming"),Text(L"BF6"),T(L"Freunde",L"Friends"),Text(L"Discord"),Text(L"Home Assistant"),Text(L"Plugins"),T(L"KI-Status",L"AI Status"),Text(L"Game-Mode")},1);
+        filter_=palette.add<Combo>(std::vector<Text>{T(L"Alle Quellen",L"All sources"),Text(L"System"),Text(L"Spotify"),Text(L"RSS"),Text(L"Streaming"),T(L"Fußball",L"Football"),Text(L"BF6"),T(L"Freunde",L"Friends"),Text(L"Discord"),Text(L"Home Assistant"),Text(L"Plugins"),T(L"KI-Status",L"AI Status"),Text(L"Game-Mode")},1);
         filter_->name=T(L"Quelle",L"Source");filter_->on_change=[this]{sync_palette();host_->relayout();};
         auto search=palette.add<TextField>(TextField::Single,L"");search->hint=T(L"Kacheln suchen",L"Search tiles");search->name=search->hint;search->limit=64;
         search->on_change=[this,search]{palette_->query=search->text();for(auto& c:palette_->query)c=wchar_t(std::towlower(c));palette_->current=0;host_->relayout();};
@@ -194,7 +194,7 @@ private:
             }tabs();};});
     }
     void sync_palette(){
-        if(!loaded_)return;palette_->tiles.clear();static const char* sources[]={"","system","spotify","rss","streaming","bf6","friends","discord","homeassistant","plugin:","ai","game"};
+        if(!loaded_)return;palette_->tiles.clear();static const char* sources[]={"","system","spotify","rss","streaming","football","bf6","friends","discord","homeassistant","plugin:","ai","game"};
         palette_->category=sources[filter_->index];for(const auto& b:history_.current().blocks){auto source=b.value("source",std::string());palette_->tiles.push_back({b["id"],label(b),TilePalette::source_category(source,b.value("block",std::string())),b.value("shown",false),false});}palette_->current=0;
     }
     int selected_block()const{if(!loaded_ || !grid_)return -1;if(grid_->focused_block>=0 && grid_->focused_block<int(history_.current().blocks.size()))return grid_->focused_block;

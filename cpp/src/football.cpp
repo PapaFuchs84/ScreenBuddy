@@ -74,7 +74,7 @@ struct ApiResult {int status=0;std::string body;};
 ApiResult api_get(const std::string& path) {
     try {
         if(!netguard::public_url("https://api.openligadb.de"))return {};
-        http::Request request;request.url="https://api.openligadb.de"+path;request.timeout_ms=12000;request.max_bytes=MAX_RESPONSE;request.follow_redirects=false;
+        http::Request request;request.url="https://api.openligadb.de"+path;request.timeout_ms=8000;request.max_bytes=MAX_RESPONSE;request.follow_redirects=false;
         request.headers={{"User-Agent",std::string("ScreenBuddy/")+VERSION+" (+https://github.com/PapaFuchs84/ScreenBuddy)"},{"Accept","application/json"}};
         auto response=http::fetch(request);return {response.truncated?-1:response.status,std::move(response.body)};
     } catch(...) {return {};}
@@ -91,7 +91,7 @@ FavouriteParse parse_favourites(const ojson& raw) {
         try { size_t n=0;id=std::stoi(idtext,&n);if(n!=idtext.size())id=0; } catch(...) {id=0;}
         if(!league_ok(league)||id<1||name.empty()) {out.valid=false;continue;}
         if(name.size()>MAX_TEXT)name.resize(MAX_TEXT);
-        if(std::none_of(out.values.begin(),out.values.end(),[&](const auto& f){return f.league==league&&f.team_id==id;})) out.values.push_back({league,id,std::move(name)});
+        if(std::none_of(out.values.begin(),out.values.end(),[&](const auto& f){return f.team_id==id;})) out.values.push_back({league,id,std::move(name)});
         if(out.values.size()>=MAX_FAVOURITES) {if(out.values.size()<raw.size())out.valid=false;break;}
     }
     return out;
@@ -164,7 +164,10 @@ bool Feed::refresh_matches(){
     if(success){std::vector<Match> matches;for(auto&[id,m]:merged)matches.push_back(std::move(m));std::sort(matches.begin(),matches.end(),[](const auto&a,const auto&b){return a.kickoff<b.kickoff;});std::lock_guard lock(mutex_);snapshot_.matches=std::move(matches);snapshot_.updated=std::time(nullptr);snapshot_.message.clear();}
     return success;
 }
-bool Feed::refresh_table(){if(favourites_.empty())return false;const auto&f=favourites_.front();auto r=api_get("/getbltable/"+f.league+"/"+std::to_string(season_for(std::time(nullptr))));if(r.status!=200){last_error_status_=r.status;return false;}auto parsed=parse_table(r.body);if(!parsed){last_error_status_=-1;return false;}std::lock_guard lock(mutex_);snapshot_.table=std::move(*parsed);return true;}
+bool Feed::refresh_table(){if(favourites_.empty()||stop_)return false;const auto&f=favourites_.front();
+    // Nach Auf-/Abstieg zählt die Liga des letzten Ligaspiels, nicht die beim Anlegen gespeicherte.
+    std::string league=f.league;for(const auto&m:snapshot().matches)if((m.home_id==f.team_id||m.away_id==f.team_id)&&(m.league=="bl1"||m.league=="bl2"||m.league=="bl3")){league=m.league;if(m.kickoff>=std::time(nullptr))break;}
+    auto r=api_get("/getbltable/"+league+"/"+std::to_string(season_for(std::time(nullptr))));if(r.status!=200){last_error_status_=r.status;return false;}auto parsed=parse_table(r.body);if(!parsed){last_error_status_=-1;return false;}std::lock_guard lock(mutex_);snapshot_.table=std::move(*parsed);return true;}
 bool Feed::poll_live(){
     auto snap=snapshot();const auto now=std::time(nullptr);std::vector<Match> live;for(const auto&m:snap.matches)if(is_live(m,now))live.push_back(m);bool success=true;
     last_error_status_=0;for(const auto&m:live){if(stop_)return false;auto r=api_get("/getmatchdata/"+std::to_string(m.id));if(r.status!=200){success=false;last_error_status_=r.status;break;}auto parsed=parse_match(r.body);if(!parsed){success=false;last_error_status_=-1;break;}{std::lock_guard lock(mutex_);auto it=std::find_if(snapshot_.matches.begin(),snapshot_.matches.end(),[&](const auto&x){return x.id==m.id;});if(it!=snapshot_.matches.end())*it=std::move(*parsed);}Sleep(200);}
@@ -175,6 +178,7 @@ void Feed::run(){
     while(!stop_){const double now=static_cast<double>(std::time(nullptr));bool changed=false;
         if(now>=next_match){if(refresh_matches()){failures=0;next_match=now+next_refresh_seconds(jitter(rng));if(refresh_table())next_table=now+300;else{++failures;next_table=now+backoff_seconds(failures,last_error_status_);}}else{++failures;next_match=now+backoff_seconds(failures,last_error_status_);}changed=true;}
         { std::lock_guard lock(mutex_); if(failures && !snapshot_.updated) snapshot_.message="offline"; }
+        if(stop_)break;
         const auto current=snapshot();const bool live=std::any_of(current.matches.begin(),current.matches.end(),[&](const auto&m){return is_live(m,std::time(nullptr));});
         if(live&&now>=next_live){if(poll_live()){next_live=now+60;}else{++failures;next_live=now+backoff_seconds(failures,last_error_status_);}changed=true;}
         if(live&&now>=next_table){if(refresh_table()){next_table=now+300;}else{++failures;next_table=now+backoff_seconds(failures,last_error_status_);}changed=true;}

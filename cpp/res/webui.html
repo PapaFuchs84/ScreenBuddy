@@ -220,15 +220,6 @@ const EN = {
   'Deinen Server auswählen und ': 'Choose your server and click ', 'Autorisieren': 'Authorize', ' klicken. Dafür musst du dort Admin sein.': '. You need to be an admin there.',
   'Personen': 'People', 'Erweitert': 'Advanced', 'Server und ausgeblendete Personen': 'Servers and hidden people',
   'Nur diese Server beobachten (Server-IDs)': 'Only watch these servers (server IDs)', 'Diese Personen nie anzeigen (Benutzer-IDs)': 'Never show these people (user IDs)',
-  // Fußball
-  'Fußball': 'Football', 'Favoriten und aktuelle Spiele aus OpenLigaDB': 'Favourites and current matches from OpenLigaDB',
-  'Favoriten': 'Favourites', 'Favoriten auswählen': 'Choose favourites', 'Verein hinzufügen': 'Add a club',
-  'Liga': 'League', 'Bundesliga': 'Bundesliga', '2. Bundesliga': '2. Bundesliga', '3. Liga': '3. Liga',
-  'Vereine laden': 'Load clubs', 'Vereine werden geladen …': 'Loading clubs …', 'Hinzufügen': 'Add',
-  'Noch keine Favoriten ausgewählt.': 'No favourites selected yet.', 'Höchstens fünf Favoriten möglich.': 'At most five favourites are allowed.',
-  'Bis zu fünf Vereine. Es werden keine Vereinslogos geladen.': 'Up to five clubs. Club logos are not loaded.',
-  'Favoriten aus Bundesliga, 2. Bundesliga und 3. Liga. Die Vereinsliste wird nur auf Knopfdruck geladen.': 'Favourites from the Bundesliga, 2. Bundesliga and 3. Liga. The club list loads only when requested.',
-  'OpenLigaDB ist nicht erreichbar.': 'OpenLigaDB is unavailable.',
   // Listen, Status
   'Noch nicht geprüft': 'Not checked yet', 'Prüfen': 'Check', 'Entfernen': 'Remove', 'Hinzufügen': 'Add', 'Status wird geladen …': 'Loading status …',
   'Noch nicht eingerichtet': 'Not set up yet', 'Verbinde … oder Token gespeichert, aber gerade nicht genutzt': 'Connecting … or token saved but not in use right now',
@@ -389,7 +380,7 @@ const api = (path, body) => fetch(path, body === undefined ? {} : {method: 'POST
   headers: {'X-FL': '1', 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
 
 const TABS = [
-  ['start', 'Start'], ['overview', 'Übersicht'], ['friends', 'Freunde'], ['discord', 'Discord'], ['bf6', 'Battlefield 6'], ['rss', 'Blogs'], ['football', 'Fußball'], ['homeassistant', 'Home Assistant'],
+  ['start', 'Start'], ['overview', 'Übersicht'], ['friends', 'Freunde'], ['discord', 'Discord'], ['bf6', 'Battlefield 6'], ['rss', 'Blogs'], ['homeassistant', 'Home Assistant'],
   ['system', 'System'], ['display', 'Display'], ['companion', 'Companion']];
 const PAGES = {
   system: ['System', 'CPU, GPU, RAM, Datenträger, Netzwerk'],
@@ -397,7 +388,6 @@ const PAGES = {
   discord: ['Discord-Freunde', 'Wer ist online und was spielt er'],
   bf6: ['Battlefield 6 Rangliste', 'Profile deiner EA-Freunde nach Rang'],
   rss: ['Blog-Updates', 'Neueste Beiträge deiner Blogs'],
-  football: ['Fußball', 'Favoriten und aktuelle Spiele aus OpenLigaDB'],
   homeassistant: ['Home Assistant', 'Sensoren und Schalter aus deinem Smart Home']};
 
 let saved = null, cfg = null, tab = 'start', meta = {}, previewTimer = null, cache = {};
@@ -775,18 +765,6 @@ function viewRss() {
         ['Klicke auf ', B('Prüfen'), '. Grün heißt: Es wurden Beiträge gefunden.']]))];
 }
 
-function viewFootball() {
-  const c=cfg.football, box=h('div'), leagues=[['bl1','Bundesliga'],['bl2','2. Bundesliga'],['bl3','3. Liga']];
-  const list=()=>{const rows=Array.isArray(c.favourites)?c.favourites:[];box.replaceChildren(rows.length?h('div',{class:'list'},rows.map((line,i)=>{const [league,id,name]=String(line).split('|');return h('div',{class:'item'},h('div',{class:'t'},h('b',{},name||id),h('span',{},`${league} · ID ${id}`)),h('button',{class:'btn sm',onclick:()=>{c.favourites.splice(i,1);touch();list();}},'Entfernen'));})):h('p',{class:'note'},T('Noch keine Favoriten ausgewählt.')));};
-  const chosen=h('select',{},leagues.map(([v,n])=>h('option',{value:v},n))), teams=h('div');
-  const load=h('button',{class:'btn',onclick:async()=>{load.disabled=true;teams.replaceChildren(h('p',{class:'note'},T('Vereine werden geladen …')));try{const r=await api('/api/football/teams?league='+encodeURIComponent(chosen.value));if(!r.ok)throw Error(r.error||'OpenLigaDB');teams.replaceChildren(...r.teams.map(t=>h('div',{class:'item'},h('div',{class:'t'},h('b',{},t.name),h('span',{},t.short_name||'')),h('button',{class:'btn sm',onclick:()=>{if(c.favourites.length>=5)return toast(T('Höchstens fünf Favoriten möglich.'));if(!c.favourites.some(x=>x.startsWith(chosen.value+'|'+t.team_id+'|')))c.favourites.push(`${chosen.value}|${t.team_id}|${t.name}`);touch();list();}},'Hinzufügen'))));}catch(e){teams.replaceChildren(h('p',{class:'bad'},T('OpenLigaDB ist nicht erreichbar.')));}finally{load.disabled=false;}}},'Vereine laden');
-  list();
-  return [...head('Fußball','Favoriten aus Bundesliga, 2. Bundesliga und 3. Liga. Die Vereinsliste wird nur auf Knopfdruck geladen.'),
-    card('Seite',null,row('Seite anzeigen',null,toggle('football','enabled')),row('Titel',null,text('football','title'))),
-    card('Favoriten',null,box),card('Verein hinzufügen','Bis zu fünf Vereine. Es werden keine Vereinslogos geladen.',row('Liga',null,chosen),load,teams),
-    card('Datenquelle',null,h('p',{class:'note'},'OpenLigaDB · ODbL 1.0'))];
-}
-
 /* ---------- Home Assistant ---------- */
 const HA_SWITCH = ['switch', 'input_boolean', 'light', 'fan'];
 const haDomain = id => id.split('|')[0].trim().split('.')[0];
@@ -1120,7 +1098,7 @@ function viewCompanion() {
     card('Gekoppelte Geräte', null, devBox)];
 }
 
-const VIEWS = {homeassistant: viewHa, companion: viewCompanion, start: viewStart, overview: viewOverview, friends: viewFriends, discord: viewDiscord, bf6: viewBf6, rss: viewRss, football: viewFootball, system: viewSystem, display: viewDisplay};
+const VIEWS = {homeassistant: viewHa, companion: viewCompanion, start: viewStart, overview: viewOverview, friends: viewFriends, discord: viewDiscord, bf6: viewBf6, rss: viewRss, system: viewSystem, display: viewDisplay};
 function render() {
   clearInterval(previewTimer); clearInterval(statusTimer); clearInterval(connTimer); clearInterval(companionTimer); clearInterval(pairTimer);
   $('#main').replaceChildren(...VIEWS[tab]().filter(Boolean));

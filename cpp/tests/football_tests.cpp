@@ -2,6 +2,9 @@
 #include "football.h"
 #include "render.h"
 #include <cstdio>
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
 
 using namespace fl;
 using namespace fl::football;
@@ -21,6 +24,13 @@ int main(){
     m.kickoff=local(2026,11,7,15,30);m.finished=false;CHECK(is_live(m,m.kickoff+120));CHECK(is_live(m,m.kickoff+10800));CHECK(!is_live(m,m.kickoff-1));CHECK(!is_live(m,m.kickoff+10801));m.finished=true;CHECK(!is_live(m,m.kickoff+120));
     CHECK(backoff_seconds(1,429)==30&&backoff_seconds(2,429)==60&&backoff_seconds(50,503)==1800&&backoff_seconds(1,0)==30);CHECK(next_refresh_seconds(12)==3612);CHECK(poll_due(299,239,0).match&&!poll_due(299,239,0).table);CHECK(poll_due(300,240,0).match&&poll_due(300,240,0).table);
     auto cfg=config::merge(config::defaults(),{{"football",{{"favourites",{"bl1|1|Club"}}}}});CHECK(cfg["football"]["favourites"].size()==1);bool rejected=false;try{(void)config::merge(config::defaults(),{{"football",{{"favourites",{"bl9|1|Bad"}}}}});}catch(...){rejected=true;}CHECK(rejected);
+    CHECK(parse_favourites(ojson::array({"bl1|40|A","bl2|40|A"})).values.size()==1);
+    {   const auto file=std::filesystem::temp_directory_path()/"fl-football-migration.toml";
+        { std::ofstream out(file,std::ios::binary); out<<"[display]\npages = [\"system\", \"rss\"]\nvisible_pages = [\"system\"]\n[companion]\npages = [\"rss\"]\n"; }
+        auto old=config::load(file);
+        const auto has=[](const ojson& list){return std::find(list.begin(),list.end(),ojson("football"))!=list.end();};
+        CHECK(has(old["display"]["pages"])&&has(old["display"]["visible_pages"])&&has(old["companion"]["pages"]));
+        std::filesystem::remove(file); }
     Match league;league.league="bl1";league.competition="1. Fußball-Bundesliga";CHECK(relevant(league));league.league="BLSupercup";CHECK(relevant(league));
     league.league="ffb1";CHECK(!relevant(league));league.league="bl1";league.competition="Frauen Bundesliga";CHECK(!relevant(league));league.league="bl1test";league.competition="Bundesliga";CHECK(!relevant(league));
     auto* catalog=builtin::find("football");CHECK(catalog!=nullptr);

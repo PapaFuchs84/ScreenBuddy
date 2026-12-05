@@ -577,7 +577,7 @@ std::optional<Image> App::page_preview(const std::string& key,const nlohmann::js
     if(key=="ai") {ai::Model sample;return rs.ai.render_arranged(sample.snapshot(CLOCK),*parsed.overlay,0,CLOCK).image;}
     if(key=="rss") return rs.rss.render_arranged(posts(i18n::lang()),CLOCK,*parsed.overlay,0,CLOCK).image;
     if(key=="streaming") {auto logos=stream_logos();return rs.stream.render_arranged(tmdb::State::Ok,stream(),CLOCK,*parsed.overlay,0,CLOCK,&logos).image;}
-    if(key=="football") return rs.football.render_arranged({},*parsed.overlay,CLOCK).image;
+    if(key=="football") return rs.football.render_arranged(render::samples::football(),*parsed.overlay,render::samples::CLOCK).image;
     if(key=="bf6") return rs.bf6.render_arranged(players(),CLOCK,*parsed.overlay,0,CLOCK).image;
     if(key=="friends") return rs.friends.render_friends_arranged(render::samples::friends(),true,"",*parsed.overlay,0,CLOCK).image;
     if(key=="discord") return rs.discord.render_friends_arranged(render::samples::friends(),true,"",*parsed.overlay,0,CLOCK).image;
@@ -648,7 +648,7 @@ std::optional<Image> App::custom_preview(const custom::View& view,const std::str
         }
         if(tile.source=="rss") data["count"]=posts(i18n::lang()).size();
         if(tile.source=="streaming") data["count"]=stream().size();
-        if(tile.source=="football") data["count"]=football_?football_->snapshot().matches.size():0;
+        if(tile.source=="football") data["count"]=render::samples::football().matches.size();
         if(tile.source=="bf6") data["count"]=players().size();
         if(tile.source=="friends" || tile.source=="discord") data["count"]=render::samples::friends().size();
         if(tile.source=="spotify") {auto snap=render::samples::spotify();data={{"playing",snap.playing},{"title",snap.title},{"artist",snap.artist}};}
@@ -656,7 +656,7 @@ std::optional<Image> App::custom_preview(const custom::View& view,const std::str
         if(tile.source=="system") return rs.system.render_arranged(system(),*overlay,CLOCK).image;
         if(tile.source=="rss") return rs.rss.render_arranged(posts(i18n::lang()),CLOCK,*overlay,0,CLOCK).image;
         if(tile.source=="streaming") {auto logos=stream_logos();return rs.stream.render_arranged(tmdb::State::Ok,stream(),CLOCK,*overlay,0,CLOCK,&logos).image;}
-        if(tile.source=="football") return rs.football.render_arranged(football_?football_->snapshot():football::Snapshot{},*overlay,CLOCK).image;
+        if(tile.source=="football") return rs.football.render_arranged(render::samples::football(),*overlay,render::samples::CLOCK).image;
         if(tile.source=="bf6") return rs.bf6.render_arranged(players(),CLOCK,*overlay,0,CLOCK).image;
         if(tile.source=="friends") return rs.friends.render_friends_arranged(render::samples::friends(),true,"",*overlay,0,CLOCK).image;
         if(tile.source=="discord") return rs.discord.render_friends_arranged(render::samples::friends(),true,"",*overlay,0,CLOCK).image;
@@ -772,7 +772,7 @@ std::vector<std::string> App::active_pages(bool companion, const std::vector<std
                                         {"bf6", bf6_ != nullptr},
                                         {"rss", rss_ != nullptr},
                                         {"streaming", streaming_ != nullptr},
-                                        {"football", b(cfg_["football"],"enabled")},
+                                        {"football", football_ != nullptr},
                                         {"homeassistant", ha_ != nullptr}, {"spotify", spotify_ != nullptr}};
     std::vector<std::string> out;
     bool network = dp_.value("output", "serial") == "network";
