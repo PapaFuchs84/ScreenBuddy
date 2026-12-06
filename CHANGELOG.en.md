@@ -4,7 +4,7 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.16.1] - 2026-12-06
 
 - New: Football page supports the **Premier League** (OpenLigaDB league `pl`, no key): pick clubs, matches, live score, table. Broadcaster: not available.
 

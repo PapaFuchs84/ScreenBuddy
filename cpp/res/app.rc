@@ -13,8 +13,8 @@ TAKTIK_SCENE_JPG RCDATA "images\\taktik-scene.jpg"
 NOTICES_MD RCDATA "..\\..\\THIRD-PARTY-NOTICES.md"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 2,16,0,0
-PRODUCTVERSION 2,16,0,0
+FILEVERSION 2,16,1,0
+PRODUCTVERSION 2,16,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS VOS_NT_WINDOWS32
@@ -27,12 +27,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "FuchsLabs"
             VALUE "FileDescription", "ScreenBuddy"
-            VALUE "FileVersion", "2.16.0.0"
+            VALUE "FileVersion", "2.16.1.0"
             VALUE "InternalName", "ScreenBuddy"
             VALUE "LegalCopyright", "\xA9 2026 FuchsLabs"
             VALUE "OriginalFilename", "ScreenBuddy.exe"
             VALUE "ProductName", "ScreenBuddy"
-            VALUE "ProductVersion", "2.16.0"
+            VALUE "ProductVersion", "2.16.1"
         END
     END
     BLOCK "VarFileInfo"
