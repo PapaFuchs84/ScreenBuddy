@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.16.1 – 2026-12-06
+
+- Fußball: Liga `pl` (Premier League) in league_ok, relevant, refresh_table und Auswahl in ui_page_football.
+
 ## 2.16.0 – 2026-12-05
 
 - Theme Taktik-HUD: Style::Taktik, Szene als RCDATA (TAKTIK_SCENE_JPG), größenbezogener Bildcache in gfx.cpp, Kopfleiste/Hintergrund in Renderer::header_clock, eigenes Intro-Layout.
