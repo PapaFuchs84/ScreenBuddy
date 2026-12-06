@@ -4,6 +4,10 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+- New: Football page supports the **Premier League** (OpenLigaDB league `pl`, no key): pick clubs, matches, live score, table. Broadcaster: not available.
+
 ## [2.16.0] - 2026-12-05
 
 **Test status 2.16.0:** 26 C++ test programs without failures (fl-tests 3594, fl-builtin-snapshot-tests 4221 images, fl-layout-ui-tests 1929, fl-football-tests 49), installer settings test 2/2. Checked live on the USB display and on a Redmi 8 (Companion). Not checked: Android TV, tablet, football ticker during a running match.
