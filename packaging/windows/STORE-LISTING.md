@@ -2,7 +2,11 @@
 
 ## Status
 
-### 2.16.0 (aktuell / current)
+### 2.16.1 (aktuell / current)
+
+Package `ScreenBuddy-2.16.1.0-x64.msix`, prepared on 6 December 2026. The what's new texts below target 2.16.1 (Premier League on the football page); screenshots unchanged. / Paket `ScreenBuddy-2.16.1.0-x64.msix`, vorbereitet am 06.12.2026. Die Texte Neues in dieser Version gelten für 2.16.1 (Premier League auf der Fußball-Seite); Bilder unverändert.
+
+### 2.16.0 (vorherige Version / previous version)
 
 Package `ScreenBuddy-2.16.0.0-x64.msix`, prepared on 5 December 2026. The “what's new” texts below target 2.16.0; description and features gain the football page and the Taktik-HUD theme. Screenshots unchanged. / Paket `ScreenBuddy-2.16.0.0-x64.msix`, vorbereitet am 05.12.2026. Die Texte „Neues in dieser Version“ gelten für 2.16.0; Beschreibung und Funktionen nennen jetzt die Fußball-Seite und das Theme Taktik-HUD. Bilder unverändert.
 
@@ -71,7 +75,7 @@ FREUNDE, SPIELE UND NEUIGKEITEN
 • Discord-Seite mit Status, Aktivität und Avatar (eigener Discord-Bot).
 • Battlefield-6-Rangliste eingetragener Freunde mit Rang, K/D und Siegquote.
 • Blog-Updates per RSS/Atom: der neueste Beitrag je Blog.
-• Neu: Fußball – nächstes Spiel mit Live-Stand und Torschützen, Tabelle und voraussichtlicher Sender für deine Lieblingsvereine (1.–3. Liga; Daten von OpenLigaDB, ohne Anmeldung).
+• Neu: Fußball – nächstes Spiel mit Live-Stand und Torschützen, Tabelle und voraussichtlicher Sender für deine Lieblingsvereine (1.–3. Liga und Premier League; Daten von OpenLigaDB, ohne Anmeldung).
 • Neu bei Streaming: neue Filme und Serien deiner gewählten Anbieter (TMDB-Daten, eigener kostenloser Schlüssel).
 
 MUSIK, SMART HOME UND KI
@@ -130,7 +134,14 @@ GUT ZU WISSEN
 
 USB-Display; Systemmonitor; Hardware-Monitor; Zweitbildschirm; Game-Mode FPS; Sensoranzeige HWiNFO; Android-Companion
 
-### Neues in dieser Version (2.16.0; höchstens 1500 Zeichen)
+### Neues in dieser Version (2.16.1; höchstens 1500 Zeichen)
+
+```text
+Neu in 2.16.1:
+• Fußball: Die Premier League ist jetzt als Liga wählbar, mit Lieblingsvereinen, Live-Stand und Tabelle. Daten von OpenLigaDB, ohne Anmeldung.
+```
+
+### Neues in dieser Version (2.16.0, vorherige Version; höchstens 1500 Zeichen)
 
 ```text
 Neu in 2.16.0:
@@ -202,7 +213,7 @@ FRIENDS, GAMES AND NEWS
 • Discord page with status, activity and avatar (your own Discord bot).
 • Battlefield 6 leaderboard of the friends you enter, with rank, K/D and win rate.
 • Blog updates via RSS/Atom: the latest post from each blog.
-• New: football – next match with live score and scorers, table and expected broadcaster for your favourite clubs (German leagues 1-3; data from OpenLigaDB, no login).
+• New: football – next match with live score and scorers, table and expected broadcaster for your favourite clubs (German leagues 1-3 and Premier League; data from OpenLigaDB, no login).
 • New on streaming: new films and series from your chosen providers (TMDB data, your own free key).
 
 MUSIC, SMART HOME AND AI
@@ -261,7 +272,14 @@ GOOD TO KNOW
 
 USB display; system monitor; hardware monitor; second screen; game mode FPS; HWiNFO sensor display; Android companion
 
-### What's new in this version (2.16.0; at most 1500 characters)
+### What's new in this version (2.16.1; at most 1500 characters)
+
+```text
+New in 2.16.1:
+• Football: the Premier League can now be chosen as a league, with favourite clubs, live score and table. Data from OpenLigaDB, no login.
+```
+
+### What's new in this version (2.16.0, previous version; at most 1500 characters)
 
 ```text
 New in 2.16.0:
