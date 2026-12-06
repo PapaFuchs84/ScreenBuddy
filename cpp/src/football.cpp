@@ -15,7 +15,7 @@
 namespace fl::football {
 namespace {
 using Json = nlohmann::json;
-bool league_ok(const std::string& s) { return s=="bl1" || s=="bl2" || s=="bl3"; }
+bool league_ok(const std::string& s) { return s=="bl1" || s=="bl2" || s=="bl3" || s=="pl"; }
 std::string safe_text(const Json& j, size_t cap=MAX_TEXT) {
     if (!j.is_string()) return {};
     auto s=j.get<std::string>();
@@ -129,7 +129,7 @@ std::optional<std::vector<TableRow>> parse_table(std::string_view text) {
 }
 bool relevant(const Match& m) {
     std::string code=m.league; for(auto& c:code) c=static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    static const char* const allowed[]={"bl1","bl2","bl3","dfb","ucl","uel","uecl","ucol","blsupercup"};
+    static const char* const allowed[]={"bl1","bl2","bl3","pl","dfb","ucl","uel","uecl","ucol","blsupercup"};
     return m.competition.find("Frauen")==std::string::npos && std::any_of(std::begin(allowed),std::end(allowed),[&](const char* a){return code==a;});
 }
 bool is_live(const Match& m,std::time_t now) { return !m.finished && now>=m.kickoff && now-m.kickoff<=3*60*60; }
@@ -166,7 +166,7 @@ bool Feed::refresh_matches(){
 }
 bool Feed::refresh_table(){if(favourites_.empty()||stop_)return false;const auto&f=favourites_.front();
     // Nach Auf-/Abstieg zählt die Liga des letzten Ligaspiels, nicht die beim Anlegen gespeicherte.
-    std::string league=f.league;for(const auto&m:snapshot().matches)if((m.home_id==f.team_id||m.away_id==f.team_id)&&(m.league=="bl1"||m.league=="bl2"||m.league=="bl3")){league=m.league;if(m.kickoff>=std::time(nullptr))break;}
+    std::string league=f.league;for(const auto&m:snapshot().matches)if((m.home_id==f.team_id||m.away_id==f.team_id)&&(m.league=="bl1"||m.league=="bl2"||m.league=="bl3"||m.league=="pl")){league=m.league;if(m.kickoff>=std::time(nullptr))break;}
     auto r=api_get("/getbltable/"+league+"/"+std::to_string(season_for(std::time(nullptr))));if(r.status!=200){last_error_status_=r.status;return false;}auto parsed=parse_table(r.body);if(!parsed){last_error_status_=-1;return false;}std::lock_guard lock(mutex_);snapshot_.table=std::move(*parsed);return true;}
 bool Feed::poll_live(){
     auto snap=snapshot();const auto now=std::time(nullptr);std::vector<Match> live;for(const auto&m:snap.matches)if(is_live(m,now))live.push_back(m);bool success=true;

@@ -16,8 +16,8 @@ public:
     void build(Host& host,Column& root) override {
         host_=&host;form_=Form(host);
         auto* page=root.add<Card>(T(L"Seite",L"Page"));form_.toggle(*page,"football","enabled",T(L"Seite anzeigen",L"Show page"));form_.text(*page,"football","title",T(L"Titel",L"Title"));
-        auto* pick=root.add<Card>(T(L"Favoriten auswählen",L"Choose favourites"),T(L"Bis zu fünf Vereine aus Bundesliga, 2. Bundesliga oder 3. Liga. Vereinslisten werden nur auf Knopfdruck geladen.",L"Up to five clubs from Bundesliga, 2. Bundesliga or 3. Liga. Club lists load only when requested."));
-        league_=pick->add<Combo>(std::vector<Text>{Text(L"Bundesliga"),Text(L"2. Bundesliga"),Text(L"3. Liga")},0);
+        auto* pick=root.add<Card>(T(L"Favoriten auswählen",L"Choose favourites"),T(L"Bis zu fünf Vereine aus Bundesliga, 2. Bundesliga, 3. Liga oder Premier League. Vereinslisten werden nur auf Knopfdruck geladen.",L"Up to five clubs from Bundesliga, 2. Bundesliga, 3. Liga or Premier League. Club lists load only when requested."));
+        league_=pick->add<Combo>(std::vector<Text>{Text(L"Bundesliga"),Text(L"2. Bundesliga"),Text(L"3. Liga"),Text(L"Premier League")},0);
         league_->track_dirty=false;
         league_->on_change=[this]{teams_.clear();status_->text=T(L"Noch nicht geladen.",L"Not loaded yet.");refill();};   // Vereine gehören zur geladenen Liga
         status_=pick->row<Label>(T(L"Vereine",L"Clubs"),Text(),T(L"Noch nicht geladen.",L"Not loaded yet."),Font::Small,Label::Muted);
@@ -30,7 +30,7 @@ public:
     void tick(Host&,const Status&) override { if(load_)load_->enabled=!host_->busy(); }
 private:
     Form form_;Host* host_=nullptr;Combo* league_=nullptr;Label* status_=nullptr;Button* load_=nullptr;ItemList* clubs_=nullptr;TextField* favs_=nullptr;std::vector<football::Team> teams_;bool syncing_=false;
-    std::string selected_league() const { return !league_||league_->index==0?"bl1":league_->index==1?"bl2":"bl3"; }
+    std::string selected_league() const { return !league_||league_->index==0?"bl1":league_->index==1?"bl2":league_->index==2?"bl3":"pl"; }
     std::vector<football::Favourite> current() const {auto p=football::parse_favourites(ojson(logic::lines_of(narrow(favs_->text()))));return p.values;}
     void load(){const std::string league=selected_league();const int season=football::season_for(std::time(nullptr));status_->text=T(L"Lade Vereine …",L"Loading clubs …");Host* h=host_;h->run([this,h,league,season]()->std::function<void()>{auto teams=football::fetch_teams(league,season);return [this,teams=std::move(teams),league]() mutable {if(league!=selected_league())return;teams_=std::move(teams);status_->text=teams_.empty()?T(L"OpenLigaDB nicht erreichbar oder keine Vereine gefunden.",L"OpenLigaDB unavailable or no clubs found."):Text(std::to_wstring(teams_.size())+L" Vereine",std::to_wstring(teams_.size())+L" clubs");refill();};});}
     void refill(){if(!clubs_||!favs_)return;auto fav=current();std::vector<ItemList::Item> rows;for(const auto&t:teams_)if(fav.size()<football::MAX_FAVOURITES||std::any_of(fav.begin(),fav.end(),[&](const auto&f){return f.team_id==t.id&&f.league==selected_league();})){bool on=std::any_of(fav.begin(),fav.end(),[&](const auto&f){return f.team_id==t.id&&f.league==selected_league();});rows.push_back({std::to_string(t.id),Text(widen(t.name)),Text(widen(t.short_name)),on});}clubs_->items=rows;clubs_->original=rows;if(clubs_->selected>=int(rows.size()))clubs_->selected=rows.empty()?-1:0;host_->relayout();}

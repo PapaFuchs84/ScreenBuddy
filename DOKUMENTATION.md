@@ -45,12 +45,12 @@ Entwickelt als 2.0.7; diese Version wurde nicht einzeln veröffentlicht, die Fun
 
 ## Fußball (ab 2.16.0)
 
-Einstellungen → **Fußball**: Seite einschalten, Liga wählen, **Vereine laden** und bis zu fünf Lieblingsvereine auswählen (1., 2. oder 3. Liga). Gespeichert als `football.favourites` (Zeilen `Liga|Team-ID|Name`).
+Einstellungen → **Fußball**: Seite einschalten, Liga wählen, **Vereine laden** und bis zu fünf Lieblingsvereine auswählen (1., 2. oder 3. Liga sowie Premier League, `pl`). Gespeichert als `football.favourites` (Zeilen `Liga|Team-ID|Name`).
 
 - **Module:** Nächstes Spiel (bei laufendem Spiel „LIVE“ mit Stand und letztem Tor), Läuft auf, Tabelle (Liga des ersten Favoriten), Weitere Spiele, Ticker. Anordnung im Seiten-Editor.
 - **Daten:** nur [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), ohne Anmeldung. Die Daten pflegen Freiwillige; Fehler und Verzögerungen sind möglich. Der Ticker zeigt Tore, keine Karten oder Wechsel. Wappen werden nicht geladen.
 - **Abrufe:** etwa stündlich; während eines Spiels jede Minute, die Tabelle alle fünf Minuten; bei Fehlern mit wachsendem Abstand.
-- **Läuft auf:** keine Datenquelle, sondern eine feste Regel nach der DFL-Rechtevergabe 2025/26 bis 2028/29 (1. Liga Freitag/Samstag Sky, Samstagskonferenz und Sonntag DAZN; 2. Liga Sky, Samstagabend auch RTL). Für Pokal, Europapokal und 3. Liga steht „keine Angabe“.
+- **Läuft auf:** keine Datenquelle, sondern eine feste Regel nach der DFL-Rechtevergabe 2025/26 bis 2028/29 (1. Liga Freitag/Samstag Sky, Samstagskonferenz und Sonntag DAZN; 2. Liga Sky, Samstagabend auch RTL). Für Pokal, Europapokal, 3. Liga und Premier League steht „keine Angabe“.
 ## Spotify (ab 2.8.0)
 
 Zeigt den aktuellen Titel mit Cover; mit Touch steuern Tasten Zurück, Wiedergabe/Pause und Weiter (Spotify Premium nötig). Einrichtung: [docs/SPOTIFY.md](docs/SPOTIFY.md).
