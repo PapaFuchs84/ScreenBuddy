@@ -4,6 +4,11 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+- **FuchsDeck**: the deck page follows the colour design like the other pages (top bar, background, font, key shape and colours).
+- **FuchsDeck**: the editor now sits under **Pages → Deck keys** (was App).
+
 ## [2.17.1] - 2026-12-07
 
 - **FuchsDeck**: keys look like 3D buttons (base, highlight, shadow; they sink when pressed), rounded icon strokes.

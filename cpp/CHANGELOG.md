@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- deck_render: gemeinsame Kopfleiste (header_clock), Form/Schrift/Farben je Design; Deck-Seite in Group::Sources.
+
 ## 2.17.1 – 2026-12-07
 
 - deck_render: 3D-Tasten (Sockel, Verlauf per Clip-Streifen); Statuspunkte in der Seitenleiste.

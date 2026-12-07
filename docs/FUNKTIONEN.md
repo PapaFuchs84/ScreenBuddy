@@ -120,7 +120,7 @@ Bei aktivem Touch öffnet ein Streaming-Titel seine TMDB-Detailseite am PC im St
 
 ## FuchsDeck: eigene Tasten (ab 2.17.0)
 
-Anlegen unter **App → Deck-Tasten**. Raster 3×2, 4×3 oder 5×3, Ordner (eine Ebene), eigene PNG/GIF und eingebaute Effekte.
+Anlegen unter **Seiten → Deck-Tasten**. Raster 3×2, 4×3 oder 5×3, Ordner (eine Ebene), eigene PNG/GIF und eingebaute Effekte.
 
 - **Aktionen:** Programm/Datei, Webseite, Tastenkombi, Text, Medien und Lautstärke (auch Mikrofon stumm), Home Assistant (Entität muss dort ausgewählt sein), Makro mit Pausen.
 - **Anzeige:** Die Seite erscheint nur mit Touch-Bildschirm am PC oder verbundener Companion-App. Displays ohne Touch zeigen nur an.

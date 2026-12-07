@@ -30,11 +30,11 @@ std::vector<std::unique_ptr<Page>> create_pages() {
     pages.push_back(make_football_page());
     pages.push_back(make_homeassistant_page());
     pages.push_back(make_spotify_page());
+    pages.push_back(make_deck_page());
     // App
     pages.push_back(make_companion_page());
     pages.push_back(make_plugins_page());
     pages.push_back(make_custom_views_page());
-    pages.push_back(make_deck_page());
     pages.push_back(make_store_page());
     pages.push_back(make_app_page());
     return pages;
