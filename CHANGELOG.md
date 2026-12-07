@@ -4,7 +4,7 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [2.17.2] - 2026-12-07
 
 - **FuchsDeck**: Die Deck-Seite folgt dem Farbdesign wie die anderen Seiten (Kopfleiste, Hintergrund, Schrift, Tastenform und -farben).
 - **FuchsDeck**: Der Editor steht jetzt unter **Seiten → Deck-Tasten** (vorher App).
