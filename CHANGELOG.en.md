@@ -4,6 +4,10 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+- **Navigation**: every sidebar entry has a status dot, including AI status, Game-Mode, plugins, custom views, deck keys, plugin store, updates & startup and the view pages. The legend now reads "active / inactive" and is no longer cut off.
+
 ## [2.17.0] - 2026-12-07
 
 - New: **FuchsDeck** – your own key pages (3×2, 4×3, 5×3) for touch screens and the Companion app, with an editor under **App → Deck keys**: programs, websites, hotkeys, text, media/volume, Home Assistant, macros, folders, own PNG/GIF. Companion devices may run actions only after you allow them.

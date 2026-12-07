@@ -11,7 +11,6 @@ namespace fl::ui { namespace {
 class FootballPage final : public Page {
 public:
     PageInfo info() const override { return {"football",Group::Sources,T(L"Fußball",L"Football"),T(L"Favoriten und Fußballseite · OpenLigaDB",L"Favourites and football page · OpenLigaDB")}; }
-    bool shows_status() const override { return true; }
     bool active(const ojson& cfg) const override { auto p=football::parse_favourites(cfg.value("football",ojson::object()).value("favourites",ojson::array()));return cfg.value("football",ojson::object()).value("enabled",false)&&p.valid&&!p.values.empty(); }
     void build(Host& host,Column& root) override {
         host_=&host;form_=Form(host);

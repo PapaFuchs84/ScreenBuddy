@@ -370,11 +370,20 @@ struct NativeSettings::Impl : ui::Host {
         slot.page->build(*this, *root);
         slot.root = std::move(root);
     }
+    // Statuspunkte neu bestimmen: Decks, eigene Ansichten und Plugins ändern sich ohne Neustart.
+    void refresh_dots() {
+        for (auto& s : slots) {
+            s.nav->dot_on = s.page->active(*this);
+            s.nav->dot_hint = s.nav->dot_on ? ui::T(L"Eingerichtet und eingeschaltet", L"Set up and switched on")
+                                            : ui::T(L"Nicht eingerichtet oder ausgeschaltet", L"Not set up or switched off");
+        }
+    }
     void open(int index, bool keyboard) {
         if (index < 0 || index >= int(slots.size())) return;
         if (current >= 0 && current != index && !navigating_back) page_history.push_back(current);
         auto& slot = slots[size_t(index)];
         if (!slot.root) build(slot);
+        refresh_dots();
         if (current >= 0 && current != index) {
             slots[size_t(current)].page->hidden(*this);
             slots[size_t(current)].nav->active = false;
@@ -573,11 +582,6 @@ struct NativeSettings::Impl : ui::Host {
         std::stable_sort(slots.begin(), slots.end(), [](const Slot& a, const Slot& b) { return int(a.info.group) < int(b.info.group); });
         for (size_t i = 0; i < slots.size(); ++i) {
             auto nav = own<ui::NavItem>(slots[i].info.title, slots[i].info.id);
-            nav->has_dot = slots[i].page->shows_status();
-            nav->dot_on = nav->has_dot && slots[i].page->active(initial_);
-            if (nav->has_dot)
-                nav->dot_hint = nav->dot_on ? ui::T(L"Eingerichtet und eingeschaltet", L"Set up and switched on")
-                                            : ui::T(L"Nicht eingerichtet oder ausgeschaltet", L"Not set up or switched off");
             nav->on_open = [this, i] { open(int(i), false); };
             nav->on_step = [this](int d) { step(d); };
             slots[i].nav = nav;
@@ -790,11 +794,11 @@ struct NativeSettings::Impl : ui::Host {
         if (NavW > 0) {   // Legende der Punkte in der Navigation
             const float ly = h - FooterH - 20;
             c.circle({26, ly}, 4, th.success);
-            c.text(kit->english ? L"set up & on" : L"eingerichtet & an", {36, ly - 9, 118, ly + 9}, ui::Font::Small, th.side_muted);
+            c.text(kit->english ? L"active" : L"aktiv", {36, ly - 9, 118, ly + 9}, ui::Font::Small, th.side_muted);
             ui::Rgba grey = th.side_muted;
             grey.a *= .45f;
             c.circle({126, ly}, 4, grey);
-            c.text(kit->english ? L"not set up / off" : L"nicht eingerichtet / aus", {136, ly - 9, NavW - 6, ly + 9}, ui::Font::Small, th.side_muted);
+            c.text(kit->english ? L"inactive" : L"inaktiv", {136, ly - 9, NavW - 6, ly + 9}, ui::Font::Small, th.side_muted);
         }
         c.fill({0, 0, w, HeaderH}, th.header);
         if (cupertino()) {

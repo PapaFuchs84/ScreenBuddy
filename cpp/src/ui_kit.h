@@ -491,7 +491,7 @@ public:
     bool active = false, dot_on = false;
     bool rail = false, search_result = false;
     int icon = 0;
-    bool has_dot = true;   // nur Seiten (Datenquellen) und Companion zeigen einen Statuspunkt
+    bool has_dot = true;   // alle Seiten zeigen einen Statuspunkt, nur die Bereichsleiste nicht
     Text dot_hint;         // Hinweis für Sprachausgabe: eingerichtet und an / nicht eingerichtet oder aus
     std::function<void()> on_open;
     std::function<void(int)> on_step;  // Pfeil hoch/runter
@@ -659,7 +659,7 @@ public:
     virtual void build(Host& host, Column& root) = 0;
     virtual void collect(Host&, ojson&) {}
     virtual bool active(const ojson&) const { return false; }
-    virtual bool shows_status() const { return false; }   // Statuspunkt in der Navigation (Datenquelle/Verbindung)
+    virtual bool active(Host& host) const { return active(host.config()); }   // wenn der Status nicht in der config steht
     virtual void shown(Host&) {}
     virtual void hidden(Host&) {}
     virtual void tick(Host&, const Status&) {}

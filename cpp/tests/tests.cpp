@@ -1095,11 +1095,16 @@ static void test_themes() {
     CHECK(th::valid_theme_key("hell") && th::valid_theme_key("windows") && th::valid_theme_key("custom:abc"));
     CHECK(!th::valid_theme_key("custom:../x") && !th::valid_theme_key("Windows") && !th::valid_theme_key("custom:") && !th::valid_theme_key("eigen"));
 
-    // Statuspunkte der Navigation: nur Datenquellen/Verbindungen, nie reine Einstellungsseiten
+    // Statuspunkte der Navigation: reine Einstellungsseiten sind immer grün, abschaltbare folgen ihrem Schalter
     {
-        std::set<std::string> dots;
-        for (auto& page : ui::create_pages()) if (page->shows_status()) dots.insert(page->info().id);
-        CHECK(dots == std::set<std::string>({"system", "friends", "discord", "bf6", "rss", "streaming", "football", "homeassistant", "spotify", "companion"}));
+        ojson on, off;
+        on["ui"]["plugin_store"] = true; on["game_mode"]["enabled"] = true; on["ai"]["enabled"] = true;
+        off["ui"]["plugin_store"] = false; off["game_mode"]["enabled"] = false; off["ai"]["enabled"] = false;
+        for (auto& page : ui::create_pages()) {
+            const std::string id = page->info().id;
+            if (id == "overview" || id == "display" || id == "pages" || id == "design") CHECK(page->active(off));
+            if (id == "store" || id == "game_mode" || id == "ai") CHECK(page->active(on) && !page->active(off));
+        }
     }
     // Mitgelieferte Beispiel-Themes (Stil-Anlehnung): gültig und gut lesbar
     for (const char* f : {"cupertino-stil", "material-stil", "fluent-stil"}) {
