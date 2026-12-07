@@ -52,7 +52,6 @@ private:
         return d;
     }
     void pick(int slot, Surface& s) {
-        selected = slot;
         if (on_pick) on_pick(slot);
         s.invalidate();
     }
@@ -112,6 +111,9 @@ public:
         folders_ = deck_card->row<Combo>(T(L"Ebene", L"Level"), Text(), std::vector<Text>{}, 0);
         folders_->on_change = [this] {
             if (!ready()) return;
+            const int level = folders_->index;
+            if (key_dirty_ && !apply_key()) { list_folders(); return; }
+            folders_->index = level;
             folder_ = folders_->index > 0 ? working_.folders[size_t(folders_->index - 1)].id : std::string();
             grid_->selected = 0;
             sync_key();
@@ -123,7 +125,13 @@ public:
         grid_ = canvas->add<DeckGrid>();
         grid_->fixed_w = preview_w;
         grid_->name = T(L"Tastenraster", L"Key grid");
-        grid_->on_pick = [this](int) { sync_key(); };
+        grid_->on_pick = [this](int slot) {
+            // Angefangene Eingaben gehören zur vorigen Taste.
+            if (key_dirty_ && !apply_key()) { grid_->selected = slot_; return; }
+            grid_->selected = slot;
+            render();
+            sync_key();
+        };
 
         auto key = root.add<Card>(T(L"Gewählte Taste", L"Selected key"));
         type_ = key->row<Combo>(T(L"Aktion", L"Action"), Text(), std::vector<Text>{
@@ -167,8 +175,12 @@ public:
             T(L"Keiner", L"None"), T(L"Pulsieren", L"Pulse"), T(L"Flamme", L"Flame"), T(L"Balken", L"Bars"), T(L"Blinken", L"Blink")}, 0);
         confirm_ = key->row<Toggle>(T(L"Vor dem Ausführen bestätigen", L"Confirm before running"),
                                     T(L"Zweimal tippen.", L"Tap twice."), false);
+        const auto edited = [this] { if (!syncing_) key_dirty_ = true; };
+        label_->on_change = target_->on_change = args_->on_change = macro_->on_change = edited;
+        media_->on_change = icon_->on_change = effect_->on_change = folder_target_->on_change = confirm_->on_change = edited;
         type_->on_change = [this] {
             if (syncing_) return;
+            key_dirty_ = true;
             const auto& id = type_ids[size_t(std::max(0, type_->index))];
             confirm_->on = id == "program" || id == "macro";
             show_fields();
@@ -234,7 +246,8 @@ private:
     std::string folder_, image_;
     std::vector<std::string> device_ids_;
     deck::Session session_;
-    int chosen_ = -1;
+    int chosen_ = -1, slot_ = 0;
+    bool key_dirty_ = false;
     bool loaded_ = false, syncing_ = false, unsaved_ = false;
 
     fs::path directory() const { return host_->app().cfg_path().parent_path() / L"decks"; }
@@ -275,7 +288,7 @@ private:
     }
 
     bool discard() {
-        return !unsaved_ || host_->confirm(T(L"Ungesicherte Änderungen am Deck verwerfen?", L"Discard unsaved deck changes?"));
+        return !(unsaved_ || key_dirty_) || host_->confirm(T(L"Ungesicherte Änderungen am Deck verwerfen?", L"Discard unsaved deck changes?"));
     }
 
     void choose(int index) {
@@ -318,6 +331,8 @@ private:
 
     void sync_key() {
         if (chosen_ < 0) return;
+        slot_ = grid_->selected;
+        key_dirty_ = false;
         const deck::Key* found = nullptr;
         for (const auto& k : keys())
             if (k.slot == grid_->selected) found = &k;
@@ -405,7 +420,7 @@ private:
     // Übernimmt die Felder in das Arbeits-Deck; false = Eingabe ungültig (Meldung gezeigt).
     bool apply_key() {
         if (!ready()) return false;
-        const int slot = grid_->selected;
+        const int slot = slot_;
         const auto type = type_ids[size_t(std::max(0, type_->index))];
         auto fail = [this](const wchar_t* de, const wchar_t* en) {
             host_->toast(T(de, en), ToastKind::Error);
@@ -421,6 +436,7 @@ private:
             auto target = narrow(target_->text());
             if (type == "media") target = media_ids[size_t(std::max(0, media_->index))];
             if (type == "folder") {
+                if (!folder_.empty()) return fail(L"Ordner gibt es nur auf der Hauptseite.", L"Folders only on the main page.");
                 if (folder_target_->index < 0) return fail(L"Zielordner wählen.", L"Choose a target folder.");
                 target = working_.folders[size_t(folder_target_->index)].id;
             }
@@ -449,7 +465,21 @@ private:
             if (!parsed) return fail(L"Eingabe ungültig: Ziel prüfen.", L"Invalid input: check the target.");
             list->push_back(parsed->keys.front());
         }
+        // Ordner ohne Öffner-Taste wären unerreichbar.
+        auto orphaned = [&next](const deck::Folder& f) {
+            return std::none_of(next.keys.begin(), next.keys.end(), [&f](const deck::Key& k) {
+                return k.action.type == deck::Type::folder && k.action.target == f.id;
+            });
+        };
+        const auto orphan = std::find_if(next.folders.begin(), next.folders.end(), orphaned);
+        if (orphan != next.folders.end()) {
+            if (!host_->confirm(T(L"Damit wird auch der Ordner samt Inhalt gelöscht. Fortfahren?",
+                                  L"This also deletes the folder and its keys. Continue?"))) return false;
+            std::erase_if(next.folders, orphaned);
+        }
         working_ = std::move(next);
+        key_dirty_ = false;
+        list_folders();
         changed();
         return true;
     }
@@ -489,7 +519,10 @@ private:
             host_->toast(T(L"Dafür eine leere Taste wählen.", L"Select an empty key first."), ToastKind::Error);
             return;
         }
-        if (working_.folders.size() >= deck::folder_limit) return;
+        if (working_.folders.size() >= deck::folder_limit) {
+            host_->toast(T(L"Höchstens 16 Ordner.", L"At most 16 folders."), ToastKind::Error);
+            return;
+        }
         deck::Folder folder;
         for (int i = 1;; ++i) {
             folder.id = "ordner-" + std::to_string(i);
@@ -554,7 +587,7 @@ private:
     }
 
     void save() {
-        if (!ready()) return;
+        if (!ready() || (key_dirty_ && !apply_key())) return;
         if (const auto error = deck::save(directory(), working_); !error.empty()) {
             host_->toast(Text(widen(error)), ToastKind::Error);
             return;

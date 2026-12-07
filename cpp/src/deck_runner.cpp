@@ -245,9 +245,19 @@ bool program_running(const std::string& path) {
 }
 
 bool system_muted(bool microphone) {
-    const auto volume = endpoint(microphone);
-    BOOL muted = FALSE;
-    return volume && SUCCEEDED(volume->GetMute(&muted)) && muted;
+    // Beim Zeichnen höchstens alle 0,5 s neu fragen.
+    static std::mutex mutex;
+    static ULONGLONG at[2]{};
+    static bool state[2]{};
+    std::lock_guard lock(mutex);
+    const int i = microphone ? 1 : 0;
+    if (!at[i] || GetTickCount64() - at[i] > 500) {
+        at[i] = GetTickCount64();
+        const auto volume = endpoint(microphone);
+        BOOL muted = FALSE;
+        state[i] = volume && SUCCEEDED(volume->GetMute(&muted)) && muted;
+    }
+    return state[i];
 }
 
 }  // namespace fl::deck

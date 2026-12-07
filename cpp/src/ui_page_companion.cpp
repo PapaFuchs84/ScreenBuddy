@@ -147,11 +147,14 @@ public:
         next_ = step->add(T(L"Nächste Seite zeigen", L"Show next page"), Button::Secondary, [this] { step_page(1); });
         tick(host, host.status());
     }
-    void collect(Host&, ojson& patch) override {
+    void collect(Host& host, ojson& patch) override {
         form_.collect(patch);
         patch["companion"]["keepout"] = read_keepout(common_keepout_);
         auto& pages = patch["companion"]["pages"] = ojson::array();
         for (const auto& item : list_->items) if (item.enabled) pages.push_back(item.key);
+        // Deck-Seiten stehen nicht in dieser Liste: gespeicherte Einträge nicht verlieren.
+        for (const auto& key : host.config().at("companion").at("pages"))
+            if (key.is_string() && key.get<std::string>().starts_with("deck:")) pages.push_back(key);
     }
     void tick(Host&, const Status& s) override {
         if (!server_) return;

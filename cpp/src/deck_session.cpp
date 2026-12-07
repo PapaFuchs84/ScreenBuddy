@@ -32,8 +32,10 @@ bool Session::flashing(const std::string& view, const std::string& deck, int slo
 
 bool Session::held(const std::string& view, double now) const {
     std::lock_guard lock(mutex_);
-    const auto it = touched_.find(view);
-    return it != touched_.end() && now - it->second < hold_seconds;
+    // Leere Kennung: irgendeine Anzeige (gespiegelte Ansichten blättern gemeinsam).
+    for (const auto& [id, at] : touched_)
+        if ((view.empty() || id == view) && now - at < hold_seconds) return true;
+    return false;
 }
 
 void Session::start_progress(const std::string& view, const std::string& deck, int slot, double now, double seconds) {

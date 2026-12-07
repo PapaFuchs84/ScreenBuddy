@@ -83,7 +83,7 @@ int main() {
     open.action.type = Type::folder;
     open.action.target = "games";
     session.press("pc", "main", open, 40);
-    check(session.held("pc", 41) && !session.held("pc", 40 + hold_seconds + 1) && !session.held("tv", 41), "page held after touch");
+    check(session.held("pc", 41) && !session.held("pc", 40 + hold_seconds + 1) && !session.held("tv", 41) && session.held("", 41), "page held after touch");
     session.start_progress("pc", "main", 3, 100, 4);
     check(session.progress("pc", "main", 3, 102) == .5 && session.progress("pc", "main", 3, 105) < 0, "macro progress");
     check(session.folder("pc", "main") == "games" && session.folder("phone", "main").empty(), "folder per view");

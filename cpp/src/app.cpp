@@ -1877,7 +1877,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     bool due = now - view.switched >= page_seconds;
     // Eine gerade bediente Deck-Seite bleibt stehen.
     if (due && std::any_of(view.current.begin(), view.current.end(), [](const auto& k) { return k.starts_with("deck:"); }) &&
-        deck_session_.held(phone ? (id.empty() ? std::string("network") : id) : primary_layout_id(), now)) due = false;
+        deck_session_.held(!independent() ? std::string() : phone ? (id.empty() ? std::string("network") : id) : primary_layout_id(), now)) due = false;
     auto minute = clock_hhmm();
     // The animated HUD has its own per-output deadline. Leaving it in the
     // unconditional live path would redraw slower outputs on every monitor wake.
