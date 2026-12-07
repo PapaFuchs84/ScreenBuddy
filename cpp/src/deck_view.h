@@ -1,0 +1,54 @@
+// © 2026 FuchsLabs – FuchsDeck: Seite zeichnen und Bedienzustand je Anzeige (Ordner, Bestätigung).
+#pragma once
+#include "custom_view.h"
+#include "deck.h"
+#include <filesystem>
+#include <map>
+#include <mutex>
+
+namespace fl::deck {
+
+inline constexpr double confirm_seconds = 4, flash_seconds = .35;
+
+// Ergebnis eines Tipps; ausgeführt wird beim Aufrufer.
+enum class Press { ignored, changed, run };
+
+class Session {
+public:
+    // view: Anzeige-Kennung (Gerät); deck: Deck-ID
+    std::string folder(const std::string& view, const std::string& deck) const;
+    bool armed(const std::string& view, const std::string& deck, int slot, double now) const;
+    bool flashing(const std::string& view, const std::string& deck, int slot, double now) const;
+    // Ordner wechseln, Bestätigung scharf schalten oder Ausführung melden.
+    Press press(const std::string& view, const std::string& deck, const Key& key, double now);
+
+private:
+    struct State {
+        std::string folder;
+        int armed = -1, flash = -1;
+        double armed_until = 0, flash_until = 0;
+    };
+    mutable std::mutex mutex_;
+    std::map<std::pair<std::string, std::string>, State> states_;
+};
+
+struct KeyStatus { bool on = false, running = false, muted = false; };
+
+struct DrawInput {
+    const Deck* deck = nullptr;
+    std::string view;                                    // Anzeige-Kennung
+    std::filesystem::path directory;                     // für eigene Bilder
+    int width = 480, height = 320;
+    double now = 0;
+    std::string clock;                                   // "HH:MM"
+    std::function<KeyStatus(const Key&)> status;         // optional
+    std::function<void(const Key&)> tapped;              // leer = keine Touch-Ziele
+};
+struct DrawOutput {
+    custom::DrawOut page;
+    bool animating = false;      // Effekt, GIF oder Fortschritt läuft
+    double next_deadline = 0;    // 0 = keiner
+};
+DrawOutput draw(const Session& session, const DrawInput& input);
+
+}  // namespace fl::deck
