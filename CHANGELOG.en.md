@@ -4,8 +4,9 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.17.1] - 2026-12-07
 
+- **FuchsDeck**: keys look like 3D buttons (base, highlight, shadow; they sink when pressed), rounded icon strokes.
 - **Navigation**: every sidebar entry has a status dot, including AI status, Game-Mode, plugins, custom views, deck keys, plugin store, updates & startup and the view pages. The legend now reads "active / inactive" and is no longer cut off.
 
 ## [2.17.0] - 2026-12-07
@@ -275,6 +276,7 @@ Microsoft Store preparation: MSIX packaging, separate user data, Store updates a
 
 - **Amplifier for remote playback**: if Spotify plays on a phone, speaker or Connect and the system output stays silent for 4 s, the amplifier shows an animation derived from the track and a tempo, clearly labelled “simulated” (no measurement, no microphone, no Spotify analysis API). New “Bar colour” setting: level (green/yellow/red, default), theme gradient, or single colour.
 - **Plugin store: themes**: color designs can be shared and installed through the signed store ("Themes" card in the plugin store). Separate signed list `themes.json`, colors only, no code; signature, size, SHA-256 and schema are checked, revoked themes are hidden, a theme with the same name is never overwritten. Three starter themes in `store-seed/themes`. Maintenance tool: `fl-plugin-sign build-themes|check-themes`.
+- **FuchsDeck**: keys look like 3D buttons (base, highlight, shadow; they sink when pressed), rounded icon strokes.
 - **Navigation**: mouse tooltip on the sidebar status dots.
 - Help for API keys and tokens: under the credential fields for Discord, Steam, Xbox, TMDB, Spotify and Home Assistant a card “How to get …” explains in short steps (DE/EN) where the key is created and opens the official page with a button. Only fixed https addresses are opened; keys are never read or logged. Guide and docs updated.
 
@@ -291,6 +293,7 @@ Microsoft Store preparation: MSIX packaging, separate user data, Store updates a
 ### Added
 
 - **Colors & design**: new "Match Windows" option (Windows light/dark and accent color, follows changes live, high contrast uses the system colors; text and bars are contrast-corrected automatically). Custom themes as JSON files with editor, live preview, contrast warning, duplicate, delete, import and export; "Custom colors" migrate automatically. Three example themes (Cupertino, Material, Fluent style) in `cpp/examples/themes`. The settings window offers "Windows" as appearance.
+- **FuchsDeck**: keys look like 3D buttons (base, highlight, shadow; they sink when pressed), rounded icon strokes.
 - **Navigation**: status dots only for data sources and connections (green = set up and on, grey = not set up or off), with a legend.
 - **Companion / Android TV:** own Android TV launcher entry (leanback, with banner); remote: left/right switches the page (one press, one switch), OK has no action, Back unchanged; short hint on connect. Without a camera the QR scan is not offered and no camera permission is requested; manual pairing remains. Checked on a BeyondTV (Android 11) with ADB key input; physical remote, standby/CEC and long-term runs are not tested.
 - **Spotify: amplifier display**: while music plays, 16 bars show the level of the Windows system output (spectrum, about 8 frames per second, landscape only). The system output is read locally via WASAPI loopback; nothing is recorded or stored, and the analysis only runs while the Spotify page is visible. Switch: Settings → Spotify → *Amplifier display* (spotify.amp, on by default). Applies to the display, monitor and Companion; the actual frame rate depends on the output device.
