@@ -3,6 +3,8 @@
 // über die öffentlichen Methoden zu (alle threadsicher).
 #pragma once
 #include "custom_view.h"
+#include "deck_runner.h"
+#include "deck_view.h"
 #include "game_runtime.h"
 #include "game_intro.h"
 
@@ -302,6 +304,12 @@ private:
     std::map<std::string, PluginSnapshot> plugin_data_;
     std::mutex notify_mu_;
     Tray* tray_ = nullptr;                        // nur während run() gültig
+    // FuchsDeck: Seiten "deck:<id>"; zuletzt deklariert, endet vor ha_.
+    std::filesystem::path deck_directory() const { return cfg_path_.parent_path()/L"decks"; }
+    bool deck_available() const;
+    void deck_tapped(const std::string& view, const std::string& deck_id, const deck::Key& key);
+    deck::Session deck_session_;
+    std::unique_ptr<deck::Runner> deck_runner_;
 };
 
 }  // namespace fl

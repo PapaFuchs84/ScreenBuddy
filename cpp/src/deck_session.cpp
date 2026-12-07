@@ -3,6 +3,15 @@
 
 namespace fl::deck {
 
+namespace { thread_local TapOrigin current_origin; }
+
+const TapOrigin& tap_origin() { return current_origin; }
+TapScope::TapScope(TapOrigin origin) : previous_(current_origin) { current_origin = std::move(origin); }
+TapScope::~TapScope() { current_origin = std::move(previous_); }
+bool may_run(const TapOrigin& origin, const std::set<std::string>& allowed) {
+    return origin.local || (!origin.device.empty() && allowed.contains(origin.device));
+}
+
 std::string Session::folder(const std::string& view, const std::string& deck) const {
     std::lock_guard lock(mutex_);
     const auto it = states_.find({view, deck});

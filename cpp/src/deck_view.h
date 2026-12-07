@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <map>
 #include <mutex>
+#include <set>
 
 namespace fl::deck {
 
@@ -12,6 +13,21 @@ inline constexpr double confirm_seconds = 4, flash_seconds = .35;
 
 // Ergebnis eines Tipps; ausgeführt wird beim Aufrufer.
 enum class Press { ignored, changed, run };
+
+// Woher der laufende Tipp kommt (je Thread). Ohne Angabe darf nichts ausgeführt werden.
+struct TapOrigin { bool local = false; std::string device; };
+const TapOrigin& tap_origin();
+class TapScope {
+public:
+    explicit TapScope(TapOrigin origin);
+    ~TapScope();
+    TapScope(const TapScope&) = delete;
+    TapScope& operator=(const TapScope&) = delete;
+private:
+    TapOrigin previous_;
+};
+// Lokaler Touch immer; Companion nur mit freigegebener Geräte-ID.
+bool may_run(const TapOrigin& origin, const std::set<std::string>& allowed);
 
 class Session {
 public:

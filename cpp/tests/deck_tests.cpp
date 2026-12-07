@@ -83,6 +83,9 @@ int main() {
     session.press("pc", "main", open, 40);
     check(session.folder("pc", "main") == "games" && session.folder("phone", "main").empty(), "folder per view");
 
+    check(may_run({true, {}}, {}) && !may_run({}, {"a"}), "local runs, unknown origin never");
+    check(!may_run({false, "a"}, {}) && may_run({false, "a"}, {"a"}), "companion needs opt-in");
+
     check(parse_hotkey("Ctrl+Alt+S").size() == 3, "hotkey");
     check(parse_hotkey("win+f13").size() == 2, "function key");
     check(parse_hotkey("ctrl+").empty() && parse_hotkey("foo").empty() && parse_hotkey("a+a").empty(), "bad hotkeys");

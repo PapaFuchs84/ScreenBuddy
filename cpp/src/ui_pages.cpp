@@ -57,13 +57,13 @@ std::vector<ItemList::Item> page_items(const ojson& order, const ojson& selected
                 continue;
             }
             auto plugin = std::find_if(plugins.begin(), plugins.end(), [&](auto& p) { return p.first == k; });
-            if (plugin != plugins.end()) items.push_back({k, plugin->second, k.starts_with("custom:")?T(L"Eigene Ansicht",L"Custom view"):T(L"Plugin", L"Plugin"), chosen(k)});
+            if (plugin != plugins.end()) items.push_back({k, plugin->second, k.starts_with("deck:")?T(L"Deck",L"Deck"):k.starts_with("custom:")?T(L"Eigene Ansicht",L"Custom view"):T(L"Plugin", L"Plugin"), chosen(k)});
         }
     for (const auto& k : config::PAGES)
         if (!has(k)) items.push_back({k, source_text(k), {}, false});
     // Plugins, die noch nicht in der Reihenfolge stehen, sind wie zur Laufzeit zunächst sichtbar (hinten).
     for (const auto& p : plugins)
-        if (!has(p.first)) items.push_back({p.first, p.second, p.first.starts_with("custom:")?T(L"Eigene Ansicht",L"Custom view"):T(L"Plugin", L"Plugin"), true});
+        if (!has(p.first)) items.push_back({p.first, p.second, p.first.starts_with("deck:")?T(L"Deck",L"Deck"):p.first.starts_with("custom:")?T(L"Eigene Ansicht",L"Custom view"):T(L"Plugin", L"Plugin"), true});
     return items;
 }
 
