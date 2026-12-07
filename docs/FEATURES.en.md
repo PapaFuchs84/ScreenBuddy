@@ -120,7 +120,7 @@ With touch enabled, a streaming title opens its TMDB details in the default brow
 
 ## FuchsDeck: your own keys (from 2.17.0)
 
-Set up under **App → Deck keys**. Grid 3×2, 4×3 or 5×3, folders (one level), own PNG/GIF and built-in effects.
+Set up under **Pages → Deck keys**. Grid 3×2, 4×3 or 5×3, folders (one level), own PNG/GIF and built-in effects.
 
 - **Actions:** program/file, website, hotkey, text, media and volume (including microphone mute), Home Assistant (the entity must be selected there), macro with pauses.
 - **Display:** the page appears only with a touch screen at the PC or a connected Companion app. Displays without touch only show it.

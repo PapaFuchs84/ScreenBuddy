@@ -5,6 +5,7 @@
 #include "deck_runner.h"
 #include "deck_store.h"
 #include "deck_view.h"
+#include "render.h"
 #include "util.h"
 
 #include <commdlg.h>
@@ -84,7 +85,7 @@ class DeckPage : public Page {
 public:
     bool active(Host& host) const override { return !deck::cached_decks(host.app().cfg_path().parent_path() / L"decks")->empty(); }
     PageInfo info() const override {
-        return {"deck", Group::App, T(L"Deck-Tasten", L"Deck keys"),
+        return {"deck", Group::Sources, T(L"Deck-Tasten", L"Deck keys"),
                 T(L"Eigene Tasten für Touch-Bildschirm und Companion-App", L"Your own keys for touch screens and the Companion app")};
     }
 
@@ -407,7 +408,10 @@ private:
         input.width = preview_w;
         input.height = preview_h;
         input.clock = "09:41";
-        grid_->image = deck::draw(session_, input).page.image;
+        {
+            std::lock_guard lock(render::mutex());
+            grid_->image = deck::draw(session_, input).page.image;
+        }
         ++grid_->version;
         host_->relayout();
     }

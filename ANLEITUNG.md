@@ -116,7 +116,7 @@ Nach jeder Änderung auf **Speichern & anwenden** klicken. Die Anzeige startet d
 
 ## FuchsDeck: eigene Tasten (ab 2.17.0)
 
-1. Einstellungen → **App → Deck-Tasten**: Seite anlegen, Taste anklicken, Aktion wählen, speichern.
+1. Einstellungen → **Seiten → Deck-Tasten**: Seite anlegen, Taste anklicken, Aktion wählen, speichern.
 2. Für das Handy: Companion koppeln und dort das Gerät zum Auslösen freigeben (Standard: aus).
 3. Auf dem Display Taste antippen; Programme und Makros brauchen einen zweiten Tipp.
 

@@ -45,7 +45,7 @@ Entwickelt als 2.0.7; diese Version wurde nicht einzeln veröffentlicht, die Fun
 
 ## FuchsDeck (ab 2.17.0)
 
-Eigene Tasten unter **App → Deck-Tasten**. Die Seite erscheint nur mit Touch-Bildschirm oder verbundener Companion-App; Handys dürfen erst nach Freigabe auslösen. Details: [FuchsDeck](docs/FUNKTIONEN.md#fuchsdeck-eigene-tasten-ab-2170)
+Eigene Tasten unter **Seiten → Deck-Tasten**. Die Seite erscheint nur mit Touch-Bildschirm oder verbundener Companion-App; Handys dürfen erst nach Freigabe auslösen. Details: [FuchsDeck](docs/FUNKTIONEN.md#fuchsdeck-eigene-tasten-ab-2170)
 
 ## Fußball (ab 2.16.0)
 

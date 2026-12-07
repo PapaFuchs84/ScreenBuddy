@@ -1,5 +1,6 @@
 // © 2026 FuchsLabs – FuchsDeck-Modell: reine Prüfungen, ohne App, Netz und Ausführung.
 #include "deck.h"
+#include "render.h"
 #include "deck_runner.h"
 #include "deck_store.h"
 #include "deck_view.h"
@@ -170,8 +171,17 @@ int main() {
         input.pages = 3;
         input.now = .2;
         input.status = [](const Key& k) { return KeyStatus{k.slot == 7, k.slot == 5 || k.slot == 6, k.slot == 0}; };
-        const auto png = fl::encode_png(draw(Session{}, input).page.image);
-        std::ofstream(std::filesystem::path(out) / "deck.png", std::ios::binary).write(png.data(), std::streamsize(png.size()));
+        // je Farbdesign ein Bild: quer (3,5") und hochkant (Companion)
+        for (const char* theme : {"hell", "dunkel", "material-orange", "cupertino", "fluent", "vice-sunset", "taktik-hud"}) {
+            fl::render::apply_theme({{"theme", theme}});
+            for (const bool phone : {false, true}) {
+                input.width = phone ? 1080 : 960;
+                input.height = phone ? 2400 : 640;
+                const auto png = fl::encode_png(draw(Session{}, input).page.image);
+                const auto file = std::string("deck-") + theme + (phone ? "-phone" : "") + ".png";
+                std::ofstream(std::filesystem::path(out) / file, std::ios::binary).write(png.data(), std::streamsize(png.size()));
+            }
+        }
     }
 
     if (!failures) std::printf("deck tests ok\n");

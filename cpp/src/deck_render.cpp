@@ -227,6 +227,23 @@ std::string fitted(Canvas& c, std::string text, const Font& font, float width) {
     return text + "…";
 }
 
+// Hintergrund mit Kopfleiste ändert sich nur etwa minütlich: nicht bei jedem Animationsbild neu zeichnen.
+std::shared_ptr<const Image> page_base(int w, int h, const std::string& title, const std::string& clock, const std::string& notice) {
+    struct Entry { std::string key; std::shared_ptr<const Image> image; };
+    static std::mutex lock;
+    static std::vector<Entry> cache;   // wenige Einträge: je Gerätegröße einer
+    const auto key = std::to_string(w) + "x" + std::to_string(h) + "/" + std::to_string(render::theme_revision()) + "/" +
+                     i18n::tr(title) + "\n" + clock + "\n" + i18n::tr(notice);
+    std::lock_guard guard(lock);
+    for (const auto& entry : cache)
+        if (entry.key == key) return entry.image;
+    Canvas head(w, h, render::scale_for(w, h), render::theme().bg);
+    render::Renderer(w, h, title).header_clock(head, clock, notice);
+    if (cache.size() >= 6) cache.erase(cache.begin());
+    cache.push_back({key, std::make_shared<const Image>(head.finish())});
+    return cache.back().image;
+}
+
 }  // namespace
 
 DrawOutput draw(const Session& session, const DrawInput& in) {
@@ -236,18 +253,24 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
     // Der Entwurf (480×320) füllt die Zielfläche; Schrift und Symbole folgen der kleineren Achse.
     const float sx = in.width / 480.f, sy = in.height / 320.f, s = std::min(sx, sy);
     Canvas c(in.width, in.height, 1.f, theme.bg);
+    const auto style = theme.style;
+    // Tastenform und Schrift folgen dem Design wie die übrigen Seiten.
+    const float corner = style == fl::theme::Style::Taktik ? 3.f : style == fl::theme::Style::Fluent ? 8.f
+        : style == fl::theme::Style::Cupertino ? 12.f : style == fl::theme::Style::Material ? 20.f
+        : style == fl::theme::Style::Vice ? 16.f : 14.f;
+    const auto styled = [style](float size, bool bold) {
+        Font font{size, bold};
+        if (style != fl::theme::Style::FuchsLabs && style != fl::theme::Style::Taktik)
+            font.family = style == fl::theme::Style::Material ? L"Roboto" : style == fl::theme::Style::Fluent ? L"Segoe UI Variable" : L"Segoe UI";
+        return font;
+    };
 
     const auto folder_id = session.folder(in.view, deck.id);
     const Folder* folder = folder_id.empty() ? nullptr : deck.folder(folder_id);
     const auto& keys = folder ? folder->keys : deck.keys;
 
-    c.rectangle(0, 34 * sy - 1, float(in.width), 34 * sy - 1, theme.line);
-    c.fox(10 * s, 17 * sy - 11 * s, int(std::lround(22 * s)), false);
-    const Font title{15 * s, true}, clock{14 * s, false};
-    c.text(40 * s, 17 * sy, fitted(c, folder ? deck.name + " ▸ " + folder->name : deck.name, title, in.width - 120 * s),
-           title, theme.text, "lm");
-    c.text(in.width - 10 * s, 17 * sy, in.notice.empty() ? in.clock : in.notice + "  " + in.clock, clock,
-           in.notice.empty() ? theme.muted : theme.warn, "rm");
+    // Gemeinsame Kopfleiste aller Seiten (Farbband, Vice-Szene, Taktik-Hintergrund).
+    c.image(*page_base(in.width, in.height, folder ? deck.name + " › " + folder->name : deck.name, in.clock, in.notice), 0, 0);
 
     const float icon_size = (deck.columns == 3 ? 56.f : deck.columns == 4 ? 40.f : 34.f) * s;
     const float font_size = (deck.columns == 3 ? 15.f : deck.columns == 4 ? 12.f : 11.f) * s;
@@ -258,9 +281,9 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
         const float depth = std::max(3.f, std::round(7 * s));   // Höhe des Tastensockels
         if (found == keys.end()) {
             // leerer Platz: vertiefte Fassung
-            c.rounded_rectangle(x0, y0, x1, y1, 14 * s, mix(theme.bg, white, .09));
-            c.rounded_rectangle(x0, y0, x1, y1 - 2 * s, 14 * s, mix(theme.bg, black, .45));
-            c.rounded_rectangle(x0 + 2 * s, y0 + 3 * s, x1 - 2 * s, y1 - 2 * s, 12 * s, mix(theme.bg, black, .14));
+            c.rounded_rectangle(x0, y0, x1, y1, corner * s, mix(theme.bg, white, .09));
+            c.rounded_rectangle(x0, y0, x1, y1 - 2 * s, corner * s, mix(theme.bg, black, .45));
+            c.rounded_rectangle(x0 + 2 * s, y0 + 3 * s, x1 - 2 * s, y1 - 2 * s, std::max(1.f, corner - 2) * s, mix(theme.bg, black, .14));
             continue;
         }
         const Key& key = *found;
@@ -268,26 +291,29 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
         const bool armed = session.armed(in.view, deck.id, slot, in.now);
         const bool flash = session.flashing(in.view, deck.id, slot, in.now);
 
-        Color face = status.on ? theme.orange : theme.card;
+        Color face = status.on ? theme.bar : theme.card;
         if (key.effect == Effect::pulse) {
-            face = mix(face, theme.orange, .12 + .12 * std::sin(in.now * 4));
+            face = mix(face, theme.bar, .12 + .12 * std::sin(in.now * 4));
             out.animating = true;
         }
-        const Color ink = status.on ? Color{26, 14, 0} : theme.text;
+        const Color ink = status.on ? fl::theme::readable_on(face) : theme.text;
         const float push = flash ? depth - 2 * s : 0;           // gedrückt: Kappe sinkt in den Sockel
         const float top = y0 + push, bottom = y1 - depth + push;
         // Fassung/Schatten, Sockelflanke, dann die Kappe mit Lichtkante und Wölbung
-        c.rounded_rectangle(x0, y0 + depth, x1, y1 + 2 * s, 15 * s, mix(theme.bg, black, .55));
+        c.rounded_rectangle(x0, y0 + depth, x1, y1 + 2 * s, (corner + 1) * s, mix(theme.bg, black, .55));
         const bool dim = face.r * 3 + face.g * 6 + face.b < 900;   // dunkle Kappe: Flanke heller, sonst unsichtbar
-        shaded(c, x0, top + depth, x1, y1, 14 * s, mix(face, dim ? white : black, .30), mix(face, dim ? white : black, dim ? .12 : .52));
+        shaded(c, x0, top + depth, x1, y1, corner * s, mix(face, dim ? white : black, .30), mix(face, dim ? white : black, dim ? .12 : .52));
         const bool ring = armed || flash || status.muted;
-        const Color edge = !ring ? mix(face, white, .34) : status.muted && !armed && !flash ? theme.hot : theme.orange;
+        // Vice und Taktik: Tastenkante in der Akzentfarbe des Designs.
+        const bool tinted = style == fl::theme::Style::Vice || style == fl::theme::Style::Taktik;
+        const Color edge = !ring ? (tinted ? mix(face, theme.accent, .6) : mix(face, white, .34))
+            : status.muted && !armed && !flash ? theme.hot : theme.bar;
         const float rim = ring ? 2.5f * s : 1.5f * s;
-        c.rounded_rectangle(x0, top, x1, bottom, 14 * s, edge);
-        shaded(c, x0 + rim, top + rim, x1 - rim, bottom - (ring ? rim : 1), 14 * s - rim,
+        c.rounded_rectangle(x0, top, x1, bottom, corner * s, edge);
+        shaded(c, x0 + rim, top + rim, x1 - rim, bottom - (ring ? rim : 1), std::max(0.f, corner * s - rim),
                mix(face, white, flash ? .02 : .14), mix(face, black, flash ? .20 : .10));
 
-        const Font label{font_size, true};
+        const Font label = styled(font_size, true);
         const bool has_label = armed || !key.label.empty();
         const float size = std::min(icon_size, r.h - depth - (has_label ? font_size + 12 * s : 10 * s));
         const float ix = x0 + (r.w - size) / 2;
@@ -314,11 +340,11 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
             float grow = 1;
             if (key.effect == Effect::flame) {
                 grow = 1 + .08f * float(std::sin(in.now * 9));
-                color = mix(theme.orange, theme.warn, .5 + .5 * std::sin(in.now * 9));
+                color = mix(theme.bar, theme.warn, .5 + .5 * std::sin(in.now * 9));
                 out.animating = true;
             }
             if (key.effect == Effect::bars) {
-                color = theme.orange;
+                color = theme.bar;
                 out.animating = true;
             }
             const float drawn = size * grow;
@@ -328,15 +354,15 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
         if (has_label)
             c.text(x0 + r.w / 2.f, bottom - 6 * s - font_size / 2,
                    fitted(c, armed ? tr("Nochmal tippen") : key.label, label, r.w - 8 * s), label,
-                   armed ? theme.orange : ink, "mm");
+                   armed ? theme.bar : ink, "mm");
         if (key.action.type == Type::folder)
-            c.polygon({{x1 - 20 * s, top + 7 * s}, {x1 - 7 * s, top + 7 * s}, {x1 - 7 * s, top + 20 * s}}, theme.orange);
+            c.polygon({{x1 - 20 * s, top + 7 * s}, {x1 - 7 * s, top + 7 * s}, {x1 - 7 * s, top + 20 * s}}, theme.bar);
         const double progress = session.progress(in.view, deck.id, slot, in.now);
         if (progress >= 0) {
-            c.rectangle(x0 + 10 * s, bottom - 4 * s, x0 + 10 * s + float((r.w - 20 * s) * progress), bottom - 1 * s, theme.orange);
+            c.rectangle(x0 + 10 * s, bottom - 4 * s, x0 + 10 * s + float((r.w - 20 * s) * progress), bottom - 1 * s, theme.bar);
             out.animating = true;
         }
-        if (status.running) c.ellipse(x1 - 14 * s, top + 7 * s, x1 - 7 * s, top + 14 * s, Color{129, 199, 132});
+        if (status.running) c.ellipse(x1 - 14 * s, top + 7 * s, x1 - 7 * s, top + 14 * s, theme.down);
 
         if (armed || flash) out.next_deadline = in.now + .2;
         if (in.tapped) {
@@ -352,7 +378,7 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
         const float y = in.height - 9 * sy;
         for (int i = 0; i < pages; ++i) {
             const float width = (i == in.page ? 18 : 6) * s;
-            c.rounded_rectangle(x, y - 3 * s, x + width, y + 3 * s, 3 * s, i == in.page ? theme.orange : theme.line);
+            c.rounded_rectangle(x, y - 3 * s, x + width, y + 3 * s, 3 * s, i == in.page ? theme.bar : theme.line);
             x += width + 6 * s;
         }
     }
