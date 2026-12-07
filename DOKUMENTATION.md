@@ -43,6 +43,10 @@ Auf der Einstellungsseite **Plugin-Store** (Gruppe **APP**, neben Companion und 
 
 Entwickelt als 2.0.7; diese Version wurde nicht einzeln veröffentlicht, die Funktion steht ab 2.0.8 zur Verfügung. Bei aktivierter Touch-Steuerung öffnet ein Tipp auf einen BF6-Spieler sein GameTools-Profil im Browser. Die Rangliste zeigt zusätzlich Spielstunden. Ein Tipp auf einen Freund öffnet bevorzugt den Steam-Chat mit dieser Person (Steam-App nötig). Hat die Person kein Steam-Konto, öffnet sich ihr Discord-Profil (dort **Nachricht** wählen), sonst ihr Xbox-Profil auf xbox.com im Browser. Ist die App des Ziels nicht installiert, wird das nächste Ziel verwendet. Fenster und Tabs bestimmt die Plattform-App bzw. der Browser. [Bedienung, Voraussetzungen und Grenzen](docs/TOUCH-2.0.7.md). [Prüfstand](cpp/TESTPROTOKOLL.md).
 
+## FuchsDeck (ab 2.17.0)
+
+Eigene Tasten unter **App → Deck-Tasten**. Die Seite erscheint nur mit Touch-Bildschirm oder verbundener Companion-App; Handys dürfen erst nach Freigabe auslösen. Details: [FuchsDeck](docs/FUNKTIONEN.md#fuchsdeck-eigene-tasten-ab-2170)
+
 ## Fußball (ab 2.16.0)
 
 Einstellungen → **Fußball**: Seite einschalten, Liga wählen, **Vereine laden** und bis zu fünf Lieblingsvereine auswählen (1., 2. oder 3. Liga sowie Premier League, `pl`). Gespeichert als `football.favourites` (Zeilen `Liga|Team-ID|Name`).

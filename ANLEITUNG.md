@@ -114,6 +114,12 @@ Nach jeder Änderung auf **Speichern & anwenden** klicken. Die Anzeige startet d
 - **Spotify:** Ohne Wiedergabe erscheint der zuletzt gespielte Titel (einmal neu anmelden). Ein Tipp auf das Cover öffnet Spotify am PC.
 - **Sperrzone:** Unter **Anzeige** Ränder in Pixeln pro Gerät freihalten.
 
+## FuchsDeck: eigene Tasten (ab 2.17.0)
+
+1. Einstellungen → **App → Deck-Tasten**: Seite anlegen, Taste anklicken, Aktion wählen, speichern.
+2. Für das Handy: Companion koppeln und dort das Gerät zum Auslösen freigeben (Standard: aus).
+3. Auf dem Display Taste antippen; Programme und Makros brauchen einen zweiten Tipp.
+
 ## Beim Windows-Start automatisch starten
 
 Auf der Seite **Updates & Autostart** den Schalter **Mit Windows starten** einschalten. Das geht ohne Administratorrechte und lässt sich dort auch wieder ausschalten.

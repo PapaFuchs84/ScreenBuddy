@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.17.0 – 2026-12-07
+
+- FuchsDeck: Tastenseiten `deck:<id>` mit Editor (App → Deck-Tasten), Geräte-Freigabe.
+
 ## 2.16.1 – 2026-12-06
 
 - Fußball: Liga `pl` (Premier League) in league_ok, relevant, refresh_table und Auswahl in ui_page_football.

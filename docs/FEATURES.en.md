@@ -118,7 +118,7 @@ Since 2.0.4 the running display can be advanced with a button press, without sav
 
 With touch enabled, a streaming title opens its TMDB details in the default browser on the PC. Verified as a new tab with Chrome on Meanmachine; tab/window behavior follows the browser. Tapping loaded Spotify cover art opens the Spotify desktop app without requiring Premium. No cover means no action; a missing app does not crash ScreenBuddy. Playback buttons remain separate. TMDB help explains the application with field examples.
 
-## FuchsDeck: your own keys (next version)
+## FuchsDeck: your own keys (from 2.17.0)
 
 Set up under **App → Deck keys**. Grid 3×2, 4×3 or 5×3, folders (one level), own PNG/GIF and built-in effects.
 

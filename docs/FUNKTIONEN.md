@@ -118,7 +118,7 @@ Seit 2.0.4 lässt sich die laufende Anzeige per Knopfdruck weiterschalten, ohne 
 
 Bei aktivem Touch öffnet ein Streaming-Titel seine TMDB-Detailseite am PC im Standardbrowser. Auf Meanmachine mit Chrome als neuer Tab geprüft; Fenster-/Tab-Verhalten richtet sich nach dem Browser. Ein Tipp auf das geladene Spotify-Cover öffnet die Spotify-App am PC, auch ohne Premium. Ohne Cover ist die Aktion inaktiv; bei fehlender App bleibt ScreenBuddy stabil. Die vorhandenen Wiedergabetasten bleiben getrennt. Die TMDB-Hilfe erklärt die Beantragung mit Feldbeispielen.
 
-## FuchsDeck: eigene Tasten (nächste Version)
+## FuchsDeck: eigene Tasten (ab 2.17.0)
 
 Anlegen unter **App → Deck-Tasten**. Raster 3×2, 4×3 oder 5×3, Ordner (eine Ebene), eigene PNG/GIF und eingebaute Effekte.
 
