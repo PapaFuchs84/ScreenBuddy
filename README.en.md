@@ -18,7 +18,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 **Your second screen shows what matters to you: system stats, friends, game rankings and news.**
 
-![Version](https://img.shields.io/badge/version-2.16.1-F77F00)
+![Version](https://img.shields.io/badge/version-2.17.0-F77F00)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-testing-F77F00)
@@ -89,6 +89,7 @@ All three design systems have paired light/dark palettes, six examples and a nat
 | **Discord friends** | status, activity, avatar | your own Discord bot | instant |
 | **Battlefield 6 · Leaderboard** | the EA friends you add, ranked, with badge, K/D and win rate | [gametools.network](https://api.gametools.network) | 15 min |
 | **Football** (new in 2.16.0) | next match with live score and scorers, upcoming matches, table and expected broadcaster for up to five favourite clubs (German leagues 1-3 and Premier League); no club crests | [OpenLigaDB](https://www.openligadb.de) (ODbL 1.0), no login | 1 h, 1 min during matches |
+| **FuchsDeck** (new in 2.17.0) | your own key pages: programs, web pages, hotkeys, text, media, Home Assistant, macros, folders, your own PNG/GIF; triggered by touch or an approved Companion app | [description](docs/FEATURES.en.md) | instant |
 | **Blog updates** | newest post per blog; the app finds the feed itself | RSS/Atom | 30 min |
 | **New on streaming** (new in 2.8.0) | new movies and series of the last 30 days on your chosen streaming services (title, date, movie/series, service) | [TMDB](https://www.themoviedb.org) API, provider data from JustWatch; your own key | 1 h |
 | **Home Assistant** | up to 4 sensors (value, unit) or switches (flippable by touch) | Home Assistant REST API | 15 s |
