@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 2.17.2 – 2026-12-07
 
 - deck_render: gemeinsame Kopfleiste (header_clock), Form/Schrift/Farben je Design; Deck-Seite in Group::Sources.
 
