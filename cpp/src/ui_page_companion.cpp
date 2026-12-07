@@ -1,5 +1,6 @@
 // © 2026 FuchsLabs
 // App: Companion-App (Android) – Grundwerte, Kopplung per QR-Code, Geräte, Status und eigene Seitenauswahl.
+#include "deck_store.h"
 #include "ui_pages.h"
 
 #include <algorithm>
@@ -146,11 +147,14 @@ public:
         next_ = step->add(T(L"Nächste Seite zeigen", L"Show next page"), Button::Secondary, [this] { step_page(1); });
         tick(host, host.status());
     }
-    void collect(Host&, ojson& patch) override {
+    void collect(Host& host, ojson& patch) override {
         form_.collect(patch);
         patch["companion"]["keepout"] = read_keepout(common_keepout_);
         auto& pages = patch["companion"]["pages"] = ojson::array();
         for (const auto& item : list_->items) if (item.enabled) pages.push_back(item.key);
+        // Deck-Seiten stehen nicht in dieser Liste: gespeicherte Einträge nicht verlieren.
+        for (const auto& key : host.config().at("companion").at("pages"))
+            if (key.is_string() && key.get<std::string>().starts_with("deck:")) pages.push_back(key);
     }
     void tick(Host&, const Status& s) override {
         if (!server_) return;
@@ -371,10 +375,11 @@ private:
                 for (const auto& e : h->plugins().list())
                     if (e.enabled) plugins.push_back({"plugin:" + e.id, Text(widen(e.name))});
             for(const auto& view:custom::Store(h->app().cfg_path().parent_path()/L"views").list()) plugins.push_back({"custom:"+view.id,Text(widen(view.name))});
+            for(const auto& item:*deck::cached_decks(h->app().cfg_path().parent_path()/L"decks")) plugins.push_back({"deck:"+item.id,Text(widen(item.name))});
             return [this, id, order, selected, custom, plugins = std::move(plugins)] {
                 if (dev_loaded_for_ != id) return;
                 auto items = page_items(order, selected, plugins);
-                if(custom)for(auto& item:items)if(item.key.starts_with("custom:"))item.enabled=std::any_of(selected.begin(),selected.end(),[&](const auto& k){return k==item.key;});
+                if(custom)for(auto& item:items)if(item.key.starts_with("custom:") || item.key.starts_with("deck:"))item.enabled=std::any_of(selected.begin(),selected.end(),[&](const auto& k){return k==item.key;});
                 if (!custom)   // gemeinsame Liste: Plugins sind dort wie bisher sichtbar
                     for (auto& i : items) if (i.key.rfind("plugin:", 0) == 0) i.enabled = true;
                 dev_items_for_ = id;

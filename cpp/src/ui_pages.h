@@ -27,6 +27,7 @@ std::unique_ptr<Page> make_companion_page();
 std::unique_ptr<Page> make_plugins_page();
 std::unique_ptr<Page> make_layout_page(std::string selected = {});
 std::unique_ptr<Page> make_custom_views_page();
+std::unique_ptr<Page> make_deck_page();
 std::unique_ptr<Page> make_store_page();
 std::unique_ptr<Page> make_design_page();
 std::unique_ptr<Page> make_app_page();

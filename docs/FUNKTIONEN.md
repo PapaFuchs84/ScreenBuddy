@@ -117,3 +117,12 @@ Seit 2.0.4 lässt sich die laufende Anzeige per Knopfdruck weiterschalten, ohne 
 ## Streaming- und Spotify-Touch (2.9.4)
 
 Bei aktivem Touch öffnet ein Streaming-Titel seine TMDB-Detailseite am PC im Standardbrowser. Auf Meanmachine mit Chrome als neuer Tab geprüft; Fenster-/Tab-Verhalten richtet sich nach dem Browser. Ein Tipp auf das geladene Spotify-Cover öffnet die Spotify-App am PC, auch ohne Premium. Ohne Cover ist die Aktion inaktiv; bei fehlender App bleibt ScreenBuddy stabil. Die vorhandenen Wiedergabetasten bleiben getrennt. Die TMDB-Hilfe erklärt die Beantragung mit Feldbeispielen.
+
+## FuchsDeck: eigene Tasten (nächste Version)
+
+Anlegen unter **App → Deck-Tasten**. Raster 3×2, 4×3 oder 5×3, Ordner (eine Ebene), eigene PNG/GIF und eingebaute Effekte.
+
+- **Aktionen:** Programm/Datei, Webseite, Tastenkombi, Text, Medien und Lautstärke (auch Mikrofon stumm), Home Assistant (Entität muss dort ausgewählt sein), Makro mit Pausen.
+- **Anzeige:** Die Seite erscheint nur mit Touch-Bildschirm am PC oder verbundener Companion-App. Displays ohne Touch zeigen nur an.
+- **Sicherheit:** Companion-Geräte dürfen erst nach Freigabe auslösen (Standard: aus). Programme und Makros brauchen einen zweiten Tipp (je Taste abschaltbar). Bei gesperrtem PC passiert nichts. Aktionen liegen nur auf dem PC.
+- **Grenzen:** Tastenkombis erreichen keine Fenster mit Administratorrechten. Makros in Online-Spielen kann Anti-Cheat ahnden. Noch nicht: TV-Fernbedienung, PC-Hotkey.

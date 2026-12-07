@@ -117,3 +117,12 @@ Since 2.0.4 the running display can be advanced with a button press, without sav
 ## Streaming and Spotify touch (2.9.4)
 
 With touch enabled, a streaming title opens its TMDB details in the default browser on the PC. Verified as a new tab with Chrome on Meanmachine; tab/window behavior follows the browser. Tapping loaded Spotify cover art opens the Spotify desktop app without requiring Premium. No cover means no action; a missing app does not crash ScreenBuddy. Playback buttons remain separate. TMDB help explains the application with field examples.
+
+## FuchsDeck: your own keys (next version)
+
+Set up under **App → Deck keys**. Grid 3×2, 4×3 or 5×3, folders (one level), own PNG/GIF and built-in effects.
+
+- **Actions:** program/file, website, hotkey, text, media and volume (including microphone mute), Home Assistant (the entity must be selected there), macro with pauses.
+- **Display:** the page appears only with a touch screen at the PC or a connected Companion app. Displays without touch only show it.
+- **Safety:** Companion devices may run actions only after you allow them (off by default). Programs and macros need a second tap (can be turned off per key). Nothing happens while the PC is locked. Actions are stored on the PC only.
+- **Limits:** hotkeys do not reach windows running as administrator. Anti-cheat may penalise macros in online games. Not yet: TV remote, PC hotkey.

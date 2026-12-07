@@ -47,6 +47,8 @@ static const std::unordered_map<std::string, std::string>& en() {
         {"Neu bei Streaming", "New on streaming"},
         {"Kein Key", "No key"},
         {"Keine Daten", "No data"},
+        {"Nochmal tippen", "Tap again"},
+        {"Nur Anzeige", "View only"},
         {"Lade Daten …", "Loading data …"},
         {"Keine Neustarts gefunden", "No new releases found"},
         {"TMDB-Key in den Einstellungen eintragen", "Enter the TMDB key in the settings"},

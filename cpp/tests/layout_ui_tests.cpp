@@ -11,6 +11,7 @@
 #include "i18n.h"
 #include "util.h"
 #include "snapshot_support.h"
+#include "deck_store.h"
 #include "page_frame.h"
 #include "page_samples.h"
 #include <oleacc.h>
@@ -1135,6 +1136,28 @@ static int export_store_listing(const fs::path& output) {
     return 0;
 }
 
+// FuchsDeck-Editor: anlegen, Taste belegen, speichern; Vorschaubild der Seite (nur eigener Temp-Ordner).
+static void deck_page_tests(const fs::path& root) {
+    TestHost h(root/"deck"); pin_window(h);
+    auto page=make_deck_page(); page->build(h,h.root); page->shown(h);
+    auto button=h.find<Button>(L"+ Neues Deck"); CHECK(button); if(!button) return; button->on_click();
+    const auto dir=h.app().cfg_path().parent_path()/L"decks";
+    CHECK(deck::cached_deck(dir,"deck-1").has_value());
+    auto grid=h.find<ImageView>(L"Tastenraster"); CHECK(grid && grid->image); if(!grid) return;
+    auto type=h.find<Combo>(L"Aktion"); CHECK(type); if(!type) return; type->index=2; type->on_change(); auto target=h.find<TextField>(L"Ziel"); auto label=h.find<TextField>(L"Beschriftung");
+    CHECK(type && target && label); if(!type || !target || !label) return;
+    label->set_text(L"Twitch"); target->set_text(L"https://twitch.tv");
+    h.find<Button>(L"Taste übernehmen")->on_click();
+    h.find<Button>(L"Deck speichern")->on_click();
+    auto saved=deck::cached_deck(dir,"deck-1");
+    CHECK(saved && saved->keys.size()==4 && std::any_of(saved->keys.begin(),saved->keys.end(),[](const auto& k){return k.label=="Twitch" && k.action.type==deck::Type::url;}));
+    target->set_text(L"file:///c:/x.exe"); h.find<Button>(L"Taste übernehmen")->on_click();
+    h.find<Button>(L"Deck speichern")->on_click();
+    CHECK(deck::cached_deck(dir,"deck-1")->keys.size()==4);
+    TreeCanvas canvas(h.kit,900,1900); layout_tree(h.kit,canvas,h.root);
+    if(const char* out=std::getenv("FL_DECK_PREVIEW")) {fs::create_directories(out); snapshot::write_png(fs::path(out)/"editor.png",paint_tree(h.kit,canvas,h.root,true));}
+    h.view.set_root(nullptr);
+}
 int main(int argc,char** argv) {
     custom::test_clock="12:34";render::hud_test_clock="12:34";plugins::test_clock="12:34";   // einheitliche Kopfleiste: feste Uhr für reproduzierbare Hashes
     if(argc==3 && std::string(argv[1])=="--export-store-listing") {
@@ -1149,7 +1172,7 @@ int main(int argc,char** argv) {
     builtin_infrastructure_tests(dir);
     device_render_tests(dir);device_editor_tests(dir);
     friends_store_tests(dir);
-    editor_shell_tests(dir); tile_palette_tests(dir); canvas_tests(dir); layers_pages_intro_tests(dir); plugin_palette_tests(dir);
+    editor_shell_tests(dir); tile_palette_tests(dir); canvas_tests(dir); layers_pages_intro_tests(dir); plugin_palette_tests(dir); deck_page_tests(dir);
     for(const auto& catalog:builtin::catalogs()) if(catalog.enabled) builtin_editor_tests(dir,catalog);
     struct Cleanup { fs::path path; ~Cleanup() { std::error_code ec; fs::remove_all(path,ec); } } cleanup{dir};
     fs::create_directories(dir);

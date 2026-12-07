@@ -29,6 +29,7 @@ set(CORE_SOURCES
     src/render_hardware_hud.cpp
     src/game_detect.cpp src/game_logo.cpp src/game_intro.cpp src/render_game.cpp src/game_runtime.cpp src/ui_page_game_mode.cpp
     src/custom_view.cpp
+    src/deck.cpp src/deck_store.cpp src/deck_runner.cpp src/deck_session.cpp src/deck_render.cpp src/ui_page_deck.cpp
     src/custom_view_editor.cpp
     src/ui_page_custom_views.cpp
     src/ai_status.cpp src/ai_usage.cpp src/render_ai.cpp src/ui_page_ai.cpp src/football.cpp src/render_football.cpp
@@ -194,6 +195,11 @@ target_link_libraries(fl-builtin-catalog-tests PRIVATE nlohmann_json::nlohmann_j
 add_executable(fl-custom-view-tests tests/custom_view_tests.cpp)
 target_link_libraries(fl-custom-view-tests PRIVATE flcore)
 target_link_options(fl-custom-view-tests PRIVATE /MANIFEST:NO)
+
+# FuchsDeck-Modell: reines Parsen und Raster, ohne App und Ausführung.
+add_executable(fl-deck-tests tests/deck_tests.cpp)
+target_link_libraries(fl-deck-tests PRIVATE flcore)
+target_link_options(fl-deck-tests PRIVATE /MANIFEST:NO)
 
 add_executable(fl-game-tests tests/game_tests.cpp)
 target_link_libraries(fl-game-tests PRIVATE flcore)
