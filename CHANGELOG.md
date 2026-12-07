@@ -4,7 +4,7 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [2.16.1] - 2026-12-06
 
 - Neu: **FuchsDeck** – eigene Tastenseiten (3×2, 4×3, 5×3) für Touch-Bildschirm und Companion-App mit Editor unter **App → Deck-Tasten**: Programme, Webseiten, Tastenkombis, Text, Medien/Lautstärke, Home Assistant, Makros, Ordner, eigene PNG/GIF. Companion-Geräte dürfen erst nach Freigabe auslösen.
 
