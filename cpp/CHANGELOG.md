@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.17.1 – 2026-12-07
+
+- deck_render: 3D-Tasten (Sockel, Verlauf per Clip-Streifen); Statuspunkte in der Seitenleiste.
+
 ## 2.17.0 – 2026-12-07
 
 - FuchsDeck: Tastenseiten `deck:<id>` mit Editor (App → Deck-Tasten), Geräte-Freigabe.
