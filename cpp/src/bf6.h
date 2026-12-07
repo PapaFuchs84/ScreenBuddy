@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <ctime>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <mutex>
@@ -22,7 +23,7 @@ std::pair<std::string, std::string> parse_entry(const std::string& entry);  // "
 // Eintrag mit optionaler Spieler-ID: "Name", "Name@psn", "Name#id", "Name@psn#id" (id = mind. 6 Ziffern, damit
 // Gamertags wie "Fox#1234" Namen bleiben)
 struct Entry {
-    std::string name, platform, id;
+    std::string name, platform, id, user_id;  // user_id: EA-Konto-ID aus "Name#ID#KontoID"
 };
 Entry parse_entry_full(const std::string& entry);
 // ID aus einem JSON-Wert (Zahl oder Text); leer bei null/0/false
@@ -37,10 +38,19 @@ std::vector<std::string> name_candidates(const std::string& name);
 bool is_server_error(int status);
 // Fehlertext eines Spielers ohne Werte: "Quelle gestört" bei 5xx, sonst "nicht gefunden"
 std::string failure_text(bool source_down);
+// Speicher der letzten gültigen Werte (cache/bf6.json); Schlüssel ist Name@Plattform, unabhängig von "#id"
+std::string cache_key(const std::string& entry);
+// Antwort von /bfglobal/player → (Spieler-ID, EA-Konto-ID); nur bei gleichem Namen, sonst leer
+std::pair<std::string, std::string> pick_global_ids(const nlohmann::json& response, const std::string& name);
+nlohmann::json player_to_json(const Bf6Player& p);
+Bf6Player player_from_json(const nlohmann::json& j);  // kaputte Felder bleiben leer
+// "Stand 14:05" (heute) bzw. "Stand 05.12."
+std::string stale_text(std::time_t as_of, std::time_t now);
 
 class Bf6Stats {
 public:
-    explicit Bf6Stats(const ojson& cfg);
+    // cache leer = nichts speichern (Prüfung in den Einstellungen, Vorschau)
+    explicit Bf6Stats(const ojson& cfg, std::filesystem::path cache = {});
     ~Bf6Stats();
     void start(std::function<void()> on_update);
     void stop();
@@ -51,9 +61,10 @@ public:
     void set_on_heal(std::function<void(const std::string& entry, const std::string& healed)> f) { on_heal_ = std::move(f); }
 
 private:
-    // server_error (optional) wird bei HTTP 5xx auf true gesetzt (sonst unverändert)
+    // status (optional) erhält den HTTP-Status (0 = keine Verbindung)
     std::optional<nlohmann::json> get(const std::string& path, const std::vector<std::pair<std::string, std::string>>& params,
-                                      bool* server_error = nullptr);
+                                      int* status = nullptr);
+    void save_cache();
     ImagePtr icon(const std::string& url);
     bool sleep_for(double seconds);
 
@@ -64,6 +75,8 @@ private:
     std::map<std::string, ImagePtr> icons_;
     std::map<std::string, std::string> ids_;  // Eintrag → zuletzt gefundene ID (Speicher-Cache)
     std::function<void(const std::string&, const std::string&)> on_heal_;
+    std::filesystem::path cache_file_;
+    std::map<std::string, Bf6Player> cache_;  // cache_key → letzte gültige Werte
     std::mutex mu_;
     std::thread th_;
     std::atomic<bool> stop_{false};

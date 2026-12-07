@@ -343,7 +343,7 @@ App::App(ojson cfg, std::filesystem::path cfg_path, std::unique_ptr<Output> out,
     ai_=std::make_unique<ai::Service>(cfg_path_.parent_path()/L"ai-status");
     if(b(cfg_["ai"],"enabled") && !preview_dir_) {ai_->start(cfg_["ai"].value("port",ai::PORT));ai_->enable_usage(b(cfg_["ai"],"automatic_usage"),b(cfg_["ai"],"codex_real_account"),b(cfg_["ai"],"claude_real_account"));}
     if (b(bf, "enabled") && bf.contains("players") && bf["players"].is_array() && !bf["players"].empty()) {
-        bf6_ = std::make_unique<bf6::Bf6Stats>(bf);
+        bf6_ = std::make_unique<bf6::Bf6Stats>(bf, preview_dir_ ? std::filesystem::path() : cfg_path_.parent_path() / L"cache" / L"bf6.json");
         // Auto-Heilung: gefundene Spieler-ID als "#id" in config.toml nachtragen (Datei neu laden, cfg_ bleibt unverändert)
         if (!preview_dir_)
             bf6_->set_on_heal([this](const std::string& entry, const std::string& healed) {

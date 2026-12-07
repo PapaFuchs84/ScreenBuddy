@@ -18,7 +18,7 @@ KI-Nutzung: Getrennte bestätigte Konto-Opt-ins sind standardmäßig aus. Claude
 
 **Dein Zusatzbildschirm zeigt, was dich interessiert: Systemwerte, Freunde, Spielstände und Neuigkeiten.**
 
-![Version](https://img.shields.io/badge/version-2.17.2-F77F00)
+![Version](https://img.shields.io/badge/version-2.17.3-F77F00)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Testphase-F77F00)
@@ -95,6 +95,8 @@ Alle drei Designsysteme erhalten eigene Hell-/Dunkel-Paletten; sechs Beispiele u
 | **Home Assistant** | bis zu 4 Sensoren (Wert, Einheit) oder Schalter (per Touch schaltbar) | Home-Assistant-REST-API | 15 s |
 | **Spotify** (neu in 2.8.0) | aktueller Titel mit Cover und Fortschritt, Amplifier-Balken im Querformat; mit Touch Zurück/Pause/Weiter (Premium) | Spotify Web API, [Anleitung](docs/SPOTIFY.md) | 4 s |
 | **Plugins** | eigene Seiten aus geprüften, deklarativen Plugins | Plugin-Store oder lokales Manifest | je Plugin |
+
+Battlefield 6: EA bietet keine öffentliche Statistik-Schnittstelle; gametools.network ist ein Community-Dienst und findet Konten zeitweise nicht. Dann bleiben die zuletzt geladenen Werte mit „Stand …“ stehen. Erscheint ein Konto nie, in BF6 die Datenfreigabe prüfen.
 
 <img src="docs/logo/tmdb.svg" height="14" alt="TMDB-Logo"> *Streaming-Neustarts nutzen die TMDB-API: This product uses the TMDB API but is not endorsed or certified by TMDB. Anbieterdaten: JustWatch.*
 

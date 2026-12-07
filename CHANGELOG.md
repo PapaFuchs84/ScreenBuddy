@@ -4,6 +4,13 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## 2.17.3 – 2026-12-07
+
+- **Battlefield-6-Rangliste stabiler:** Die letzten gültigen Werte werden gespeichert und überstehen einen Neustart. Liefert gametools.network nichts, zeigt die Zeile sie gedämpft mit „Stand …“.
+- Ein unbekanntes Konto wird nicht mehr fälschlich als „Quelle gestört“ gemeldet; deutlich weniger Anfragen je Durchlauf; der Grund steht im Protokoll.
+- Eine falsche oder veraltete Spieler-ID wird über den Namen korrigiert und in den Einstellungen ersetzt.
+- Abruf zusätzlich mit EA-Konto-ID: findet Konten, die per Spieler-ID allein fehlen. Eintrag auch als `Name#ID#KontoID` möglich.
+
 ## [2.17.2] - 2026-12-07
 
 - **FuchsDeck**: Die Deck-Seite folgt dem Farbdesign wie die anderen Seiten (Kopfleiste, Hintergrund, Schrift, Tastenform und -farben).

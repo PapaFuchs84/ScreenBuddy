@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.17.3 – 2026-12-07
+
+- bf6: persisted last values (cache/bf6.json), stale marker, fewer requests, nucleus_id lookups, ID correction via /bfglobal/player.
+
 ## 2.17.2 – 2026-12-07
 
 - deck_render: gemeinsame Kopfleiste (header_clock), Form/Schrift/Farben je Design; Deck-Seite in Group::Sources.

@@ -15,6 +15,7 @@
 #include <regex>
 
 #include "amp_logic.h"
+#include "bf6.h"
 #include "brand.h"
 #include "ha.h"
 #include "i18n.h"
@@ -969,6 +970,7 @@ public:
             d.text(x+8,y+13,r.fit(d,std::to_string(pos)+". "+p.name,r.f_name,area.width-16),r.f_name,t.text,"lm");
             std::string detail=p.error.empty()?(p.kd?strprintf("K/D %.2f",*p.kd):"K/D –"):p.error;
             if(p.error.empty() && p.rank) detail+=" · Rang "+std::to_string(*p.rank);
+            if(p.stale) detail+=" · "+tr(bf6::stale_text(p.as_of, std::time(nullptr)));
             d.text(x+8,y+31,r.fit(d,detail,r.f_act,area.width-16),r.f_act,p.error.empty()?t.accent:t.status.at("dnd"),"lm");
             d.line({{x+8,y+area.height-1},{x+area.width-8,y+area.height-1}},t.line,1);
             return;
@@ -1003,8 +1005,12 @@ public:
             col = t.status.at("dnd");
         } else {
             line2 = p.rank ? "Rang " + std::to_string(*p.rank) : "Rang unbekannt";
-            if (!p.rank_name.empty()) line2 += " · " + p.rank_name;
+            if (!p.rank_name.empty() && !p.stale) line2 += " · " + p.rank_name;  // bei alten Werten hat das Datum Vorrang
             col = t.accent;
+            if (p.stale) {
+                line2 += " · " + bf6::stale_text(p.as_of, std::time(nullptr));
+                col = t.muted;
+            }
         }
         d.text(tx, l2, r.fit(d, line2, r.f_act, max_w), r.f_act, col, "lm");
         d.line({{tx, y + area.height - 1}, {x + area.width - 10, y + area.height - 1}}, t.line, 1);
@@ -1047,8 +1053,12 @@ public:
             col = t.status.at("dnd");
         } else {
             line2 = p.rank ? "Rang " + std::to_string(*p.rank) : "Rang unbekannt";
-            if (!p.rank_name.empty()) line2 += " · " + p.rank_name;
+            if (!p.rank_name.empty() && !p.stale) line2 += " · " + p.rank_name;  // bei alten Werten hat das Datum Vorrang
             col = t.accent;
+            if (p.stale) {
+                line2 += " · " + bf6::stale_text(p.as_of, std::time(nullptr));
+                col = t.muted;
+            }
         }
         d.text(tx, l2, r.fit(d, line2, r.f_act, max_w), r.f_act, col, "lm");
         d.line({{tx, y + row_height() - 1}, {r.w - 10, y + row_height() - 1}}, t.line, 1);
