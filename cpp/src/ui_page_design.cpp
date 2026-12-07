@@ -33,6 +33,7 @@ Text color_name(const std::string& key) {
 
 class DesignPage : public Page {
 public:
+    bool active(const ojson&) const override { return true; }
     PageInfo info() const override {
         return {"design", Group::General, T(L"Farben & Design", L"Colors & design"),
                 T(L"Farbschema des Displays – Hell, Dunkel, an Windows angepasst oder eigene Themes. Die Vorschau rechts zeigt die Wahl sofort",

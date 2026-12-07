@@ -21,7 +21,11 @@ public:
         return {"plugins", Group::App, Text(L"Plugins"),
                 T(L"Lokale, deklarative Plugins verwalten und konfigurieren", L"Manage and configure local, declarative plugins")};
     }
-    bool active(const ojson&) const override { return false; }
+    bool active(Host& host) const override {   // mindestens ein Plugin installiert und eingeschaltet
+        if (!host.plugins().list) return false;
+        for (const auto& e : host.plugins().list()) if (e.enabled) return true;
+        return false;
+    }
     void build(Host& host, Column& root) override {
         host_ = &host;
         auto& actions = host.plugins();

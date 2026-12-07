@@ -21,6 +21,7 @@ public:
 };
 class CustomViewsPage : public Page {
 public:
+    bool active(Host& host) const override { return !custom::Store(host.app().cfg_path().parent_path()/L"views").list().empty(); }
     PageInfo info() const override {return {"custom_views",Group::App,T(L"Eigene Ansichten",L"Custom views"),T(L"Quellen kombinieren · pro Display · Vorschau mit Beispieldaten",L"Combine sources · per display · preview with sample data")};}
     void build(Host& host,Column& root) override {
         host_=&host;root_=&root;tabs_=root.add<Flow>();header_=root.add<Flow>();

@@ -82,6 +82,7 @@ std::string pick_file(HWND owner, const wchar_t* filter) {
 
 class DeckPage : public Page {
 public:
+    bool active(Host& host) const override { return !deck::cached_decks(host.app().cfg_path().parent_path() / L"decks")->empty(); }
     PageInfo info() const override {
         return {"deck", Group::App, T(L"Deck-Tasten", L"Deck keys"),
                 T(L"Eigene Tasten für Touch-Bildschirm und Companion-App", L"Your own keys for touch screens and the Companion app")};

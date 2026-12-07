@@ -21,7 +21,7 @@ public:
         return {"store", Group::App, Text(L"Plugin-Store"),
                 T(L"Geprüfte Plugins aus dem signierten Store finden und installieren", L"Find and install reviewed plugins from the signed store")};
     }
-    bool active(const ojson&) const override { return false; }
+    bool active(const ojson& cfg) const override { return flag(cfg, "ui", "plugin_store"); }
     void build(Host& host, Column& root) override {
         host_ = &host;
         form_ = Form(host);

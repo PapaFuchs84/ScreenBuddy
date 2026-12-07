@@ -4,6 +4,10 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+- **Navigation**: jeder Eintrag der Seitenleiste hat einen Statuspunkt, auch KI-Status, Game-Mode, Plugins, Eigene Ansichten, Deck-Tasten, Plugin-Store, Updates & Autostart und die Ansicht-Seiten. Die Legende heißt jetzt „aktiv / inaktiv“ und wird nicht mehr abgeschnitten.
+
 ## [2.17.0] - 2026-12-07
 
 - Neu: **FuchsDeck** – eigene Tastenseiten (3×2, 4×3, 5×3) für Touch-Bildschirm und Companion-App mit Editor unter **App → Deck-Tasten**: Programme, Webseiten, Tastenkombis, Text, Medien/Lautstärke, Home Assistant, Makros, Ordner, eigene PNG/GIF. Companion-Geräte dürfen erst nach Freigabe auslösen.
