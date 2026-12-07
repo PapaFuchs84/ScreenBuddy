@@ -129,6 +129,7 @@ struct Pen {
         std::vector<PointF> out;
         for (const auto& [px, py] : points) out.push_back(at(px, py));
         c.line(out, color, 2 * u);
+        for (const auto& p : out) c.ellipse(p.x - u, p.y - u, p.x + u - 1, p.y + u - 1, color);   // runde Enden wie im Entwurf
     }
     void circle(float cx, float cy, float r) const {
         c.ellipse_outline(x + (cx - r) * u, y + (cy - r) * u, x + (cx + r) * u, y + (cy + r) * u, color, 2 * u);
@@ -200,6 +201,21 @@ Color mix(Color a, Color b, double t) {
     return {channel(a.r, b.r), channel(a.g, b.g), channel(a.b, b.b)};
 }
 
+constexpr Color black{0, 0, 0}, white{255, 255, 255};
+
+// Verlauf in abgerundeter Fläche: waagrechte Streifen, je Streifen per Clip begrenzt.
+void shaded(Canvas& c, float x0, float y0, float x1, float y1, float radius, Color top, Color bottom) {
+    constexpr int bands = 20;
+    const float step = (y1 - y0 + 1) / bands;
+    for (int i = 0; i < bands; ++i) {
+        const float a = std::floor(y0 + i * step), b = i + 1 == bands ? y1 : std::floor(y0 + (i + 1) * step) - 1;
+        if (b < a) continue;
+        c.clip_push(x0, a, x1, b);
+        c.rounded_rectangle(x0, y0, x1, y1, radius, mix(top, bottom, double(i) / (bands - 1)));
+        c.clip_pop();
+    }
+}
+
 std::string fitted(Canvas& c, std::string text, const Font& font, float width) {
     if (c.textlength(text, font) <= width) return text;
     while (!text.empty()) {
@@ -239,9 +255,12 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
         const auto r = key_rect(deck, slot, in.width, in.height);
         const auto found = std::find_if(keys.begin(), keys.end(), [slot](const Key& k) { return k.slot == slot; });
         const float x0 = float(r.x), y0 = float(r.y), x1 = float(r.x + r.w - 1), y1 = float(r.y + r.h - 1);
+        const float depth = std::max(3.f, std::round(7 * s));   // Höhe des Tastensockels
         if (found == keys.end()) {
-            c.rounded_rectangle(x0, y0, x1, y1, 14 * s, theme.line);
-            c.rounded_rectangle(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 13 * s, theme.bg);
+            // leerer Platz: vertiefte Fassung
+            c.rounded_rectangle(x0, y0, x1, y1, 14 * s, mix(theme.bg, white, .09));
+            c.rounded_rectangle(x0, y0, x1, y1 - 2 * s, 14 * s, mix(theme.bg, black, .45));
+            c.rounded_rectangle(x0 + 2 * s, y0 + 3 * s, x1 - 2 * s, y1 - 2 * s, 12 * s, mix(theme.bg, black, .14));
             continue;
         }
         const Key& key = *found;
@@ -255,19 +274,24 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
             out.animating = true;
         }
         const Color ink = status.on ? Color{26, 14, 0} : theme.text;
-        const float push = flash ? 3 * s : 0;
-        if (armed || flash || status.muted) {
-            c.rounded_rectangle(x0, y0 + push, x1, y1 + push, 14 * s, status.muted && !armed && !flash ? theme.hot : theme.orange);
-            c.rounded_rectangle(x0 + 2 * s, y0 + push + 2 * s, x1 - 2 * s, y1 + push - 2 * s, 12 * s, face);
-        } else {
-            c.rounded_rectangle(x0, y0, x1, y1, 14 * s, face);
-        }
+        const float push = flash ? depth - 2 * s : 0;           // gedrückt: Kappe sinkt in den Sockel
+        const float top = y0 + push, bottom = y1 - depth + push;
+        // Fassung/Schatten, Sockelflanke, dann die Kappe mit Lichtkante und Wölbung
+        c.rounded_rectangle(x0, y0 + depth, x1, y1 + 2 * s, 15 * s, mix(theme.bg, black, .55));
+        const bool dim = face.r * 3 + face.g * 6 + face.b < 900;   // dunkle Kappe: Flanke heller, sonst unsichtbar
+        shaded(c, x0, top + depth, x1, y1, 14 * s, mix(face, dim ? white : black, .30), mix(face, dim ? white : black, dim ? .12 : .52));
+        const bool ring = armed || flash || status.muted;
+        const Color edge = !ring ? mix(face, white, .34) : status.muted && !armed && !flash ? theme.hot : theme.orange;
+        const float rim = ring ? 2.5f * s : 1.5f * s;
+        c.rounded_rectangle(x0, top, x1, bottom, 14 * s, edge);
+        shaded(c, x0 + rim, top + rim, x1 - rim, bottom - (ring ? rim : 1), 14 * s - rim,
+               mix(face, white, flash ? .02 : .14), mix(face, black, flash ? .20 : .10));
 
         const Font label{font_size, true};
         const bool has_label = armed || !key.label.empty();
-        const float size = std::min(icon_size, r.h - (has_label ? font_size + 10 * s : 8 * s));
+        const float size = std::min(icon_size, r.h - depth - (has_label ? font_size + 12 * s : 10 * s));
         const float ix = x0 + (r.w - size) / 2;
-        float iy = y0 + push + (r.h - size - (has_label ? font_size + 5 * s : 0)) / 2;
+        float iy = top + (r.h - depth - size - (has_label ? font_size + 5 * s : 0)) / 2;
         std::shared_ptr<const Media> media;
         if (!key.image.empty()) media = load_media(in.directory / widen(key.image));
         if (media && !media->frames.empty()) {
@@ -302,17 +326,17 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
                  key.icon.empty() ? default_icon(key) : key.icon, key.effect, in.now);
         }
         if (has_label)
-            c.text(x0 + r.w / 2.f, y1 + push - 5 * s - font_size / 2,
+            c.text(x0 + r.w / 2.f, bottom - 6 * s - font_size / 2,
                    fitted(c, armed ? tr("Nochmal tippen") : key.label, label, r.w - 8 * s), label,
                    armed ? theme.orange : ink, "mm");
         if (key.action.type == Type::folder)
-            c.polygon({{x1 - 19 * s, y0 + push + 6 * s}, {x1 - 6 * s, y0 + push + 6 * s}, {x1 - 6 * s, y0 + push + 19 * s}}, theme.orange);
+            c.polygon({{x1 - 20 * s, top + 7 * s}, {x1 - 7 * s, top + 7 * s}, {x1 - 7 * s, top + 20 * s}}, theme.orange);
         const double progress = session.progress(in.view, deck.id, slot, in.now);
         if (progress >= 0) {
-            c.rectangle(x0 + 10 * s, y1 - 3 * s, x0 + 10 * s + float((r.w - 20 * s) * progress), y1, theme.orange);
+            c.rectangle(x0 + 10 * s, bottom - 4 * s, x0 + 10 * s + float((r.w - 20 * s) * progress), bottom - 1 * s, theme.orange);
             out.animating = true;
         }
-        if (status.running) c.ellipse(x1 - 13 * s, y0 + 6 * s, x1 - 6 * s, y0 + 13 * s, Color{129, 199, 132});
+        if (status.running) c.ellipse(x1 - 14 * s, top + 7 * s, x1 - 7 * s, top + 14 * s, Color{129, 199, 132});
 
         if (armed || flash) out.next_deadline = in.now + .2;
         if (in.tapped) {
