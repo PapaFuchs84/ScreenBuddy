@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <set>
 #include <utility>
@@ -17,7 +18,7 @@ constexpr std::array<std::pair<Type, std::string_view>, 10> types{{
 constexpr std::array<std::pair<Effect, std::string_view>, 5> effects{{
     {Effect::none, "none"}, {Effect::pulse, "pulse"}, {Effect::flame, "flame"},
     {Effect::bars, "bars"}, {Effect::blink, "blink"}}};
-constexpr std::array<std::string_view, 6> media_keys{"play_pause", "next", "previous", "volume_up", "volume_down", "mute"};
+constexpr std::array<std::string_view, 7> media_keys{"play_pause", "next", "previous", "volume_up", "volume_down", "mute", "mic_mute"};
 
 // Maße des Entwurfs (480×320).
 constexpr double design_w = 480, design_h = 320, header = 34, footer = 18, pad = 8, gap = 8;
@@ -233,6 +234,53 @@ std::optional<Deck> parse(std::string_view bytes) {
         for (const auto& key : folder.keys)
             if (key.action.type == Type::folder) return {};
     return deck;
+}
+
+std::optional<std::vector<Step>> steps_from_text(std::string_view text) {
+    auto trim = [](std::string_view v) {
+        const auto first = v.find_first_not_of(" \t\r");
+        return first == std::string_view::npos ? std::string_view() : v.substr(first, v.find_last_not_of(" \t\r") - first + 1);
+    };
+    std::vector<Step> steps;
+    while (!text.empty()) {
+        const auto end = text.find('\n');
+        const auto line = trim(text.substr(0, end));
+        text = end == std::string_view::npos ? std::string_view() : text.substr(end + 1);
+        if (line.empty()) continue;
+        const auto space = line.find(' ');
+        if (space == std::string_view::npos) return {};
+        const auto word = line.substr(0, space);
+        auto rest = trim(line.substr(space + 1));
+        Json j{{"type", word}};
+        if (word == "wait") {
+            int seconds = 0;
+            const auto [ptr, ec] = std::from_chars(rest.data(), rest.data() + rest.size(), seconds);
+            if (ec != std::errc() || ptr != rest.data() + rest.size() || seconds < 1 || seconds > wait_limit_ms / 1000) return {};
+            j["ms"] = seconds * 1000;
+        } else if (word == "program") {
+            const auto bar = rest.find('|');
+            j["target"] = trim(rest.substr(0, bar));
+            if (bar != std::string_view::npos) j["args"] = trim(rest.substr(bar + 1));
+        } else {
+            j["target"] = rest;
+        }
+        const auto step = parse_step(j, true);
+        if (!step || steps.size() >= step_limit) return {};
+        steps.push_back(*step);
+    }
+    return steps;
+}
+
+std::string steps_to_text(const std::vector<Step>& steps) {
+    std::string out;
+    for (const auto& step : steps) {
+        out += name_of(types, step.type);
+        out += ' ';
+        out += step.type == Type::wait ? std::to_string(std::max(1, step.wait_ms / 1000)) : step.target;
+        if (!step.args.empty()) out += " | " + step.args;
+        out += '\n';
+    }
+    return out;
 }
 
 Json to_json(const Deck& deck) {

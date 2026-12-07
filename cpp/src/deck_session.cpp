@@ -30,8 +30,30 @@ bool Session::flashing(const std::string& view, const std::string& deck, int slo
     return it != states_.end() && it->second.flash == slot && now < it->second.flash_until;
 }
 
+bool Session::held(const std::string& view, double now) const {
+    std::lock_guard lock(mutex_);
+    const auto it = touched_.find(view);
+    return it != touched_.end() && now - it->second < hold_seconds;
+}
+
+void Session::start_progress(const std::string& view, const std::string& deck, int slot, double now, double seconds) {
+    std::lock_guard lock(mutex_);
+    auto& state = states_[{view, deck}];
+    state.run = slot;
+    state.run_start = now;
+    state.run_seconds = seconds;
+}
+
+double Session::progress(const std::string& view, const std::string& deck, int slot, double now) const {
+    std::lock_guard lock(mutex_);
+    const auto it = states_.find({view, deck});
+    if (it == states_.end() || it->second.run != slot || now >= it->second.run_start + it->second.run_seconds) return -1;
+    return (now - it->second.run_start) / it->second.run_seconds;
+}
+
 Press Session::press(const std::string& view, const std::string& deck, const Key& key, double now) {
     std::lock_guard lock(mutex_);
+    touched_[view] = now;
     auto& state = states_[{view, deck}];
     if (key.action.type == Type::folder || key.action.type == Type::back) {
         state = {};

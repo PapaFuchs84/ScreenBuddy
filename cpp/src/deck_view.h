@@ -9,7 +9,7 @@
 
 namespace fl::deck {
 
-inline constexpr double confirm_seconds = 4, flash_seconds = .35;
+inline constexpr double confirm_seconds = 4, flash_seconds = .35, hold_seconds = 30;
 
 // Ergebnis eines Tipps; ausgeführt wird beim Aufrufer.
 enum class Press { ignored, changed, run };
@@ -35,6 +35,11 @@ public:
     std::string folder(const std::string& view, const std::string& deck) const;
     bool armed(const std::string& view, const std::string& deck, int slot, double now) const;
     bool flashing(const std::string& view, const std::string& deck, int slot, double now) const;
+    // Gerade bedient: die Seite soll nicht automatisch weiterblättern.
+    bool held(const std::string& view, double now) const;
+    // Fortschrittsbalken eines Makros (0…1), sonst negativ.
+    void start_progress(const std::string& view, const std::string& deck, int slot, double now, double seconds);
+    double progress(const std::string& view, const std::string& deck, int slot, double now) const;
     // Ordner wechseln, Bestätigung scharf schalten oder Ausführung melden.
     Press press(const std::string& view, const std::string& deck, const Key& key, double now);
 
@@ -43,7 +48,10 @@ private:
         std::string folder;
         int armed = -1, flash = -1;
         double armed_until = 0, flash_until = 0;
+        int run = -1;
+        double run_start = 0, run_seconds = 0;
     };
+    std::map<std::string, double> touched_;
     mutable std::mutex mutex_;
     std::map<std::pair<std::string, std::string>, State> states_;
 };
@@ -57,6 +65,8 @@ struct DrawInput {
     int width = 480, height = 320;
     double now = 0;
     std::string clock;                                   // "HH:MM"
+    std::string notice;                                  // Hinweis neben der Uhr
+    int page = 0, pages = 1;                             // Punkte unten: welches Deck von wie vielen
     std::function<KeyStatus(const Key&)> status;         // optional
     std::function<void(const Key&)> tapped;              // leer = keine Touch-Ziele
 };

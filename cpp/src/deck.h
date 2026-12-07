@@ -59,5 +59,8 @@ bool confirm_by_default(Type type);
 // Ungültige Dokumente werden ganz abgelehnt: eine Taste darf nie etwas anderes tun als angezeigt.
 std::optional<Deck> parse(std::string_view bytes);
 Json to_json(const Deck& deck);
+// Makro im Editor: eine Zeile je Schritt, z. B. "hotkey ctrl+alt+s", "wait 3", "program C:\x.exe | args".
+std::optional<std::vector<Step>> steps_from_text(std::string_view text);
+std::string steps_to_text(const std::vector<Step>& steps);
 
 }  // namespace fl::deck

@@ -7,6 +7,7 @@
 #include <tlhelp32.h>
 #include <mmdeviceapi.h>
 #include <endpointvolume.h>
+#include <wrl/client.h>
 #include <algorithm>
 #include <chrono>
 #include <cwctype>
@@ -61,6 +62,23 @@ bool desktop_locked() {
     const bool ok = GetUserObjectInformationW(desktop, UOI_NAME, name, sizeof(name), &needed) != FALSE;
     CloseDesktop(desktop);
     return !ok || _wcsicmp(name, L"Default") != 0;
+}
+
+// Lautstärkeregler des Standardgeräts (Wiedergabe oder Mikrofon); nullptr, wenn keines da ist.
+Microsoft::WRL::ComPtr<IAudioEndpointVolume> endpoint(bool microphone) {
+    Microsoft::WRL::ComPtr<IMMDeviceEnumerator> enumerator;
+    Microsoft::WRL::ComPtr<IMMDevice> device;
+    Microsoft::WRL::ComPtr<IAudioEndpointVolume> volume;
+    if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, IID_PPV_ARGS(&enumerator))) &&
+        SUCCEEDED(enumerator->GetDefaultAudioEndpoint(microphone ? eCapture : eRender, microphone ? eCommunications : eConsole, &device)))
+        device->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(volume.GetAddressOf()));
+    return volume;
+}
+
+bool toggle_microphone() {
+    const auto volume = endpoint(true);
+    BOOL muted = FALSE;
+    return volume && SUCCEEDED(volume->GetMute(&muted)) && SUCCEEDED(volume->SetMute(!muted, nullptr));
 }
 
 }  // namespace
@@ -131,6 +149,7 @@ Platform windows_platform() {
         static const std::map<std::string, uint16_t> keys{
             {"play_pause", VK_MEDIA_PLAY_PAUSE}, {"next", VK_MEDIA_NEXT_TRACK}, {"previous", VK_MEDIA_PREV_TRACK},
             {"volume_up", VK_VOLUME_UP}, {"volume_down", VK_VOLUME_DOWN}, {"mute", VK_VOLUME_MUTE}};
+        if (name == "mic_mute") return toggle_microphone();
         const auto it = keys.find(name);
         return it != keys.end() && press({it->second});
     };
@@ -225,19 +244,10 @@ bool program_running(const std::string& path) {
     return std::find(names.begin(), names.end(), file) != names.end();
 }
 
-bool system_muted() {
+bool system_muted(bool microphone) {
+    const auto volume = endpoint(microphone);
     BOOL muted = FALSE;
-    IMMDeviceEnumerator* enumerator = nullptr;
-    IMMDevice* device = nullptr;
-    IAudioEndpointVolume* volume = nullptr;
-    if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, IID_PPV_ARGS(&enumerator))) &&
-        SUCCEEDED(enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device)) &&
-        SUCCEEDED(device->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&volume))))
-        volume->GetMute(&muted);
-    if (volume) volume->Release();
-    if (device) device->Release();
-    if (enumerator) enumerator->Release();
-    return muted != FALSE;
+    return volume && SUCCEEDED(volume->GetMute(&muted)) && muted;
 }
 
 }  // namespace fl::deck

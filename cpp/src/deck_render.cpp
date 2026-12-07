@@ -163,7 +163,8 @@ void icon(const Pen& p, const std::string& name, Effect effect, double now) {
         p.line({{7, 10}, {7, 15}}); p.line({{4.5f, 12.5f}, {9.5f, 12.5f}}); p.dot(16, 11, 1.2f, p.color); p.dot(18, 14, 1.2f, p.color); }
     else if (name == "volume_down" || name == "volume_up" || name == "volume") {
         p.line({{4, 9}, {8, 9}, {13, 5}, {13, 19}, {8, 15}, {4, 15}, {4, 9}});
-        p.line({{16, 12}, {22, 12}});
+        if (name == "volume") { p.line({{16, 9}, {22, 15}}); p.line({{22, 9}, {16, 15}}); }
+        else p.line({{16, 12}, {22, 12}});
         if (name == "volume_up") p.line({{19, 9}, {19, 15}}); }
     else if (name == "web") { p.circle(12, 12, 9); p.line({{3, 12}, {21, 12}}); p.line({{12, 3}, {9, 7}, {8, 12}, {9, 17}, {12, 21}, {15, 17}, {16, 12}, {15, 7}, {12, 3}}); }
     else if (name == "text") { p.line({{5, 6}, {5, 4}, {19, 4}, {19, 6}}); p.line({{12, 4}, {12, 20}}); p.line({{9, 20}, {15, 20}}); }
@@ -185,7 +186,7 @@ std::string default_icon(const Key& key) {
         case Type::text: return "text";
         case Type::media:
             return key.action.target == "volume_up" || key.action.target == "volume_down" ? key.action.target
-                 : key.action.target == "mute" ? "volume" : "play";
+                 : key.action.target == "mute" ? "volume" : key.action.target == "mic_mute" ? "mic" : "play";
         case Type::home_assistant: return "light";
         case Type::macro: return "rocket";
         case Type::folder: return "folder";
@@ -229,7 +230,8 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
     const Font title{15 * s, true}, clock{14 * s, false};
     c.text(40 * s, 17 * sy, fitted(c, folder ? deck.name + " ▸ " + folder->name : deck.name, title, in.width - 120 * s),
            title, theme.text, "lm");
-    c.text(in.width - 10 * s, 17 * sy, in.clock, clock, theme.muted, "rm");
+    c.text(in.width - 10 * s, 17 * sy, in.notice.empty() ? in.clock : in.notice + "  " + in.clock, clock,
+           in.notice.empty() ? theme.muted : theme.warn, "rm");
 
     const float icon_size = (deck.columns == 3 ? 56.f : deck.columns == 4 ? 40.f : 34.f) * s;
     const float font_size = (deck.columns == 3 ? 15.f : deck.columns == 4 ? 12.f : 11.f) * s;
@@ -304,8 +306,12 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
                    fitted(c, armed ? tr("Nochmal tippen") : key.label, label, r.w - 8 * s), label,
                    armed ? theme.orange : ink, "mm");
         if (key.action.type == Type::folder)
-            c.polygon({{x1 - 14 * s, y0 + push}, {x1 - 4 * s, y0 + push + 4 * s}, {x1, y0 + push + 14 * s}, {x1 - 4 * s, y0 + push + 4 * s}},
-                      theme.orange);
+            c.polygon({{x1 - 19 * s, y0 + push + 6 * s}, {x1 - 6 * s, y0 + push + 6 * s}, {x1 - 6 * s, y0 + push + 19 * s}}, theme.orange);
+        const double progress = session.progress(in.view, deck.id, slot, in.now);
+        if (progress >= 0) {
+            c.rectangle(x0 + 10 * s, y1 - 3 * s, x0 + 10 * s + float((r.w - 20 * s) * progress), y1, theme.orange);
+            out.animating = true;
+        }
         if (status.running) c.ellipse(x1 - 13 * s, y0 + 6 * s, x1 - 6 * s, y0 + 13 * s, Color{129, 199, 132});
 
         if (armed || flash) out.next_deadline = in.now + .2;
@@ -314,6 +320,16 @@ DrawOutput draw(const Session& session, const DrawInput& in) {
             target.rect_px = {r.x, r.y, r.w, r.h};
             target.action = [tapped = in.tapped, key] { tapped(key); };
             out.page.targets.push_back(std::move(target));
+        }
+    }
+    if (in.pages > 1) {
+        const int pages = std::min(in.pages, 16);
+        float x = in.width / 2.f - (pages * 12 + 12) * s / 2;
+        const float y = in.height - 9 * sy;
+        for (int i = 0; i < pages; ++i) {
+            const float width = (i == in.page ? 18 : 6) * s;
+            c.rounded_rectangle(x, y - 3 * s, x + width, y + 3 * s, 3 * s, i == in.page ? theme.orange : theme.line);
+            x += width + 6 * s;
         }
     }
     out.page.image = c.finish();

@@ -8,6 +8,8 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <fstream>
 #include <string>
 
 namespace {
@@ -81,7 +83,15 @@ int main() {
     open.action.type = Type::folder;
     open.action.target = "games";
     session.press("pc", "main", open, 40);
+    check(session.held("pc", 41) && !session.held("pc", 40 + hold_seconds + 1) && !session.held("tv", 41), "page held after touch");
+    session.start_progress("pc", "main", 3, 100, 4);
+    check(session.progress("pc", "main", 3, 102) == .5 && session.progress("pc", "main", 3, 105) < 0, "macro progress");
     check(session.folder("pc", "main") == "games" && session.folder("phone", "main").empty(), "folder per view");
+
+    const auto steps = steps_from_text("program C:\\obs.exe | --start\nwait 3\r\nhotkey ctrl+alt+s\n");
+    check(steps && steps->size() == 3 && (*steps)[0].args == "--start" && (*steps)[1].wait_ms == 3000, "macro text");
+    check(steps && steps_from_text(steps_to_text(*steps))->size() == 3, "macro text round trip");
+    check(!steps_from_text("wait 999") && !steps_from_text("folder x") && !steps_from_text("url file:///x"), "bad macro text");
 
     check(may_run({true, {}}, {}) && !may_run({}, {"a"}), "local runs, unknown origin never");
     check(!may_run({false, "a"}, {}) && may_run({false, "a"}, {"a"}), "companion needs opt-in");
@@ -133,6 +143,36 @@ int main() {
         check(drawn.page.image.w == 800 && drawn.page.image.h == 480 && drawn.page.targets.size() == folder->keys.size(), "draw");
     }
     std::filesystem::remove_all(dir);
+
+    // Vorschaubild wie im Entwurf, nur auf Wunsch (FL_DECK_PREVIEW=<Ordner>).
+    if (const char* out = std::getenv("FL_DECK_PREVIEW")) {
+        Deck demo;
+        demo.id = "demo";
+        demo.name = "Streaming";
+        demo.columns = 5;
+        const char* icons[] = {"mic", "camera", "rocket", "record", "clip", "screen", "chat", "light", "gamepad", "bars", "volume_down", "volume_up", "web", "text", "lock"};
+        const char* labels[] = {"Mikro", "Kamera", "Stream-Start", "Aufnahme", "Clip", "OBS", "Discord", "Licht", "Spiele", "Spotify", "Leiser", "Lauter", "Twitch", "GG-Text", "PC sperren"};
+        for (int i = 0; i < 15; ++i) {
+            Key k;
+            k.slot = i;
+            k.icon = icons[i];
+            k.label = labels[i];
+            k.action.type = i == 8 ? Type::folder : Type::url;
+            k.effect = i == 2 ? Effect::flame : i == 9 ? Effect::bars : Effect::none;
+            demo.keys.push_back(k);
+        }
+        DrawInput input;
+        input.deck = &demo;
+        input.view = "demo";
+        input.width = 960;
+        input.height = 640;
+        input.clock = "09:41";
+        input.pages = 3;
+        input.now = .2;
+        input.status = [](const Key& k) { return KeyStatus{k.slot == 7, k.slot == 5 || k.slot == 6, k.slot == 0}; };
+        const auto png = fl::encode_png(draw(Session{}, input).page.image);
+        std::ofstream(std::filesystem::path(out) / "deck.png", std::ios::binary).write(png.data(), std::streamsize(png.size()));
+    }
 
     if (!failures) std::printf("deck tests ok\n");
     return failures ? 1 : 0;

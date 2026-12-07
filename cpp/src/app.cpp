@@ -836,7 +836,13 @@ void App::deck_tapped(const std::string& view, const std::string& deck_id, const
         LOGI("deck", "Taste ignoriert: Gerät darf keine Aktionen auslösen");
         return;
     }
-    if (deck_session_.press(view, deck_id, key, mono()) == deck::Press::run && deck_runner_) deck_runner_->run(key);
+    const double now = mono();
+    if (deck_session_.press(view, deck_id, key, now) == deck::Press::run && deck_runner_ && deck_runner_->run(key) &&
+        key.action.type == deck::Type::macro) {
+        double seconds = 1;   // Dauer ist durch die Pausen bestimmt
+        for (const auto& step : key.steps) seconds += step.wait_ms / 1000.0;
+        deck_session_.start_progress(view, deck_id, key.slot, now, seconds);
+    }
     mark_dirty();
 }
 
@@ -1012,17 +1018,23 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
             auto document=deck::cached_deck(deck_directory(),key.substr(5));
             if(!document) continue;
             PageEntry entry{key,1,{}};
-            entry.custom_draw=[this,document=*document,device,view](RendererSet& rs) {
+            // Companion-Ansichten ohne Freigabe sagen es, statt Tipps still zu verschlucken.
+            const bool locked_out=phone && device!="network" && !deck::allowed_devices(deck_directory()).contains(device);
+            entry.custom_draw=[this,document=*document,device,view,locked_out](RendererSet& rs) {
                 deck::DrawInput input;
                 input.deck=&document; input.view=device; input.directory=deck_directory();
                 input.width=rs.width; input.height=rs.height; input.now=mono();
+                const auto all=deck::cached_decks(deck_directory());
+                input.pages=int(all->size());
+                if(locked_out) input.notice=i18n::tr("Nur Anzeige");
+                for(size_t i=0;i<all->size();++i) if((*all)[i].id==document.id) input.page=int(i);
                 SYSTEMTIME time{}; GetLocalTime(&time);
                 input.clock=strprintf("%02d:%02d",time.wHour,time.wMinute);
                 const auto entities=ha_?ha_->entities():std::vector<HaEntity>{};
                 input.status=[&entities](const deck::Key& k) {
                     deck::KeyStatus status;
                     if(k.action.type==deck::Type::program) status.running=deck::program_running(k.action.target);
-                    else if(k.action.type==deck::Type::media && k.action.target=="mute") status.muted=deck::system_muted();
+                    else if(k.action.type==deck::Type::media && (k.action.target=="mute" || k.action.target=="mic_mute")) status.muted=deck::system_muted(k.action.target=="mic_mute");
                     else if(k.action.type==deck::Type::home_assistant)
                         for(const auto& entity:entities) if(entity.id==k.action.target) status.on=entity.on;
                     return status;
@@ -1863,6 +1875,9 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     bool leaving_game=false;   // the normal page sweeps back in over the game view
     if(view.game_active){leaving_game=true;view.game_active=false;view.transition_dir=-1;view.game_intro.reset();view.page=view.saved_page;view.switched=now-(view.game_entered-view.saved_switched);view.current.clear();dirty=true;}
     bool due = now - view.switched >= page_seconds;
+    // Eine gerade bediente Deck-Seite bleibt stehen.
+    if (due && std::any_of(view.current.begin(), view.current.end(), [](const auto& k) { return k.starts_with("deck:"); }) &&
+        deck_session_.held(phone ? (id.empty() ? std::string("network") : id) : primary_layout_id(), now)) due = false;
     auto minute = clock_hhmm();
     // The animated HUD has its own per-output deadline. Leaving it in the
     // unconditional live path would redraw slower outputs on every monitor wake.

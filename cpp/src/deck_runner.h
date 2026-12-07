@@ -43,6 +43,6 @@ private:
 };
 
 bool program_running(const std::string& path);   // Statuspunkt: Prozess mit diesem Dateinamen läuft
-bool system_muted();                             // Statusrand für die Stumm-Taste
+bool system_muted(bool microphone = false);      // Statusrand für die Stumm-Tasten
 
 }  // namespace fl::deck
