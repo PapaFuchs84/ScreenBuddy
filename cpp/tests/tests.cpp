@@ -444,6 +444,29 @@ static void test_bf6_platforms() {
     CHECK_EQ(bf6::failure_text(true), std::string("Quelle gestört"));
     CHECK_EQ(bf6::failure_text(false), std::string("nicht gefunden"));
     CHECK_EQ(i18n::to_english(bf6::failure_text(true)), std::string("source unavailable"));
+    const auto global = nlohmann::json::parse(R"({"personaId":111222333,"personaName":"FoxOne","userId":4445556667})");
+    CHECK_EQ(bf6::pick_global_ids(global, "foxone").first, std::string("111222333"));
+    CHECK_EQ(bf6::pick_global_ids(global, "foxone").second, std::string("4445556667"));
+    CHECK(bf6::pick_global_ids(global, "anders").first.empty());
+    CHECK(bf6::pick_global_ids(nlohmann::json::parse(R"({"personaId":0,"personaName":null})"), "x").first.empty());
+    const auto both = bf6::parse_entry_full("Fox@psn#1000000000001#1000000000002");
+    CHECK(both.name == "Fox" && both.platform == "psn" && both.id == "1000000000001" && both.user_id == "1000000000002");
+    CHECK(bf6::parse_entry_full("Fox#1234#1000000000001").name == "Fox#1234");
+    // Speicher der letzten Werte: Schlüssel ohne "#id", Hin- und Rückweg, kaputte Daten
+    CHECK_EQ(bf6::cache_key("Fox#1234567"), bf6::cache_key("fox@steam"));
+    CHECK(bf6::cache_key("fox") != bf6::cache_key("fox@psn"));
+    Bf6Player kept;
+    kept.name = "Fox";
+    kept.rank = 12;
+    kept.kd = 1.5;
+    kept.user_id = "42";
+    kept.as_of = 1700000000;
+    const Bf6Player back = bf6::player_from_json(bf6::player_to_json(kept));
+    CHECK(back.rank == 12 && back.kd == 1.5 && !back.hours && back.user_id == "42" && back.as_of == 1700000000);
+    CHECK(!bf6::player_from_json(nlohmann::json::parse(R"({"rank":"x","kd":null})")).rank);
+    CHECK_EQ(bf6::stale_text(1700000000, 1700000000).substr(0, 6), std::string("Stand "));
+    CHECK_EQ(bf6::stale_text(1700000000, 1700000000 + 5 * 86400).back(), '.');
+    CHECK_EQ(i18n::to_english("Rang 12 · Stand 05.12."), std::string("Rank 12 · Updated 05.12."));
 }
 
 static void test_spotify() {

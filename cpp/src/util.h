@@ -13,8 +13,8 @@
 
 namespace fl {
 
-inline constexpr const char* VERSION = "2.17.2";
-inline constexpr const char* UA = "ScreenBuddy/2.17.2";
+inline constexpr const char* VERSION = "2.17.3";
+inline constexpr const char* UA = "ScreenBuddy/2.17.3";
 
 // ---------- Text ----------
 std::wstring widen(std::string_view s);

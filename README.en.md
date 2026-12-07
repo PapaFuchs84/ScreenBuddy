@@ -18,7 +18,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 **Your second screen shows what matters to you: system stats, friends, game rankings and news.**
 
-![Version](https://img.shields.io/badge/version-2.17.2-F77F00)
+![Version](https://img.shields.io/badge/version-2.17.3-F77F00)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-testing-F77F00)
@@ -95,6 +95,8 @@ All three design systems have paired light/dark palettes, six examples and a nat
 | **Home Assistant** | up to 4 sensors (value, unit) or switches (flippable by touch) | Home Assistant REST API | 15 s |
 | **Spotify** (new in 2.8.0) | current track with cover and progress, amplifier bars in landscape; with touch previous/pause/next (Premium) | Spotify Web API, [guide](docs/SPOTIFY.en.md) | 4 s |
 | **Plugins** | your own pages from reviewed, declarative plugins | plugin store or local manifest | per plugin |
+
+Battlefield 6: EA offers no public stats API; gametools.network is a community service and at times cannot find accounts. The last loaded values then stay, marked with their date. If an account never appears, check data sharing in BF6.
 
 <img src="docs/logo/tmdb.svg" height="14" alt="TMDB logo"> *New on streaming uses the TMDB API: This product uses the TMDB API but is not endorsed or certified by TMDB. Provider data: JustWatch.*
 

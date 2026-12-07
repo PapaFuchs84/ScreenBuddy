@@ -36,6 +36,9 @@ struct Bf6Player {
     ImagePtr rank_icon;
     std::string error;  // z. B. "nicht gefunden"
     std::string id;     // gefundene Spieler-ID (leer, wenn die Antwort keine enthielt)
+    std::string user_id, icon_url;  // EA-Konto-ID (zweiter Abrufweg) und Adresse des Rang-Symbols
+    std::time_t as_of = 0;          // Zeitpunkt, zu dem die Werte geliefert wurden
+    bool stale = false;             // gespeicherte Werte, der letzte Abruf brachte nichts
 };
 
 struct Post {

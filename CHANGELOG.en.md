@@ -4,6 +4,13 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## 2.17.3 – 2026-12-07
+
+- **More reliable Battlefield 6 leaderboard:** the last valid values are saved and survive a restart. If gametools.network returns nothing, the row shows them dimmed with their date (“Updated …”).
+- An unknown account is no longer reported as “source unavailable”; far fewer requests per refresh; the reason is written to the log.
+- A wrong or outdated player ID is corrected by name and replaced in the settings.
+- Lookups also send the EA account ID, which finds accounts that are missing by player ID alone. Entries may be `Name#ID#AccountID`.
+
 ## [2.17.2] - 2026-12-07
 
 - **FuchsDeck**: the deck page follows the colour design like the other pages (top bar, background, font, key shape and colours).

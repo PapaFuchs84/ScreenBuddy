@@ -708,3 +708,7 @@ Nach ausdrücklicher Nutzerfreigabe am 22.10.2026 über einen normalen Windows-P
 Der erste reale Neustarttest scheiterte: Die App erschien nicht im Infobereich und das letzte Displaybild blieb stehen. Eine rein lesende Diagnose über einen Windows-Prozess außerhalb des Codex-Paketkontexts zeigte `ExeExists=false` für das Installationsziel und noch den alten Run-Eintrag. Die vorherigen Prüfungen waren durch die Paketumleitung des Hosts beeinflusst.
 
 Korrektur: Einstellungen aus dem umgeleiteten Ordner übernommen und Installer aus einem normalen Windows-Prozess erneut ausgeführt. Dort bestätigt: InstallerExit=0, ExeExists=true, EXE-Hash identisch zum Release, Run-Eintrag auf die reguläre 2.0-EXE mit --autostart, API display_ok=true und autostart=true. Der Nutzer bestätigte am 22.10.2026 den erfolgreichen zweiten Windows-Neustart: Die App startete automatisch mit Tray-Symbol.
+
+## 2026-12-07 – BF6: gespeicherte Werte
+
+Livelauf (temporär in fl-tests, danach entfernt) mit 5 Einträgen: 2 gefunden, 3 HTTP 404 („nicht gefunden“). Zweite Instanz lud die 2 Werte aus der Datei. Nachtrag: Mit playerid + nucleus_id lieferten auch die 3 fehlenden Konten Werte und Rang. Anzeige am Gerät nicht geprüft.
