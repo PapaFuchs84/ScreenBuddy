@@ -2,6 +2,8 @@
 #include "ui_pages.h"
 #include "app.h"
 #include "native_settings.h"
+#include "output_config.h"
+#include "ui_logic.h"
 #include <algorithm>
 #include "util.h"
 #include "perflog.h"
@@ -11,7 +13,7 @@ namespace fl::ui {
 namespace {
 class GameModePage:public Page {
     Form form_;
-    Label* fps_status_=nullptr;Button* fps_button_=nullptr;
+    Label* fps_status_=nullptr;Button* fps_button_=nullptr;ItemList* targets_=nullptr;
     static bool hwinfo_fps(){
         if(perflog::test_override_active() || perflog::access()==perflog::Access::Granted)return false;
         auto readings=sysinfo::hwinfo_readings();return readings && sysinfo::presentmon_values(*readings).fps;
@@ -68,8 +70,27 @@ public:
                 const bool online=d.value("online",false);
                 ids.push_back(id);labels.push_back(online?Text(label+L" · verbunden",label+L" · connected"):Text(label+L" · offline"));}
         }
-        auto current=form_.value("game_mode","target_display").get<std::string>();if(std::find(ids.begin(),ids.end(),current)==ids.end()){ids.push_back(current);labels.emplace_back(widen(current)+L" (offline)");}
-        form_.combo(*card,"game_mode","target_display",T(L"Ziel-Display",L"Target display"),{},ids,labels);
+        // Ziele als Kontrollkästchen: „Alle“ oben und exklusiv, dann Primär, Netzwerk und die einzelnen Geräte
+        std::vector<ItemList::Item> targets;
+        const auto selected=config::target_displays(host.config());
+        const auto on=[&](const std::string& id){return std::find(selected.begin(),selected.end(),id)!=selected.end();};
+        targets.push_back({"all",T(L"Alle Displays",L"All displays"),T(L"Jedes angeschlossene Gerät",L"Every connected device"),on("all")});
+        targets.push_back({"primary",labels[0],T(L"Erstes Ausgabegerät der Liste unter Anzeige",L"First output device in the list under Display"),on("primary")});
+        targets.push_back({"network",T(L"Netzwerk (Companion)",L"Network (Companion)"),T(L"Alle verbundenen Companion-Geräte",L"All connected Companion devices"),on("network")});
+        for(size_t i=1;i<ids.size();++i)targets.push_back({ids[i],labels[i],Text(),on(ids[i])});
+        for(const auto& id:selected)if(std::none_of(targets.begin(),targets.end(),[&](const auto& t){return t.key==id;}))
+            targets.push_back({id,T(L"Unbekanntes Gerät",L"Unknown device"),Text(widen(id)+L" · offline"),true});
+        targets_=card->wide_row<ItemList>(T(L"Ziel-Displays",L"Target displays"),
+            T(L"Haken = dort erscheint die Game-Mode-Ansicht. „Alle“ gilt für jedes Gerät; jede Einzelwahl hebt „Alle“ auf.",
+              L"Checked = the Game-Mode view appears there. “All” covers every device; any single choice clears “All”."),targets);
+        targets_->reorder=false;targets_->selected=0;
+        targets_->on_change=[this]{
+            auto& items=targets_->items;const int i=targets_->selected;if(i<0||i>=int(items.size()))return;
+            std::vector<std::string> others;for(int k=0;k<int(items.size());++k)if(k!=i&&items[size_t(k)].enabled)others.push_back(items[size_t(k)].key);
+            const auto next=logic::toggle_target(others,items[size_t(i)].key,items[size_t(i)].enabled);
+            for(auto& item:items)item.enabled=std::find(next.begin(),next.end(),item.key)!=next.end();
+        };
+        std::string current;
         ids={""};labels={T(L"Ansicht wählen",L"Choose a view")};for(const auto& view:custom::Store(host.app().cfg_path().parent_path()/L"views").list()){ids.push_back("custom:"+view.id);labels.emplace_back(widen(view.name));}
         current=form_.value("game_mode","view").get<std::string>();if(!current.empty() && std::find(ids.begin(),ids.end(),current)==ids.end()){ids.push_back(current);labels.emplace_back(widen(current)+L" (?)");}
         form_.combo(*card,"game_mode","view",T(L"Eigene Ansicht",L"Custom view"),T(L"Im Editor mit + Game-Mode eine Vorlage anlegen und übernehmen.",L"Create and apply a template using + Game-Mode in the editor."),ids,labels);
@@ -85,7 +106,12 @@ public:
         auto excluded=form_.text(*paths,"game_mode","exclusions",T(L"Ausschlüsse",L"Exclusions"),T(L"EXE-Pfad oder Dateiname, ein Eintrag pro Zeile.",L"EXE path or filename, one entry per line."));excluded->kind=TextField::Multi;excluded->lines=4;excluded->limit=32768;
         root.add<Note>(T(L"Speichern und neu starten. Start nach 3 s, Ende nach 5 s stabiler Erkennung. Fehlende Ansicht: normale Rotation. Ohne FPS-Recht (siehe Karte „FPS-Messung“) oder Quelle n/a. FPS messen DXGI-Aufrufe, keine angezeigten Frames. Keine Spielprozess-Eingriffe.",L"Save and restart. Start after 3 s, end after 5 s stable detection. Missing view: normal rotation. Without the FPS permission (see “FPS measurement” card) or source: n/a. FPS measure DXGI calls, not displayed frames. No game process modification."));
     }
-    void collect(Host&,ojson& patch)override{form_.collect(patch);}
+    void collect(Host&,ojson& patch)override{
+        form_.collect(patch);
+        ojson list=ojson::array();for(const auto& item:targets_->items)if(item.enabled)list.push_back(item.key);
+        if(list.empty())list.push_back("primary");
+        patch["game_mode"]["target_displays"]=list;
+    }
 };
 }
 std::unique_ptr<Page> make_game_mode_page(){return std::make_unique<GameModePage>();}

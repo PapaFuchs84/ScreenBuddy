@@ -4,6 +4,16 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## Unreleased
+
+- **Several output devices at the same time:** ScreenBuddy runs any combination of serial USB displays (several are possible), local monitors (HDMI/USB, touch per monitor, several are possible) and one network output for Companion devices (several phones/TVs, at most 4 clients). Devices are listed under **Display → Output devices** with an editor, COM/monitor selection and a recommendation to use fixed COM ports.
+- **Configuration:** `[meta] config_version = 2` and `display.outputs` (each entry has `id`, `type`, `port` or `monitor`, `orientation`, `brightness`, `touch`, `reset_on_start`, `keepout`). Old configurations are migrated automatically; on saving, the first entry is mirrored to `display.output`, `port` and `monitor` (downgrade).
+- **`display.sync`** (default on): additional local outputs follow the page of the first one, with their own layout per device; off: each output has its own page rotation.
+- **Game Mode:** `game_mode.target_displays` (`all`, `primary`, `network` or layout IDs) as a checkbox list; `target_display` remains as an alias.
+- **Fault isolation:** a failed device does not stop the others; ScreenBuddy reconnects it every 10 seconds.
+- The editor for custom views shows one tab per device.
+- **Limits:** at most 8 outputs and 1 network entry, no COM port or monitor twice (only one USB display with `AUTO`); a COM port belongs to one process; serial displays on one hub share its USB bandwidth (slower animations); Windows decides the touch assignment; changes to the device list need a restart.
+
 ## 2.17.3 – 2026-12-07
 
 - **More reliable Battlefield 6 leaderboard:** the last valid values are saved and survive a restart. If gametools.network returns nothing, the row shows them dimmed with their date (“Updated …”).

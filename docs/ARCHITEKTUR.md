@@ -46,7 +46,7 @@ flowchart LR
 
 ## 4. Lösungsstrategie
 
-- **Ein Prozess, mehrere Ausgaben:** Seiten werden einmal pro Ausgabegröße gerendert und an USB-Display, Monitor und Companion geliefert.
+- **Ein Prozess, mehrere Ausgaben:** Seiten werden einmal pro Ausgabegröße gerendert und an USB-Display, Monitor und Companion geliefert. Seit dem Mehr-Ausgabe-Betrieb (nicht veröffentlicht) laufen beliebige Kombinationen gleichzeitig: mehrere serielle USB-Displays, mehrere lokale Monitore und ein Netzwerk-Ausgang; die Liste steht in `display.outputs` (höchstens 8 Einträge).
 - **Datenquellen entkoppelt:** jede Quelle liefert Modelle (`models.h`), die Renderer ist von den Quellen getrennt.
 - **Selbst gezeichnete Oberfläche** (Direct2D/DirectWrite) statt WebView2; der lokale HTTP-Dienst (`webui`, Standardport 8765, nur `127.0.0.1`) bleibt als Schnittstelle und für die eingebettete Anleitung; `/` liefert keine HTML-Einstellungsseite mehr.
 - **Sicherheit durch Voreinstellung:** Plugins sind rein deklarativ, Installationen bleiben ausgeschaltet, Hosts brauchen Freigabe.
@@ -63,7 +63,7 @@ Gruppierung nach den Dateien in `cpp/src/`:
 | Datenquellen | `sysinfo`, `discord`, `friends`, `psn_logic`, `bf6`, `rss`, `tmdb`, `tmdb_logic`, `ha`, `spotify`, `amp_logic`, `audio_levels` | System, Discord, Freunde (Discord/Steam/Xbox und optional PlayStation über Sonys inoffizielle Schnittstelle; `psn_logic` liest nur die Antworten, plattformneutral und unter Linux testbar), Battlefield 6, Blogs, Streaming-Neustarts (TMDB; `tmdb_logic` plattformneutral und unter Linux testbar), Home Assistant, Spotify mit Amplifier (`amp_logic` plattformneutral; `audio_levels` liest den Pegel der Systemausgabe lokal) |
 | Netz und Schutz | `http`, `netguard`, `webui` | HTTPS-Abrufe, Prüfung auf nicht öffentliche Ziele, lokaler Loopback-Dienst |
 | Darstellung | `render`, `page_frame` (gemeinsamer Kartenrahmen `draw_framed`), `gfx`, `models` | Seiten rendern, Kartenrahmen für eingebaute Seiten (Entwicklungsstand 2.10.0), Grafikhilfen (inkl. Clip-Stapel), Datenmodelle; Beispieldaten im Namensraum `render::samples` |
-| Ausgabe | `output.h`, `serial_display`, `monitor_display`, `network_display`, `touch`, `device_profile` | USB-Display, Vollbild-Monitor, Netzwerk-/Companion-Ausgabe, Touch-Eingabe, Geräteprofil mit Sperrzone (ganze Pixel je Rand, Touch-Umrechnung je Gerät) |
+| Ausgabe | `output.h`, `output_config`, `output_runtime.h`, `frame_pump.h`, `serial_display`, `monitor_display`, `network_display`, `touch`, `device_profile` | USB-Display, Vollbild-Monitor, Netzwerk-/Companion-Ausgabe, Touch-Eingabe, Geräteprofil mit Sperrzone (ganze Pixel je Rand, Touch-Umrechnung je Gerät); Ausgabenliste (`output_config`: `display.outputs` und `game_mode.target_displays` prüfen, normalisieren, aus Altfeldern ableiten), Zielwahl, Erreichbarkeit und COM-Port-Wahl ohne Gerätezugriff (`output_runtime.h`), Übergabe des jeweils neuesten Bilds an langsame Ausgänge (`frame_pump.h`, je serielles Display ein Worker) |
 | Companion | `companion`, `companion_server` | Kopplung, TLS-WebSocket, Gerätesitzungen (plattformneutral, unter Linux testbar) |
 | Plugins | `plugins`, `plugin_zones`, `plugin_isolation`, `plugin_render`, `plugin_settings`, `plugin_transport`, `plugin_catalog`, `plugin_catalog_net`, `plugin_store`, `plugin_sign` | Manifest (v1/v2, `show_if`), Zonen-Geometrie und Dichtestufen (`plugin_zones`, rein), Fehlerisolierung pro Block mit ratenbegrenztem Log (`plugin_isolation.h`), Rendern nach Zonen oder Raster, Einstellungen, Abruf (nur GET auf öffentliche HTTPS-Hosts), Katalog/Index, Store, Signaturprüfung |
 | Einstellungsoberfläche | `native_settings`, `ui_kit`, `ui_logic`, `ui_pages`, `ui_page_*`, `layout_edit`, `ui_page_layout` | Fenster, Steuerelemente, Logik, eine Datei je Einstellungsseite; Anordnungs-Overlay mit Sicherungskopie (`layout_edit`) und Seiten-Editor (`ui_page_layout`), eingebettet in **App → Eigene Ansichten** |
@@ -86,6 +86,7 @@ sequenceDiagram
 ```
 
 - Mehrere Companions laufen seit 2.7 gleichzeitig, synchron oder unabhängig, mit eigener Auflösung und optional eigener Seitenliste.
+- Mehrere Ausgabegeräte (nicht veröffentlicht): `display.outputs` (mit `meta.config_version = 2`) ist maßgeblich; fehlt die Liste oder ist sie ungültig, leitet `output_config` sie aus den Altfeldern ab (bei aktivem Companion zusätzlich `net`). `save()` spiegelt den ersten Eintrag nach `display.output`/`port`/`monitor` zurück (Downgrade). Jeder lokale Ausgang hat eigene Ansicht, Verbindung, Übertragung und Touch-Ziele; ein hängendes oder ausgefallenes Gerät blockiert nur sich selbst und wird alle 10 Sekunden neu verbunden, beim Beenden werden alle Übertragungs-Worker gleichzeitig angehalten. `display.sync` (Standard an): weitere lokale Ausgänge folgen der Seite des ersten, mit eigenem Layout je Gerät; aus: eigene Seitenrotation. Der Companion-Dienst startet bei `companion.enabled` oder einem Netzwerk-Eintrag. Änderungen der Geräteliste brauchen einen Neustart.
 - Kopplung: QR-Code oder PIN (6-stellig, 2 Minuten gültig, Sperre nach Fehlversuchen), Standardport 8777 (muss sich vom Port 8765 unterscheiden), nur private IPv4-Adressen, mDNS `_fuchslabs-display._tcp`, SHA-256-Fingerabdruck sichert TLS, Schlüssel DPAPI-geschützt in `companion.json` ([Protokoll](COMPANION-PROTOKOLL.md)).
 - Update-Hinweis: höchstens einmal am Tag, nie automatische Installation.
 - Wechselfeld (Entwicklungsstand 2.10.0): Die Zeitplanung ist rein und bekommt ihre Uhr injiziert (`zones::Cycle`); Übergänge nutzen einen Bildcache je Ansicht. Eine reale serielle Bildrate ist noch nicht gemessen.
@@ -104,6 +105,7 @@ Eine unsignierte `ScreenBuddy.exe` (Installer, App, Updater, Deinstaller). Stand
 
 ## 9. Offene Punkte
 
+- Mehr-Ausgabe-Betrieb (nicht veröffentlicht): belegt durch Konfigurations-, UI-Logik- und Laufzeitprüfungen mit Fake-Ausgängen (`cpp/tests/multi_output_tests.cpp`, `multi_runtime_tests.cpp`); eine Abnahme mit mehreren echten Geräten (USB-Hub-Bandbreite, Touch-Zuordnung, Wiederverbinden) ist nicht dokumentiert.
 - Dateiliste, Ports, Pfade, PIN-Regeln, Loopback-Prüfungen, Update-Takt und Plugin-Transport (nur GET, HTTPS, keine Weiterleitungen) wurden stichprobenartig gegen `cpp/src/` und `CMakeLists.txt` geprüft; das Dokument ist nicht Zeile für Zeile verifiziert.
 - Online-Plugins und CRL/OCSP-Prüfungen gelten weiter als experimentell.
 - Packaging-Umleitung unter Windows kann einen anderen Einstellungsstand sichtbar machen (siehe [Release-Notizen 2.7](RELEASE-NOTES-2.7.md)).

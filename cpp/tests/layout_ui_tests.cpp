@@ -1,5 +1,7 @@
 // © 2026 FuchsLabs – isolierte native Editorprüfung, keine App-/Netzwerk-Schleife.
 #include "ui_pages.h"
+#include "ui_logic.h"
+#include "output_config.h"
 #include "perflog.h"
 #include "distribution.h"
 #include "custom_view_editor.h"
@@ -1063,7 +1065,7 @@ static void game_mode_ui_tests(const fs::path& root,const fs::path& images,bool 
         TestHost h(root/"game-settings",cfg);h.actions.layout_displays=[] {return Json::array({{{"id","monitor:sample"},{"name","Example display"},{"online",true}}});};
         CHECK(custom::Store(h.dir/"views").save(custom::game_mode_template("example-game")).empty());
         auto page=make_game_mode_page();CHECK(page->info().id=="game_mode");page->build(h,h.root);page->shown(h);settle(h,*page);
-        CHECK(h.find<Combo>(L"Ziel-Display"));CHECK(h.find<Combo>(L"Eigene Ansicht"));
+        CHECK(h.find<ItemList>(L"Ziel-Displays"));CHECK(h.find<Combo>(L"Eigene Ansicht"));
         auto additional=h.find<TextField>(L"Zusätzliche Spiele");CHECK(additional && additional->kind==TextField::Multi);
         if(additional)additional->set_text(L"C:\\Example\\game.exe\r\nD:\\Example\\other.exe");
         ojson patch;page->collect(h,patch);auto merged=config::merge(cfg,patch);CHECK(merged["game_mode"]["view"]=="custom:example-game");
@@ -1091,6 +1093,162 @@ static void game_mode_ui_tests(const fs::path& root,const fs::path& images,bool 
     if(record){std::ofstream out(baseline);for(const auto& [key,hash]:actual)out<<key<<' '<<hash<<'\n';CHECK(bool(out));}else CHECK(expected.size()==actual.size());
 }
 
+// ---- Mehr-Ausgabe-Betrieb: Logik ohne Fenster, dann Anzeige- und Game-Mode-Seite (nur Widgets, keine Ports/Fenster der App)
+static ojson serial_out(const char* id,const char* port) { return {{"id",id},{"type","serial"},{"port",port},{"orientation","landscape"},{"brightness",50},{"reset_on_start",true}}; }
+static ojson monitor_out(const char* id,const char* mon) { return {{"id",id},{"type","monitor"},{"monitor",mon},{"touch",true},{"orientation","landscape"}}; }
+static void output_logic_tests() {
+    namespace lg=fl::ui::logic;
+    const std::vector<ojson> mixed={serial_out("o1","COM3"),monitor_out("o2","\\\\.\\DISPLAY2"),ojson{{"id","net"},{"type","network"}}};
+    CHECK(lg::output_summary(mixed,false)=="USB + Bildschirm + Netzwerk"); CHECK(lg::output_summary(mixed,true)=="USB + Monitor + Network");
+    CHECK(lg::output_summary({serial_out("o1","COM3"),serial_out("o2","COM4"),monitor_out("o3","")},false)=="2 × USB + Bildschirm");
+    CHECK(lg::output_summary({},false)=="keine");
+    CHECK(lg::output_title(serial_out("o1","AUTO"),false)=="USB-Display · automatisch"); CHECK(lg::output_title(serial_out("o1","COM3"),true)=="USB-Display · COM3");
+    CHECK(!lg::check_outputs(mixed));
+    CHECK(lg::check_outputs({}).has_value());
+    auto dup=lg::check_outputs({serial_out("o1","COM3"),serial_out("o2","com3")});
+    CHECK(dup && dup->de.find("COM3")!=std::string::npos && dup->de.find("Gerät 2")!=std::string::npos && dup->en.find("already assigned")!=std::string::npos);
+    CHECK(lg::check_outputs({serial_out("o1","AUTO"),serial_out("o2","AUTO")}).has_value());
+    CHECK(lg::check_outputs({monitor_out("o1",""),monitor_out("o2","")}).has_value());
+    CHECK(lg::check_outputs({monitor_out("o1",""),monitor_out("o2","\\\\.\\DISPLAY2")})==std::nullopt);
+    CHECK(lg::check_outputs({ojson{{"id","net"},{"type","network"}},ojson{{"id","net2"},{"type","network"}}}).has_value());
+    { std::vector<ojson> nine; for(int i=0;i<9;++i) nine.push_back(serial_out(("o"+std::to_string(i+1)).c_str(),("COM"+std::to_string(i+1)).c_str())); CHECK(lg::check_outputs(nine).has_value()); }
+    // Was die UI akzeptiert, akzeptiert auch die Konfiguration – und umgekehrt für die Fehlerfälle
+    { ojson list=ojson::array(); for(auto& e:mixed) list.push_back(e); CHECK(config::normalize_outputs(list).size()==3); }
+    CHECK(lg::recommends_fixed_ports({serial_out("o1","COM3"),serial_out("o2","COM4")})); CHECK(!lg::recommends_fixed_ports(mixed));
+    // Neuer Eintrag: freie ID, freier Port, freier Bildschirm
+    auto n1=lg::new_output("serial",{serial_out("o1","COM3")},{"COM3","COM5"},{}); CHECK(n1["id"]=="o2" && n1["port"]=="COM5");
+    auto n2=lg::new_output("serial",{serial_out("o1","COM3")},{"COM3"},{}); CHECK(n2["port"]=="AUTO");
+    auto n3=lg::new_output("monitor",{monitor_out("o1","\\\\.\\DISPLAY2")},{},{"\\\\.\\DISPLAY2","\\\\.\\DISPLAY3"}); CHECK(n3["monitor"]=="\\\\.\\DISPLAY3" && n3["id"]=="o2");
+    auto n4=lg::new_output("network",{serial_out("o1","COM3")},{},{}); CHECK(n4["id"]=="net" && n4["type"]=="network");
+    CHECK(config::normalize_outputs(ojson::array({serial_out("o1","COM3"),n1})).size()==2);   // von der UI erzeugte Einträge sind für die Konfiguration gültig
+    CHECK(config::normalize_outputs(ojson::array({monitor_out("o1","\\\\.\\DISPLAY2"),n3})).size()==2);
+    CHECK(config::normalize_outputs(ojson::array({serial_out("o1","COM3"),n4})).size()==2);
+    // Meldungen aus config::merge in einer Sprache
+    CHECK(lg::localize_message("Ausgang 2 / output 2: Port doppelt / duplicate port: COM3",false)=="Ausgang 2: Port doppelt");
+    CHECK(lg::localize_message("Ausgang 2 / output 2: Port doppelt / duplicate port: COM3",true)=="output 2: duplicate port: COM3");
+    CHECK(lg::localize_message("Liste erwartet / list required",true)=="list required" && lg::localize_message("Liste erwartet / list required",false)=="Liste erwartet");
+    CHECK(lg::localize_message("ganz anders",true)=="ganz anders");
+    try { config::normalize_outputs(ojson::array({serial_out("o1","COM3"),serial_out("o2","COM3")})); CHECK(false); }
+    catch(const std::exception& e) { CHECK(lg::localize_message(e.what(),false).find("output")==std::string::npos); CHECK(lg::localize_message(e.what(),true).find("Ausgang")==std::string::npos); }
+    // Game-Mode-Ziele
+    using V=std::vector<std::string>;
+    CHECK(lg::toggle_target({"primary"},"all",true)==V{"all"});
+    CHECK(lg::toggle_target({"all"},"network",true)==V{"network"});
+    CHECK(lg::toggle_target({"primary"},"network",true)==(V{"primary","network"}));
+    CHECK(lg::toggle_target({"primary","network"},"primary",false)==V{"network"});
+    CHECK(lg::toggle_target({"network"},"network",false)==V{"primary"});
+    CHECK(lg::toggle_target({"primary"},"primary",true)==V{"primary"});
+}
+static ojson multi_config() {
+    auto cfg=offline_config();
+    cfg["display"]["outputs"]=ojson::array({serial_out("o1","COM3"),monitor_out("o2","\\\\.\\DISPLAY2"),ojson{{"id","net"},{"type","network"}}});
+    return cfg;
+}
+static void output_page_tests(const fs::path& root) {
+    output_logic_tests();
+    // Anzeige-Seite
+    {
+        TestHost h(root/"outputs",multi_config()); pin_window(h);
+        auto page=make_display_page(); page->build(h,h.root); page->shown(h); settle(h,*page);
+        auto list=h.find<ItemList>(L"Ausgabegeräte"); CHECK(list); if(!list) return;
+        CHECK(list->items.size()==3 && list->items[0].key=="o1" && list->items[2].key=="net");
+        CHECK(list->items[0].title.de==L"1 · USB-Display · COM3" && list->items[1].title.en.find(L"Monitor")!=std::wstring::npos);
+        CHECK(list->items[0].detail.de.find(L"Primär")!=std::wstring::npos);
+        CHECK(count_dirty(&h.root)==0);
+        auto add_serial=h.find<Button>(L"+ USB-Display"),add_monitor=h.find<Button>(L"+ Bildschirm"),add_network=h.find<Button>(L"+ Netzwerk (Companion)"),remove=h.find<Button>(L"Entfernen");
+        CHECK(add_serial && add_monitor && add_network && remove);
+        CHECK(add_serial->enabled && add_monitor->enabled && !add_network->enabled && remove->enabled);   // Netzwerk gibt es schon
+        auto sync=h.find<Toggle>(L"Lokale Displays synchron"); CHECK(sync && sync->on);
+        if(const char* out=std::getenv("FL_OUTPUT_PREVIEW")) {   // Sichtprüfung: Seite ohne Fenster in PNG rendern
+            fs::create_directories(out); h.kit.use_design({{"theme",theme::DEFAULT_ID}}); h.kit.use_windows(false);
+            for(bool en:{false,true}) { h.kit.english=en; TreeCanvas canvas(h.kit,1100,1500); layout_tree(h.kit,canvas,h.root);
+                snapshot::write_png(fs::path(out)/(en?"display-en.png":"display-de.png"),paint_tree(h.kit,canvas,h.root,true)); }
+            h.kit.english=false;
+        }
+        // Editor des gewählten Geräts: erst USB-Display (COM-Port, Helligkeit), nach Auswahl Bildschirm (Touch)
+        CHECK(h.find<Combo>(L"COM-Port") && h.find<Slider>(L"Helligkeit") && !h.find<Combo>(L"Bildschirm"));
+        list->select(1,h.view);
+        CHECK(h.find<Combo>(L"Bildschirm") && h.find<Toggle>(L"Touch-Steuerung") && !h.find<Combo>(L"COM-Port"));
+        list->select(2,h.view);
+        CHECK(!h.find<Combo>(L"Bildschirm") && h.find<Button>(L"Companion-Einstellungen öffnen"));
+        list->select(0,h.view);
+        // Ausrichtung ändern → Modell, ungespeicherte Änderung, Patch
+        auto orientation=h.find<Segment>(L"Ausrichtung"); CHECK(orientation); if(!orientation) return;
+        orientation->index=2; orientation->on_change();
+        CHECK(count_dirty(&h.root)>0);
+        CHECK(list->items[0].detail.de.find(L"Hoch")!=std::wstring::npos);
+        ojson patch; page->collect(h,patch);
+        CHECK(patch["display"]["outputs"].size()==3 && patch["display"]["outputs"][0]["orientation"]=="portrait" && patch["display"]["outputs"][0]["port"]=="COM3");
+        CHECK(!patch["display"].contains("output") && !patch["display"].contains("port") && !patch["display"].contains("brightness"));   // keine Altfelder
+        auto merged=config::merge(h.cfg,patch); CHECK(config::outputs(merged).size()==3 && config::outputs(merged)[0]["orientation"]=="portrait");
+        orientation->index=0; orientation->on_change(); CHECK(count_dirty(&h.root)==0);   // zurück auf den Ausgangswert
+        // Hinzufügen: neues USB-Display mit eigenem, freiem Port; zwei serielle → Empfehlung sichtbar
+        add_serial->on_click(); settle(h,*page);
+        CHECK(list->items.size()==4 && list->selected==3 && count_dirty(&h.root)>0);
+        patch=ojson(); page->collect(h,patch);
+        { auto out=patch["display"]["outputs"]; CHECK(out.size()==4 && out[3]["type"]=="serial" && out[3]["port"]!="COM3"); { std::vector<ojson> v(out.begin(),out.end()); CHECK(!fl::ui::logic::check_outputs(v)); } }
+        add_monitor->on_click(); CHECK(list->items.size()==5 && list->items[4].key=="o4");
+        for(int i=0;i<3;++i) add_serial->on_click();                       // 8 Geräte: Obergrenze
+        CHECK(list->items.size()==8 && !add_serial->enabled && !add_monitor->enabled);
+        // Entfernen bis auf eines; das letzte bleibt
+        for(int i=0;i<10;++i) if(remove->enabled) { list->select(0,h.view); remove->on_click(); }
+        CHECK(list->items.size()==1 && !remove->enabled && add_network->enabled);
+        h.view.set_root(nullptr);
+    }
+    // Fehler: doppelter Port bzw. zweimal AUTO → Invalid mit Meldung in der UI-Sprache
+    {
+        auto cfg=offline_config(); cfg["display"]["outputs"]=ojson::array({serial_out("o1","AUTO"),serial_out("o2","COM3")});
+        TestHost h(root/"outputs-dup",cfg); pin_window(h);
+        auto page=make_display_page(); page->build(h,h.root); page->shown(h); settle(h,*page);
+        auto list=h.find<ItemList>(L"Ausgabegeräte"); CHECK(list && list->items.size()==2); if(!list) return;
+        list->select(1,h.view);
+        auto port=h.find<Combo>(L"COM-Port"); CHECK(port); if(!port) return;
+        port->index=0; port->on_change();   // „Automatisch“ doppelt
+        std::string de,en;
+        try { ojson patch; page->collect(h,patch); CHECK(false); } catch(const Invalid& e) { de=e.what(); CHECK(e.widget==list); }
+        h.kit.english=true; h.cfg=cfg;
+        try { ojson patch; page->collect(h,patch); CHECK(false); } catch(const Invalid& e) { en=e.what(); }
+        CHECK(de.find("Gerät 2")!=std::string::npos && de.find("automatisch")!=std::string::npos);
+        CHECK(en.find("Device 2")!=std::string::npos && en.find("automatically")!=std::string::npos);
+        h.kit.english=false;
+        h.view.set_root(nullptr);
+    }
+    // Ungültige Sperrzone
+    {
+        TestHost h(root/"outputs-keepout",multi_config()); pin_window(h);
+        auto page=make_display_page(); page->build(h,h.root); page->shown(h);
+        auto top=h.find<TextField>(L"Sperrzone oben"); CHECK(top); if(!top) return;
+        top->set_text(L"5000"); top->on_change();
+        try { ojson patch; page->collect(h,patch); CHECK(false); } catch(const Invalid& e) { CHECK(e.widget==top); }
+        top->set_text(L"12"); top->on_change();
+        ojson patch; page->collect(h,patch); CHECK(patch["display"]["outputs"][0]["keepout"]["top"]==12);
+        auto merged=config::merge(h.cfg,patch); CHECK(config::outputs(merged)[0]["keepout"]["top"]==12);
+        h.view.set_root(nullptr);
+    }
+    // Game-Mode-Ziele als Kontrollkästchen
+    {
+        auto cfg=offline_config(); cfg["game_mode"]["target_displays"]=ojson::array({"primary"});
+        TestHost h(root/"targets",cfg); pin_window(h);
+        h.actions.layout_displays=[] {return Json::array({{{"id","monitor:sample"},{"name","Example display"},{"online",true}}});};
+        auto page=make_game_mode_page(); page->build(h,h.root); page->shown(h); settle(h,*page);
+        auto list=h.find<ItemList>(L"Ziel-Displays"); CHECK(list); if(!list) return;
+        CHECK(list->items.size()==4 && list->items[0].key=="all" && list->items[1].key=="primary" && list->items[2].key=="network" && list->items[3].key=="monitor:sample");
+        CHECK(!list->items[0].enabled && list->items[1].enabled);
+        auto toggle=[&](int i) { list->select(i,h.view); list->toggle(i,h.view); };
+        CHECK(count_dirty(&h.root)==0);
+        toggle(2); CHECK(list->items[1].enabled && list->items[2].enabled && !list->items[0].enabled && count_dirty(&h.root)>0);   // Primär + Netzwerk
+        ojson patch; page->collect(h,patch); CHECK(patch["game_mode"]["target_displays"]==ojson::array({"primary","network"}));
+        toggle(0); CHECK(list->items[0].enabled && !list->items[1].enabled && !list->items[2].enabled);   // „Alle“ schließt aus
+        patch=ojson(); page->collect(h,patch); CHECK(patch["game_mode"]["target_displays"]==ojson::array({"all"}));
+        toggle(3); CHECK(!list->items[0].enabled && list->items[3].enabled);   // Einzelwahl löst „Alle“ ab
+        toggle(3); CHECK(list->items[1].enabled);                              // nichts mehr gewählt → Primär
+        patch=ojson(); page->collect(h,patch);
+        auto merged=config::merge(h.cfg,patch); CHECK(config::target_displays(merged)==std::vector<std::string>{"primary"});
+        toggle(0); patch=ojson(); page->collect(h,patch); merged=config::merge(h.cfg,patch);
+        CHECK(config::target_displays(merged)==std::vector<std::string>{"all"} && merged["game_mode"]["target_display"]=="primary");
+        h.view.set_root(nullptr);
+    }
+}
 // Explicit developer export, separate from golden recording and normal tests.
 // Uses the real native page/widget renderer without opening or activating a window.
 static int export_store_listing(const fs::path& output) {
@@ -1166,13 +1324,26 @@ int main(int argc,char** argv) {
     }
     setvbuf(stdout,nullptr,_IONBF,0);
     gfx_init(); SetConsoleOutputCP(CP_UTF8); capture_tests();
+    if(argc==2 && std::string(argv[1])=="--output-only") {   // nur Mehr-Ausgabe-Seiten: versteckte Fenster, eigener Temp-Ordner
+        const auto dir=fs::temp_directory_path()/("fl-output-ui-"+std::to_string(GetCurrentProcessId()));
+        struct Cleanup { fs::path path; ~Cleanup() { std::error_code ec; fs::remove_all(path,ec); } } cleanup{dir};
+        fs::create_directories(dir);
+        try { output_page_tests(dir); } catch(const std::exception& e) { std::printf("Ausnahme: %s\n",e.what()); ++failed; }
+        std::printf("Output UI: %d passed, %d failed\n",passed,failed); return failed?1:0;
+    }
+    if(argc>=2 && std::string(argv[1])=="--game-settings-only") {   // nur die Game-Mode-Seite gegen ihre Baseline (mit "record" neu schreiben, Datei darf nicht existieren)
+        const auto dir=fs::temp_directory_path()/("fl-game-ui-"+std::to_string(GetCurrentProcessId()));
+        struct Cleanup { fs::path path; ~Cleanup() { std::error_code ec; fs::remove_all(path,ec); } } cleanup{dir};
+        fs::create_directories(dir); game_mode_ui_tests(dir,fs::path(argv[0]).parent_path()/"p9-ui-snapshots",argc==3 && std::string(argv[2])=="record");
+        std::printf("Game-Mode UI: %d passed, %d failed\n",passed,failed); return failed?1:0;
+    }
     if(argc==2 && std::string(argv[1])=="--capture-only") { std::printf("Capture: %d passed, %d failed\n",passed,failed); return failed?1:0; }
     gesture_tests();
     const auto dir=fs::temp_directory_path()/("fl-layout-ui-"+std::to_string(GetCurrentProcessId()));
     builtin_infrastructure_tests(dir);
     device_render_tests(dir);device_editor_tests(dir);
     friends_store_tests(dir);
-    editor_shell_tests(dir); tile_palette_tests(dir); canvas_tests(dir); layers_pages_intro_tests(dir); plugin_palette_tests(dir); deck_page_tests(dir);
+    editor_shell_tests(dir); tile_palette_tests(dir); canvas_tests(dir); layers_pages_intro_tests(dir); plugin_palette_tests(dir); deck_page_tests(dir); output_page_tests(dir);
     for(const auto& catalog:builtin::catalogs()) if(catalog.enabled) builtin_editor_tests(dir,catalog);
     struct Cleanup { fs::path path; ~Cleanup() { std::error_code ec; fs::remove_all(path,ec); } } cleanup{dir};
     fs::create_directories(dir);

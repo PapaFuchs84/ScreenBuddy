@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "ha.h"
+#include "output_config.h"
 #include "ui_logic.h"
 #include "util.h"
 
@@ -90,7 +91,7 @@ private:
         result_->tone = Label::Muted;
         Host* h = host_;
         const ojson& cfg = h->config();
-        const bool companion = flag(cfg, "companion", "enabled") || cfg.at("display").value("output", "") == "network";
+        const bool companion = flag(cfg, "companion", "enabled") || config::has_network_output(cfg);
         h->run([this, h, url, token, companion]() mutable -> std::function<void()> {
             const ojson saved = h->app().cfg()["homeassistant"];
             auto str = [&](const char* k) { return saved.contains(k) && saved[k].is_string() ? trim(saved[k].get<std::string>()) : std::string(); };

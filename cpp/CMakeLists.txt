@@ -35,7 +35,7 @@ set(CORE_SOURCES
     src/ai_status.cpp src/ai_usage.cpp src/render_ai.cpp src/ui_page_ai.cpp src/football.cpp src/render_football.cpp
     src/builtin_catalog.cpp src/layout_edit.cpp src/ui_layout_grid.cpp src/ui_editor.cpp src/ui_tile_palette.cpp
     src/ui_page_layout.cpp
-    src/plugin_schedule.cpp src/device_profile.cpp src/distribution.cpp src/util.cpp src/secure.cpp src/i18n.cpp src/config.cpp src/gfx.cpp src/theme.cpp src/render.cpp src/page_samples.cpp src/page_frame.cpp
+    src/plugin_schedule.cpp src/device_profile.cpp src/distribution.cpp src/util.cpp src/secure.cpp src/i18n.cpp src/config.cpp src/output_config.cpp src/gfx.cpp src/theme.cpp src/render.cpp src/page_samples.cpp src/page_frame.cpp
     src/http.cpp src/netguard.cpp src/sysinfo.cpp src/perflog.cpp src/bf6.cpp src/rss.cpp src/tmdb_logic.cpp src/tmdb.cpp src/key_help.cpp src/psn_logic.cpp src/friends.cpp src/ha.cpp src/spotify.cpp src/amp_logic.cpp src/audio_levels.cpp src/discord.cpp
     src/serial_display.cpp src/monitor_display.cpp src/winsetup.cpp src/tray.cpp src/webui.cpp src/app.cpp
     src/installer.cpp src/resources.cpp src/native_settings.cpp src/ui_shell_material.cpp src/touch.cpp src/update.cpp
@@ -70,6 +70,15 @@ target_link_options(fl-tests PRIVATE /MANIFEST:NO)
 add_executable(fl-monitor-tests tests/monitor_tests.cpp)
 target_link_libraries(fl-monitor-tests PRIVATE flcore)
 target_link_options(fl-monitor-tests PRIVATE /MANIFEST:NO)
+
+# Mehr-Ausgabe-Konfiguration (display.outputs, meta, game_mode.target_displays): reine Dateilogik im Temp-Ordner
+add_executable(fl-multi-output-tests tests/multi_output_tests.cpp)
+target_link_libraries(fl-multi-output-tests PRIVATE flcore)
+target_link_options(fl-multi-output-tests PRIVATE /MANIFEST:NO)
+# Mehr-Ausgabe-Betrieb, Laufzeit (Fake-Ausgänge, keine Geräte)
+add_executable(fl-multi-runtime-tests tests/multi_runtime_tests.cpp)
+target_link_libraries(fl-multi-runtime-tests PRIVATE flcore)
+target_link_options(fl-multi-runtime-tests PRIVATE /MANIFEST:NO)
 
 # Streaming-Neustarts (TMDB): reine Logik mit festen JSON-Beispielen, kein Netzzugriff; unter Linux: tests/build-linux.sh
 add_executable(fl-tmdb-tests tests/tmdb_tests.cpp src/tmdb_logic.cpp)

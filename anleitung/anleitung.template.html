@@ -373,7 +373,7 @@ ${shot('s_seiten', [], 'Seiten &amp; Reihenfolge: Häkchen zum Anzeigen, Pfeile 
 <ol class="do">
 <li>Mit dem <b>Häkchen</b> machst du eine Seite an oder aus. ${['discord', 'bf6', 'blogs'].filter(k => !sel[k]).length ? 'Mach die Seiten aus, die du nicht willst.' : ''}${sel.friends ? ' Für Steam, Xbox und PlayStation schaltest du <b>„Freunde“</b> ein.' : ''}</li>
 <li>Mit den <b>Pfeilen ▲ ▼</b> änderst du die Reihenfolge. Mit der Tastatur geht es auch: <span class="key">Alt</span> + Pfeiltaste verschiebt, die <span class="key">Leertaste</span> schaltet ein oder aus.</li>
-<li>Den Regler <b>Helligkeit</b> findest du unter <b>Ansicht › Anzeige</b>.</li>
+<li>Den Regler <b>Helligkeit</b> findest du unter <b>Ansicht › Anzeige › Ausgabegeräte</b> (erst das Gerät in der Liste wählen).</li>
 <li>Kacheln einer Seite selbst anordnen? Dafür gibt es unten den Knopf <b>„Eigene Ansichten …“</b>, siehe Schritt „Eigene Ansichten“.</li>
 </ol>
 <div class="box tip"><p>Eine Seite erscheint nur, wenn ihre Quelle eingerichtet und eingeschaltet ist. Eingeschaltete Plugins stehen ebenfalls in der Liste.</p></div>
@@ -384,7 +384,7 @@ ${shot('s_seiten', [], 'Seiten &amp; Reihenfolge: Häkchen zum Anzeigen, Pfeile 
 <p class="lead">Dieser Schritt gilt für einen normalen Bildschirm über HDMI oder USB-C ab Version 2.0.3. Für ein kleines USB-Display über COM-Port kannst du weitergehen.</p>
 <ol class="do">
 <li>Verbinde den Bildschirm mit dem PC. Stelle Windows auf <b>Erweitern</b>. Für Touch muss auch die <b>USB-Touchverbindung</b> bestehen.</li>
-<li>Öffne <b>Ansicht › Anzeige</b> in den Einstellungen. Wähle unter <b>Display-Typ</b> die Ausgabe <b>Monitor</b> (HDMI oder USB-C) und unter <b>Bildschirm</b> den vorgesehenen Monitor. Klicke auf <b>Speichern &amp; anwenden</b>.</li>
+<li>Öffne <b>Ansicht › Anzeige</b> in den Einstellungen. Klicke unter <b>Ausgabegeräte</b> auf <b>+ Bildschirm</b> (HDMI oder USB-C) oder wähle einen vorhandenen Bildschirm-Eintrag und wähle im Editor unter <b>Bildschirm</b> den vorgesehenen Monitor. Klicke auf <b>Speichern &amp; anwenden</b>.</li>
 <li>Erscheinen Berührungen auf einem anderen Bildschirm? Klicke auf <b>Touch-Bildschirm zuordnen</b>. Die Anzeige pausiert während des Windows-Assistenten.</li>
 <li>Überspringe andere Bildschirme mit <b>Enter</b>. Sobald der Text des Assistenten auf dem gewünschten Touchscreen steht, berühre diesen Bildschirm. <b>Esc</b> bricht ab.</li>
 <li>Klicke danach auf <b>Erneut prüfen</b>. Schalte bei Bedarf <b>Touch-Steuerung</b> ein und speichere. Nach links wischen = nächste Seite, nach rechts = vorherige; Tippen links = zurück, sonst weiter. Tippen auf einen Blogbeitrag öffnet ihn im Browser auf dem PC (ab 2.0.6).</li>
@@ -395,11 +395,23 @@ ${shot('s_seiten', [], 'Seiten &amp; Reihenfolge: Häkchen zum Anzeigen, Pfeile 
 <div class="box tip"><p>Die Vollbildanzeige liegt über der Taskleiste, ohne deinen Tastaturfokus zu übernehmen. Die Touch-Zuordnung wird von Windows gespeichert.</p></div>
 <div class="box warn"><p>Ist der Einrichtungsbutton grau, erkennt Windows keinen Touchscreen. Prüfe USB-Verbindung und Treiber und wähle <b>Erneut prüfen</b>.</p></div>`},
 
+{t: 'Mehrere Anzeigen gleichzeitig', html: () => `
+<p class="kicker">Noch nicht veröffentlicht</p><h1>Mehrere Displays auf einmal</h1>
+<p class="lead">ScreenBuddy kann mehrere USB-Displays, mehrere Bildschirme (auch mit Touch) und Handys oder Fernseher gleichzeitig betreiben. Hast du nur ein Display, drück einfach auf ${b('Weiter →')}.</p>
+<ol class="do">
+<li>Öffne <b>Ansicht › Anzeige</b>. Unter <b>Ausgabegeräte</b> fügst du mit <b>+ USB-Display</b>, <b>+ Bildschirm</b> oder <b>+ Netzwerk (Companion)</b> Geräte hinzu. Das erste Gerät in der Liste ist die primäre Ausgabe, mit ▲/▼ änderst du die Reihenfolge, mit <b>Entfernen</b> löschst du einen Eintrag. Erlaubt sind höchstens 8 Geräte und nur ein Netzwerk-Eintrag. Alle Handys und Fernseher teilen sich ihn (höchstens 4 gleichzeitig).</li>
+<li>Hast du mehrere USB-Displays, wähle für jedes einen <b>festen COM-Port</b> statt „Automatisch“. Die Nummer steht im Windows-Geräte-Manager. So bleibt die Zuordnung nach einem Neustart oder Umstecken gleich. Kein COM-Port und kein Bildschirm darf zweimal vorkommen.</li>
+<li><b>Lokale Displays synchron</b> ist standardmäßig an: Alle USB-Displays und Bildschirme zeigen dieselbe Seite wie das erste Gerät, jedes mit seinem eigenen Layout. Ausgeschaltet blättert jedes Gerät selbst.</li>
+<li>Bei jedem Bildschirm schaltest du <b>Touch-Steuerung</b> einzeln ein oder aus. Welcher Touchscreen zu welchem Bildschirm gehört, bestimmt Windows (<b>Touch-Bildschirm zuordnen</b>).</li>
+<li>Klicke auf ${b('Speichern &amp; anwenden')}. Änderungen an der Geräteliste wirken nach dem Neustart, den ScreenBuddy dabei selbst macht.</li>
+</ol>
+<div class="box tip"><p>Fällt ein Gerät aus, laufen die anderen weiter. ScreenBuddy versucht alle 10 Sekunden, es wieder zu verbinden. Der Editor unter <b>Seiten › Eigene Ansichten</b> hat für jedes Gerät einen eigenen Tab, und den <b>Game-Mode</b> richtest du per Kontrollkästchen für ein oder mehrere Geräte ein.</p></div>
+<div class="box warn"><p>Ein COM-Port kann immer nur von einem Programm benutzt werden, die Hersteller-App muss also beendet sein. Mehrere USB-Displays an einem USB-Hub teilen sich dessen Bandbreite, Animationen werden dann langsamer. Stecke sie lieber an getrennte Anschlüsse.</p></div>`},
 {t: 'Bild drehen und Helligkeit', html: () => `
 <p class="kicker">Nur wenn nötig</p><h1>Steht das Bild auf dem Kopf?</h1>
 <p class="lead">Wenn das Bild auf deinem Display richtig herum ist, drück einfach auf ${b('Weiter →')}.</p>
 <p>Wenn es auf dem Kopf steht:</p>
-<ol class="do"><li>Klicke links auf <b>Ansicht</b> und oben auf den Reiter <b>„Anzeige“</b>.</li><li>Wähle bei <b>Ausrichtung</b> die andere Variante, also <b>„Quer“</b> statt <b>„Quer 180°“</b> oder andersherum.</li></ol>
+<ol class="do"><li>Klicke links auf <b>Ansicht</b> und oben auf den Reiter <b>„Anzeige“</b>. Wähle unter <b>Ausgabegeräte</b> das Gerät, dessen Bild falsch herum ist.</li><li>Wähle bei <b>Ausrichtung</b> die andere Variante, also <b>„Quer“</b> statt <b>„Quer 180°“</b> oder andersherum.</li></ol>
 ${shot('s_anzeige', [], 'Ansicht › Anzeige: Helligkeit und Ausrichtung.')}`},
 
 {t: 'Sperrzone (Ränder)', html: () => `
@@ -407,7 +419,7 @@ ${shot('s_anzeige', [], 'Ansicht › Anzeige: Helligkeit und Ausrichtung.')}`},
 <p class="lead">Manche Displays, Rahmen oder Fernseher verdecken ein Stück vom Bildrand. Mit der <b>Sperrzone</b> bleibt dort alles frei. Das Bild rutscht nicht, die Kacheln halten nur Abstand.</p>
 ${shot('s_sperrzone', [], 'Die Ränder oben, rechts, unten und links stellst du in ganzen Pixeln ein.')}
 <ol class="do">
-<li><b>USB-Display oder Monitor:</b> Öffne <b>Ansicht › Anzeige</b> und trage die Ränder ein (ganze Pixel, 0 bis 1000).</li>
+<li><b>USB-Display oder Monitor:</b> Öffne <b>Ansicht › Anzeige</b>, wähle unter <b>Ausgabegeräte</b> das Gerät und trage die Ränder ein (ganze Pixel, 0 bis 1000).</li>
 <li><b>Handy, Tablet oder Android-TV:</b> Öffne <b>App › Companion</b>. Dort gibt es eine gemeinsame Vorgabe. Im unabhängigen Betrieb hat jedes gekoppelte Gerät seine eigene Sperrzone.</li>
 <li>Klicke auf ${b('Speichern &amp; anwenden')} und schau dir das Ergebnis an.</li>
 </ol>
@@ -724,7 +736,7 @@ ${help([['Der Store meldet „nicht erreichbar“.', 'Prüfe deine Internetverbi
 <h2>Wenn später etwas nicht klappt</h2>
 ${help([['Das Display bleibt dunkel.', 'Schau, ob das orange Zeichen unten rechts da ist. Wenn nicht: das Programm im Startmenü öffnen (oder die EXE doppelklicken). Danach auf <b>Übersicht</b> den Displaystatus prüfen.'],
   ['Das Bild sieht verschoben oder komisch aus.', 'Kabel kurz abziehen und wieder anstecken. Oder unter <b>App › Updates &amp; Autostart</b> auf <b>Neu starten</b> klicken.'],
-  ['Das Display ist zu dunkel.', '<b>Ansicht › Anzeige</b>, Regler <b>Helligkeit</b> nach rechts schieben, dann <b>Speichern &amp; anwenden</b>.'],
+  ['Das Display ist zu dunkel.', '<b>Ansicht › Anzeige</b>, Gerät unter <b>Ausgabegeräte</b> wählen, Regler <b>Helligkeit</b> nach rechts schieben, dann <b>Speichern &amp; anwenden</b>.'],
   ['Ich will das Programm loswerden.', 'Öffne in Windows <b>Einstellungen → Apps</b>, wähle <b>ScreenBuddy</b> (Version 2.3.0: <b>FuchsLabs USB-Display</b>) und klicke auf <b>Deinstallieren</b>. Windows fragt, ob auch deine Einstellungen und Zugangsdaten gelöscht werden sollen.']], 'Hilfe bei Problemen')}
 <p style="color:var(--muted);margin-top:26px;text-align:center">Viel Spaß! · © 2026 FuchsLabs</p>`},
 {t: 'Companion: Handy unabhängig steuern', html: () => `
@@ -732,7 +744,7 @@ ${help([['Das Display bleibt dunkel.', 'Schau, ob das orange Zeichen unten recht
 <p class="lead">Mit der <b>Companion-App</b> (aktuell 1.0.3) zeigt dein Android-Handy oder Android-TV eigene Seiten, während das USB-Display seine eigenen zeigt. Beide Anzeigen haben eigene Seiten und Wechselintervalle.</p>
 ${shot('s_app', [], 'App › Companion: Ausgabe, Seitenwechsel und gemeinsame Sperrzone.')}
 <ol class="do">
-<li>Lass USB/HDMI als Display-Typ. Öffne links <b>App</b> und den Reiter <b>Companion</b>. Schalte <b>„Companion zusätzlich aktivieren“</b> ein, speichere und wende an.</li>
+<li>Lass deine USB-/HDMI-Geräte unter <b>Anzeige › Ausgabegeräte</b> eingetragen. Öffne links <b>App</b> und den Reiter <b>Companion</b>. Schalte <b>„Companion zusätzlich aktivieren“</b> ein, speichere und wende an.</li>
 <li>Installiere die Companion-App als separaten Download (auf Android TV erscheint sie im TV-Launcher; Pfeil links/rechts an der Fernbedienung wechselt die Seite). Eine ältere Debug-APK hat eine andere Signatur und lässt sich nicht direkt aktualisieren; vor ihrer Deinstallation Sicherung und Umstieg abstimmen. Nach Neuinstallation erneut koppeln. Nutze dasselbe private Netz oder USB-Tethering. Koppeln geht mit dem lokalen Code, vergleiche dabei den Zertifikat-Fingerabdruck.</li>
 <li>Stehen die Geräte nicht auf „Geräte synchron anzeigen“, wählst du die Handy-Seiten und den Seitenwechsel auf derselben Seite unter <b>App › Companion</b>. Die Seiten für das USB-Display oder den Bildschirm wählst du unter <b>Ansicht › Seiten &amp; Reihenfolge</b>.</li>
 <li>Datenquellen schaltest du unter <b>Seiten</b> in ihrem eigenen Reiter ein und richtest sie dort ein.</li>

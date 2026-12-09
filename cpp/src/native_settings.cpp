@@ -22,7 +22,9 @@
 #include "app.h"
 #include "brand.h"
 #include "config.h"
+#include "output_config.h"
 #include "ui_kit.h"
+#include "ui_logic.h"
 #include "ui_pages.h"
 #include "util.h"
 #include "winsetup.h"
@@ -243,7 +245,7 @@ struct NativeSettings::Impl : ui::Host {
     void poll() {
         if (stopping || !shown || poll_pending.exchange(true)) return;
         const bool need_autostart = !status_.autostart.has_value();
-        const std::string output = initial_.at("display").value("output", "serial");
+        const std::string output = ui::logic::output_summary(config::outputs(initial_), false);
         enqueue([this, need_autostart, output, device = preview_device] {
             struct Reset { std::atomic<bool>& v; ~Reset() { v = false; } } reset{poll_pending};
             ui::Status s;
@@ -284,18 +286,21 @@ struct NativeSettings::Impl : ui::Host {
         else frame->invalidate();
     }
     std::wstring output_name(bool en) const {
-        const std::string o = initial_.at("display").value("output", "serial");
-        if (o == "monitor") return en ? L"Monitor" : L"Bildschirm";
-        if (o == "network") return en ? L"Companion / network" : L"Companion / Netzwerk";
-        return L"USB-Display";
+        // Lokale Geräte als Zusammenfassung („USB + Bildschirm“, bei mehreren mit Anzahl); nur Netzwerk: Companion
+        std::vector<ojson> local;
+        for (const auto& e : config::outputs(initial_))
+            if (e.value("type", std::string()) != "network") local.push_back(e);
+        if (local.empty()) return en ? L"Companion / network" : L"Companion / Netzwerk";
+        if (local.size() == 1 && local[0].value("type", std::string()) == "serial") return L"USB-Display";
+        return widen(ui::logic::output_summary(local, en));
     }
     void update_device() {
         if (!device_list) return;
         // Jedes verbundene Gerät eine eigene Karte: Hauptdisplay (USB/Monitor) und jede verbundene Companion-App.
         std::vector<DeviceList::Entry> list;
-        const std::string o = initial_.at("display").value("output", "serial");
+        const bool has_local = config::has_local_output(initial_);
         const bool independent = status_.companion.is_object() && status_.companion.value("independent", false);
-        if (o != "network") {
+        if (has_local) {
             std::wstring size = status_.size.first > 0 ? std::to_wstring(status_.size.first) + L" × " + std::to_wstring(status_.size.second) : L"–";
             DeviceList::Entry e{"main", ui::Text(output_name(false), output_name(true)), {}, status_.display_ok};
             std::wstring de = size + (status_.display_ok ? L" · verbunden" : L" · nicht verbunden");

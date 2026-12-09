@@ -15,6 +15,7 @@ Aus dem README ausgelagert (Stand 2.9.4). Englisch: [FEATURES.en.md](FEATURES.en
 - [PlayStation-Freunde (ab 2.9.3)](#playstation-freunde-ab-293)
 - [Farben & Design (ab 2.9.0)](#farben--design-ab-290)
 - [Android-Companion-App (ab 2.3.0, mehrere Geräte ab 2.7.0)](#android-companion-app-ab-230-mehrere-geräte-ab-270)
+- [Mehrere Ausgabegeräte gleichzeitig (nicht veröffentlicht)](#mehrere-ausgabegeräte-gleichzeitig-nicht-veröffentlicht)
 - [Plugin-Store und Plugins (ab 2.6.0)](#plugin-store-und-plugins-ab-260)
 - [Plugin-Seiten mit Zonen-Layout und Seiten-Editor (ab 2.10.0)](#plugin-seiten-mit-zonen-layout-und-seiten-editor-ab-2100)
 - [Eigene Ansichten, Game-Mode, KI-Status und Spotify (ab 2.10.0)](#eigene-ansichten-game-mode-ki-status-und-spotify-ab-2100)
@@ -84,6 +85,28 @@ Ein Android-Handy oder -Tablet als zusätzliche Anzeige neben dem USB-/HDMI-Bild
 
 Prüfstand: siehe [Release-Notizen 2.7](RELEASE-NOTES-2.7.md). Die automatisierten Mehrgeräte-Prüfungen sind Simulationen; adb-Gesten ersetzen keine Abnahme mit dem Finger. Beim Wechsel von einer Debug-APK unterscheidet sich die Signatur, ein direktes Update ist nicht möglich (siehe [Release-Notizen 2.6](RELEASE-NOTES-2.6.md)). Die Android-App nie automatisch deinstallieren: lokale Daten und Kopplungen gingen verloren.
 
+## Mehrere Ausgabegeräte gleichzeitig (nicht veröffentlicht)
+
+ScreenBuddy betreibt beliebige Kombinationen von Ausgabegeräten gleichzeitig: **serielle USB-Displays** (auch mehrere), **lokale Monitore** (HDMI/USB, Touch je Monitor, auch mehrere) und **einen Netzwerk-Ausgang** für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Verwaltet wird die Liste unter **Einstellungen → Anzeige → Ausgabegeräte** (`+ USB-Display`, `+ Bildschirm`, `+ Netzwerk (Companion)`, `Entfernen`; ▲/▼ ändert die Reihenfolge, das erste Gerät ist die primäre Ausgabe).
+
+- **Konfiguration:** `[meta] config_version = 2` und die Liste `display.outputs`. Jeder Eintrag hat `id` (`a–z`, `0–9`, `_`, `-`, 1–32 Zeichen) und `type`:
+  - `serial`: `port` (`AUTO` oder `COMn`), `orientation`, `brightness` (0–100), `reset_on_start`, optional `keepout`;
+  - `monitor`: `monitor` (leer = Standardbildschirm, sonst `\\.\DISPLAYn`), `touch`, `orientation`, optional `keepout`;
+  - `network`: nur `id` und `type`.
+- **Synchron oder eigene Seite:** `display.sync` (Standard `true`): weitere lokale Ausgänge (USB-Displays und Monitore) zeigen dieselbe Seite wie der erste, jedes Gerät mit eigenem Layout für seine Größe. `false`: jedes lokale Gerät blättert mit eigener Seitenrotation. Der Netzwerk-Ausgang richtet sich weiter nach den Companion-Einstellungen ([Companion](COMPANION.md)).
+- **Game-Mode:** `game_mode.target_displays` ist eine Liste mit `all`, `primary`, `network` und Layout-IDs einzelner Geräte; `target_display` bleibt als Alias gültig. Siehe [GAME-MODE.md](GAME-MODE.md).
+- **Eigene Ansichten:** Der Editor hat je Gerät einen eigenen Tab; Layouts bleiben je Gerät getrennt.
+- **Alte Konfigurationen** werden beim Laden automatisch migriert: aus `display.output`/`port`/`monitor` (und den zugehörigen Feldern) entsteht der erste Eintrag, bei aktivem Companion zusätzlich `net`. Beim Speichern spiegelt ScreenBuddy den ersten Eintrag zurück nach `display.output`, `port` und `monitor`, damit eine ältere Version die Datei weiter lesen kann (Downgrade).
+- **Fehlerisolation:** Fällt ein Gerät aus oder hängt beim Verbinden, stoppt das die anderen nicht; ScreenBuddy versucht es alle 10 Sekunden erneut.
+
+**Grenzen**
+
+- Höchstens 8 Ausgänge und höchstens 1 Netzwerk-Eintrag; kein COM-Port und kein Monitor doppelt. Nur ein USB-Display darf `AUTO` verwenden; bei mehreren USB-Displays feste COM-Ports wählen (Nummer im Geräte-Manager), damit die Zuordnung nach Neustart oder Umstecken stabil bleibt.
+- Ein COM-Port gehört einem Prozess: Läuft die Hersteller-App oder eine zweite ScreenBuddy-Instanz auf demselben Port, schlägt das Verbinden fehl.
+- Mehrere serielle Displays an einem USB-Hub teilen sich dessen Bandbreite; Animationen laufen dann langsamer.
+- Welcher Touchscreen zu welchem Monitor gehört, legt Windows fest (Assistent unter **Anzeige → Touch-Bildschirm zuordnen**).
+- Änderungen an der Geräteliste wirken erst nach **Speichern & anwenden** und Neustart.
+
 ## Plugin-Store und Plugins (ab 2.6.0)
 
 Einstellungsseite **Plugin-Store** (Gruppe **App**, neben Companion und Plugins, abschaltbar mit `[ui] plugin_store`): geprüfte Daten-Plugins aus dem signierten Store `PapaFuchs84/ScreenBuddy-Plugins` suchen, prüfen und installieren. Signierter Index und signierte Sperrliste (Ed25519, fest hinterlegter öffentlicher Schlüssel), Pakete per SHA-256 und Host-Angaben geprüft, täglicher Hintergrundabgleich. Vor der Installation zeigt die Karte, an welche Hosts ein Plugin Daten senden würde. Installierte Plugins bleiben aus, bis du sie unter **Plugins** einschaltest; jeder Host braucht deine Zustimmung. Seit 2.7.0 bleiben Store-Installationen und -Updates auch ohne Netzquellen ausgeschaltet; der direkte Import eines lokalen Manifests verhält sich wie bisher. Aktivierte Plugins lassen sich unter **Seiten & Reihenfolge** sortieren und ein-/ausblenden. Der Store zeigt signierte Vorschaubilder.
@@ -107,10 +130,10 @@ Details: [Plugin-System](PLUGIN-SYSTEM.md) · [Tutorial](PLUGIN-TUTORIAL.md) · 
 ## Eigene Ansichten, Game-Mode, KI-Status und Spotify (ab 2.10.0)
 
 - **Eigene Ansichten:** Unter **App → Eigene Ansichten** lassen sich Kacheln (System, Listen, Spotify, Home-Assistant-Entitäten, KI) per Drag & Drop zu eigenen Seiten kombinieren, je Display anordnen und mit einem Touch-Ziel je Kachel versehen. Bedienung: [PHASE8-EIGENE-ANSICHTEN.md](PHASE8-EIGENE-ANSICHTEN.md).
-- **Game-Mode:** Erkennt ein laufendes Spiel, zeigt ein 2,5-Sekunden-Intro mit Logo und danach eine eigene Game-Ansicht (`custom:<id>`) auf dem gewählten Display. Das Ziel steht in `target_display`: `primary` (Hauptausgabe, Standard) oder die ID eines gekoppelten Companion-Geräts. Einrichtung und Grenzen: [GAME-MODE.md](GAME-MODE.md).
+- **Game-Mode:** Erkennt ein laufendes Spiel, zeigt ein 2,5-Sekunden-Intro mit Logo und danach eine eigene Game-Ansicht (`custom:<id>`) auf dem gewählten Display. Die Ziele stehen in `target_displays` (Liste: `all`, `primary` (Hauptausgabe, Standard), `network` oder die ID eines Ausgabegeräts bzw. gekoppelten Companion-Geräts; `target_display` bleibt als Alias gültig). Einrichtung und Grenzen: [GAME-MODE.md](GAME-MODE.md).
 - **KI-Status:** Claude-Code- und Codex-Karten mit Status, Sitzungsanimation und optionalen Limits (`n/a`, wenn nichts gemessen wird); auch als Kacheln in Eigene Ansichten. Die Hook-Ereignisse bleiben lokal (Loopback, Standardport 18765); Limits brauchen die Konto-Einwilligung. Stand und Grenzen: [ai-status-report.md](../cpp/ai-status-report.md).
 - **Spotify:** Läuft nichts, zeigt die Seite den zuletzt gespielten Titel (gedimmt, ohne Tasten); dafür einmal unter Einstellungen › Spotify neu anmelden. Ein Tipp auf das Cover öffnet die Spotify-App am PC, auch von einem Companion-Gerät aus.
-- **Sperrzone:** Unter **Anzeige** lassen sich je Gerät Ränder in ganzen Pixeln freihalten (USB-Display, Monitor, Companion-Geräte im unabhängigen Betrieb). Siehe [Navigation](NAVIGATION.md#geräteprofil-und-sperrzone-phase-4a-entwicklung).
+- **Sperrzone:** Unter **Anzeige** lassen sich je Gerät Ränder in ganzen Pixeln freihalten (jedes USB-Display und jeder Monitor, Companion-Geräte im unabhängigen Betrieb). Siehe [Navigation](NAVIGATION.md#geräteprofil-und-sperrzone-phase-4a-entwicklung).
 
 ## Ansichten durchblättern (ab 2.0.4)
 

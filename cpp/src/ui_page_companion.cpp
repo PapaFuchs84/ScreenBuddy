@@ -10,6 +10,7 @@
 #include "app.h"
 #include "native_settings.h"
 #include "output.h"
+#include "output_config.h"
 #include "ui_logic.h"
 #include "util.h"
 
@@ -36,7 +37,7 @@ public:
                   L"Android app on your home network: output, pairing, devices and its own page selection")};
     }
     bool active(const ojson& cfg) const override {
-        return flag(cfg, "companion", "enabled") || cfg.at("display").value("output", "") == "network";
+        return flag(cfg, "companion", "enabled") || config::has_network_output(cfg);
     }
     void build(Host& host, Column& root) override {
         form_ = Form(host);

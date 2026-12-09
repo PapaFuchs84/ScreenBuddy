@@ -370,7 +370,7 @@ ${shot('s_seiten', [], 'View › Pages &amp; order with checkboxes and arrow but
 <ol class="do">
 <li>Use the <b>checkbox</b> to turn a page on or off. ${['discord', 'bf6', 'blogs'].filter(k => !sel[k]).length ? 'Turn off the pages you don\'t want.' : ''}${sel.friends ? ' For Steam, Xbox and PlayStation, turn on <b>“Friends”</b>.' : ''}</li>
 <li>Use the <b>arrows ▲ ▼</b> on this page to change the order.</li>
-<li>Find the <b>Brightness</b> slider under <b>View › Display</b>.</li>
+<li>Find the <b>Brightness</b> slider under <b>View › Display › Output devices</b> (select the device in the list first).</li>
 </ol>
 <div class="box warn"><p>When you change something, a bar with ${b('Save &amp; apply')} appears at the bottom. You press it at the very end. But you can also press it now.</p></div>`},
 
@@ -379,7 +379,7 @@ ${shot('s_seiten', [], 'View › Pages &amp; order with checkboxes and arrow but
 <p class="lead">This step is for a normal screen connected over HDMI or USB-C, starting with version 2.0.3. Skip it for a small USB display using a COM port.</p>
 <ol class="do">
 <li>Connect the screen to your PC and set Windows to <b>Extend</b>. Touch also requires the <b>USB touch connection</b>.</li>
-<li>Open <b>View › Display</b> in settings. Choose <b>Monitor</b> (HDMI/USB-C) under <b>Display type</b> and select the intended screen under <b>Monitor</b>. Select <b>Save &amp; apply</b>.</li>
+<li>Open <b>View › Display</b> in settings. Under <b>Output devices</b> select <b>+ Monitor</b> (HDMI/USB-C) or pick an existing monitor entry, then choose the intended screen under <b>Monitor</b> in the editor. Select <b>Save &amp; apply</b>.</li>
 <li>Do taps appear on another screen? Select <b>Open Windows wizard</b> under <b>Assign touchscreen</b>. The display output pauses while the Windows wizard is open.</li>
 <li>Press <b>Enter</b> to skip other screens. When the wizard message appears on the intended touchscreen, touch that screen. <b>Esc</b> cancels.</li>
 <li>Select <b>Check again</b> afterwards. Enable <b>Touch control</b> if needed and save. Swipe left = next page, right = previous; tap on the left = back, elsewhere = next. Tapping a blog post opens it in the browser on your PC (from 2.0.6).</li>
@@ -390,18 +390,30 @@ ${shot('s_seiten', [], 'View › Pages &amp; order with checkboxes and arrow but
 <div class="box tip"><p>Fullscreen stays above the taskbar without taking keyboard focus. Windows stores the touch assignment.</p></div>
 <div class="box warn"><p>A disabled setup button means Windows does not detect a touchscreen. Check its USB connection and driver, then select <b>Check again</b>.</p></div>`},
 
+{t: 'Several displays at once', html: () => `
+<p class="kicker">Unreleased</p><h1>Several displays at the same time</h1>
+<p class="lead">ScreenBuddy can run several USB displays, several screens (also with touch) and phones or TVs at the same time. If you only have one display, just press ${b('Next →')}.</p>
+<ol class="do">
+<li>Open <b>View › Display</b>. Under <b>Output devices</b> add devices with <b>+ USB display</b>, <b>+ Monitor</b> or <b>+ Network (Companion)</b>. The first device in the list is the primary output, ▲/▼ changes the order and <b>Remove</b> deletes an entry. At most 8 devices and only one network entry are allowed. All phones and TVs share it (at most 4 at a time).</li>
+<li>With several USB displays, pick a <b>fixed COM port</b> for each one instead of “Automatic”. The number is shown in Windows Device Manager. That keeps the assignment the same after a restart or replugging. No COM port and no screen may appear twice.</li>
+<li><b>Keep local displays in sync</b> is on by default: all USB displays and screens show the same page as the first device, each with its own layout. Switched off, every device pages on its own.</li>
+<li>For each screen you switch <b>Touch control</b> on or off separately. Windows decides which touchscreen belongs to which screen (<b>Assign touchscreen</b>).</li>
+<li>Select ${b('Save &amp; apply')}. Changes to the device list take effect after the restart that ScreenBuddy performs itself.</li>
+</ol>
+<div class="box tip"><p>If one device fails, the others keep running. ScreenBuddy tries to reconnect it every 10 seconds. The editor under <b>Pages › Custom views</b> has its own tab for each device, and you set up <b>Game Mode</b> for one or several devices with checkboxes.</p></div>
+<div class="box warn"><p>A COM port can only be used by one program, so the vendor app must be closed. Several USB displays on one USB hub share its bandwidth, so animations get slower. Plug them into separate ports if you can.</p></div>`},
 {t: 'Rotate picture and brightness', html: () => `
 <p class="kicker">Only if needed</p><h1>Is the picture upside down?</h1>
 <p class="lead">If the picture on your display is the right way up, just press ${b('Next →')}.</p>
 <p>If it's upside down:</p>
-<ol class="do"><li>Open <b>View › Display</b>.</li><li>Under <b>Orientation</b>, choose the other option: <b>“Landscape”</b> instead of <b>“Landscape 180°”</b> or the other way round.</li></ol>
+<ol class="do"><li>Open <b>View › Display</b> and select the device whose picture is the wrong way round under <b>Output devices</b>.</li><li>Under <b>Orientation</b>, choose the other option: <b>“Landscape”</b> instead of <b>“Landscape 180°”</b> or the other way round.</li></ol>
 ${shot('s_anzeige', [], 'View › Display. Brightness and orientation are on this page.')}`},
 
 {t: 'Safe margins (keepout zone)', html: () => `
 <p class="kicker">Only if needed · New in 2.10</p><h1>Is something cut off at the edge?</h1>
 <p class="lead">Some TVs and monitors hide a little bit of the picture at the edge. With a <b>keepout zone</b> you leave an empty border, so nothing important gets lost. If everything is visible, just press ${b('Next →')}.</p>
 <ol class="do">
-<li>For a <b>USB display</b> or a <b>monitor</b>: open <b>View › Display</b> and find <b>Keepout</b>. There are four number fields: top, right, bottom and left.</li>
+<li>For a <b>USB display</b> or a <b>monitor</b>: open <b>View › Display</b>, select the device under <b>Output devices</b> and find <b>Keepout</b>. There are four number fields: top, right, bottom and left.</li>
 <li>For a <b>Companion device</b> (phone, tablet or Android TV): open <b>App › Companion</b>. There you set a shared default and, for each paired device, its own margins.</li>
 <li>Type the margins in <b>whole pixels</b>, between 0 and 1000. Then press ${b('Save &amp; apply')}.</li>
 </ol>
@@ -735,10 +747,10 @@ ${help([['Game-Mode never starts.', 'Check that it is turned on and that a custo
 <h2>If something doesn't work later</h2>
 ${help([['The display stays dark.', 'Check whether the orange icon is at the bottom right. If not: open the program from the Start menu (or double-click the EXE). Then check display status on <b>Overview</b>.'],
   ['The picture looks shifted or strange.', 'Briefly unplug the cable and plug it back in. Or click <b>Restart</b> under <b>App › Updates &amp; startup</b>.'],
-  ['The display is too dark.', 'Open <b>View › Display</b> and slide <b>Brightness</b> to the right, then <b>Save &amp; apply</b>.'],
+  ['The display is too dark.', 'Open <b>View › Display</b>, select the device under <b>Output devices</b> and slide <b>Brightness</b> to the right, then <b>Save &amp; apply</b>.'],
   ['I want to get rid of the program.', 'Open Windows <b>Settings → Apps</b>, choose <b>ScreenBuddy</b> (version 2.3.0: <b>FuchsLabs USB-Display</b>) and click <b>Uninstall</b>. Windows asks whether your settings and credentials should be deleted too.']], 'Help with problems')}
 <p style="color:var(--muted);margin-top:26px;text-align:center">Have fun! · © 2026 FuchsLabs</p>`},
-{t: 'Companion: independent phone display', html: () => `<p class="kicker">Optional · Companion</p><h1>USB display and phone at the same time</h1><p class="lead">Companion: both outputs have their own pages and timers.</p><ol class="do"><li>Keep the USB/HDMI display type. Open <b>App › Companion</b>, enable Companion, then save and apply.</li><li>Install the Companion app (separate download; on Android TV it appears in the TV launcher, and left/right on the remote switches the page). An older debug APK uses a different certificate and cannot be directly updated; agree on backup and migration before uninstalling it. A fresh installation needs pairing again. Use the same private network or USB tethering. Pair with the local code and compare the certificate fingerprint.</li><li>Choose pages and timing for the phone under <b>App › Companion</b>. Choose the other output under <b>View › Pages &amp; order</b>.</li><li>The extra controls appear only while Companion is enabled. Enable and configure each data source on its own tab under <b>Pages</b>.</li><li>Screen edges cut off on a TV? Set the keepout zone for each device here (see “Safe margins”).</li></ol>${shot('s_app', [], 'App › Companion with pairing and the paired devices.')}<p>Swiping changes only the phone view. Native resolution follows connection and rotation. The first connected phone determines the shared Companion size; other phones share its pages. Larger requests are reduced proportionally to 2560 pixels per edge / 4,194,304 pixels. Real Redmi output, injected gestures and reconnect were tested over USB tethering with the predecessor 0.2.1-preview. The user also confirmed sharp output, finger swipes and taps. Wi-Fi and physical USB output in the same new PC instance need separate acceptance.</p>`}
+{t: 'Companion: independent phone display', html: () => `<p class="kicker">Optional · Companion</p><h1>USB display and phone at the same time</h1><p class="lead">Companion: both outputs have their own pages and timers.</p><ol class="do"><li>Keep your USB/HDMI devices listed under <b>Display › Output devices</b>. Open <b>App › Companion</b>, enable Companion, then save and apply.</li><li>Install the Companion app (separate download; on Android TV it appears in the TV launcher, and left/right on the remote switches the page). An older debug APK uses a different certificate and cannot be directly updated; agree on backup and migration before uninstalling it. A fresh installation needs pairing again. Use the same private network or USB tethering. Pair with the local code and compare the certificate fingerprint.</li><li>Choose pages and timing for the phone under <b>App › Companion</b>. Choose the other output under <b>View › Pages &amp; order</b>.</li><li>The extra controls appear only while Companion is enabled. Enable and configure each data source on its own tab under <b>Pages</b>.</li><li>Screen edges cut off on a TV? Set the keepout zone for each device here (see “Safe margins”).</li></ol>${shot('s_app', [], 'App › Companion with pairing and the paired devices.')}<p>Swiping changes only the phone view. Native resolution follows connection and rotation. The first connected phone determines the shared Companion size; other phones share its pages. Larger requests are reduced proportionally to 2560 pixels per edge / 4,194,304 pixels. Real Redmi output, injected gestures and reconnect were tested over USB tethering with the predecessor 0.2.1-preview. The user also confirmed sharp output, finger swipes and taps. Wi-Fi and physical USB output in the same new PC instance need separate acceptance.</p>`}
 ];
 
 const $ = s => document.querySelector(s);

@@ -138,10 +138,12 @@ bool open_touch_setup() {
     return true;
 }
 
-static std::optional<MonitorInfo> pick_monitor(const std::string& device) {
+static std::optional<MonitorInfo> pick_monitor(const std::string& device, const std::vector<std::string>& exclude = {}) {
     // Gewählter Bildschirm; ohne Wahl der erste, der nicht Hauptbildschirm ist (dort läuft ja Windows)
     for (auto& m : list_monitors()) {
-        if (!device.empty() ? casefold(m.device) == casefold(device) : !m.primary) return m;
+        if (!device.empty()) { if (casefold(m.device) == casefold(device)) return m; continue; }
+        // Standard: erster Nebenbildschirm, den kein anderer Eintrag fest gewählt hat
+        if (!m.primary && std::none_of(exclude.begin(), exclude.end(), [&](const std::string& e) { return casefold(e) == casefold(m.device); })) return m;
     }
     return std::nullopt;
 }
@@ -163,8 +165,8 @@ int MonitorDisplay::Gesture::end(int x, int y) {
     return 0;
 }
 
-MonitorDisplay::MonitorDisplay(std::string device, bool touch) : device_(std::move(device)), touch_(touch) {
-    mon_ = pick_monitor(device_);
+MonitorDisplay::MonitorDisplay(std::string device, bool touch, std::vector<std::string> exclude) : device_(std::move(device)), touch_(touch) {
+    mon_ = pick_monitor(device_, exclude);
     // Nur für Tests: FUCHSLABS_TEST_RECT="x,y,b,h" statt eines ganzen Bildschirms
     wchar_t buf[64];
     if (test_instance() && GetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", buf, 64)) {
@@ -255,7 +257,13 @@ void MonitorDisplay::run() {
     wc.lpfnWndProc = proc;
     wc.hInstance = hinst;
     wc.lpszClassName = CLASS_NAME;
-    RegisterClassW(&wc);
+    // Mehrere Anzeigen teilen sich die Fensterklasse: "bereits vorhanden" ist kein Fehler.
+    if (!RegisterClassW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
+        LOGW("monitor", "Fensterklasse nicht registriert (Fehler %lu)", GetLastError());
+        ready_ = true;
+        if (SUCCEEDED(com)) CoUninitialize();
+        return;
+    }
     // Randlos, ohne Taskleisten-Eintrag und ohne Fokus zu stehlen (Tippen aktiviert das Fenster nicht)
     HWND hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, CLASS_NAME, L"ScreenBuddy", WS_POPUP,
                                 mon_->x, mon_->y, mon_->w, mon_->h, nullptr, nullptr, hinst, this);

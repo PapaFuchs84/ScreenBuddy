@@ -74,6 +74,10 @@ private:
 }
 class App {
 public:
+    // Mehrere lokale Ausgänge (USB-Display/Bildschirm, beliebig viele und gemischt) und/oder die Netzwerkausgabe (NetworkDisplay).
+    // Der erste lokale Ausgang bedient die Primärfunktionen (Vorschau, Tray-Blättern, Navigation). Ohne Ausgang wird nur gezeichnet.
+    App(ojson cfg, std::filesystem::path cfg_path, std::vector<std::unique_ptr<Output>> outs, std::optional<std::filesystem::path> preview_dir, bool show_settings_on_start = false);
+    // Ein Ausgang oder keiner (nullptr): wie bisher.
     App(ojson cfg, std::filesystem::path cfg_path, std::unique_ptr<Output> out, std::optional<std::filesystem::path> preview_dir, bool show_settings_on_start = false);
     ~App();
     void run();  // bis Beenden/Neustart
@@ -93,8 +97,16 @@ public:
     ojson page_navigation(bool companion = false);
     std::optional<Image> preview_theme(const ojson& display_override);
     void system_theme_changed();   // "An Windows anpassen": Farben neu lesen und neu zeichnen
-    bool display_ok();
+    bool display_ok();                              // erster lokaler Ausgang (true, solange keiner konfiguriert ist)
     std::string display_error();
+    // Mehr-Ausgabe-Betrieb: Zustand je lokalem Ausgang, in Konfigurationsreihenfolge (Index 0 = Primärausgang)
+    size_t local_output_count() const { return locals_.size(); }
+    ojson output_status();                          // [{index,id,type,layout_id,name,width,height,ok,error,navigation}]
+    std::optional<Image> local_frame(size_t index); // letztes Bild dieses Ausgangs
+    void step_local(size_t index, int delta);       // blättern; bei display.sync folgen alle Ausgänge dem ersten
+    // Testnähte: ein Durchlauf der Anzeigeschleife ohne Warten, Tray, Einstellungen und Dienste; wartet auf die Übertragungs-Worker
+    void tick_for_test(bool dirty = true);
+    bool wait_outputs_idle_for_test(double seconds = 5);
     std::optional<std::string> discord_status();   // nullopt = Discord nicht eingerichtet
     ojson friend_accounts();
     bool touch_enabled() const;                     // Touch an und Monitor-Ausgabe: nur dann lassen sich Schalter bedienen
@@ -130,7 +142,7 @@ public:
     std::vector<custom::Tile> custom_palette();
     // Testnaht: ein synchroner Zeichendurchlauf ohne Anzeige-Thread. Ein ausdrücklicher Testaufruf
     // zeichnet sofort, auch wenn die Animationsrate eine Datenmeldung sonst kurz zurückstellen würde.
-    void render_primary_for_test() { primary_view_.last_render = -plugins::schedule::never; render_view(false, true); }
+    void render_primary_for_test() { primary_view().last_render = -plugins::schedule::never; render_local(primary(), true); }
     spotify::SpotifyClient* spotify() { return spotify_.get(); }   // nullptr = Seite aus oder keine Client-ID
     NetworkDisplay* companion() { return companion_; }  // Companion-App (Android); nullptr = aus
 
@@ -167,12 +179,15 @@ private:
         device::Area area;
         double keepout_warning = -60;
         int page = 0;
+        bool follow = false;   // follows the page of the first local output (display.sync); never rotates by itself
+        bool follow_switch = false;   // the followed page changed: treat the next frame as a page switch (transition, full serial frame)
+        int follow_dir = 1;
         double switched = 0;
         std::atomic<int> step{0};
         std::vector<std::string> current;
         std::string minute;
         std::pair<int, int> size{0, 0};
-    } primary_view_, companion_view_;
+    } companion_view_;
     // Unabhängiger Companion-Betrieb (companion.sync = aus): Ansicht, Größe, letztes Bild und Touch-Ziele je Gerät
     struct DeviceState {
         ViewState view;
@@ -208,26 +223,72 @@ private:
         std::vector<std::string> keys;
         std::vector<touch::Tile> taps;
     };
+    // Ein lokaler Ausgang mit eigener Ansicht, eigenen Touch-Zielen, eigenem Verbindungszustand und (seriell) eigenem
+    // Übertragungs-Worker: ein hängender oder fehlender Anschluss blockiert nur diesen Ausgang.
+    struct LocalOutput {
+        size_t index = 0;
+        std::string type;                 // "serial" | "monitor" | "network" (alter Einzelausgang) | ""
+        std::string id;                   // Konfigurations-ID ("o1" …); leer ohne Eintrag
+        ojson cfg = ojson::object();      // normalisierter Eintrag aus display.outputs (leer = Altfelder in display.*)
+        std::unique_ptr<Output> out;      // nullptr: nur zeichnen (Vorschau, Tests)
+        ViewState view;
+        std::pair<int, int> size{0, 0};
+        std::unique_ptr<FramePump> pump;  // nur seriell: Verbindung und Übertragung laufen auf diesem Worker
+        // mu_
+        bool ok = true;
+        std::string error;
+        std::optional<Image> frame;
+        ojson navigation = {{"index", 0}, {"total", 0}, {"visible", 0}, {"current", ojson::array()}, {"can_step", false}};
+        // Anzeige-Thread
+        double last_full = 0;
+        // Verbindungsaufbau (Worker <-> Anzeige-Thread)
+        std::atomic<bool> connecting{false};
+        std::atomic<double> retry_at{0};
+        // tap_mu_: Zeilenziele aus demselben Snapshot wie das letzte Bild
+        device::Area area;
+        std::vector<touch::Tile> taps;
+    };
+    std::vector<std::unique_ptr<LocalOutput>> locals_;   // nie leer; locals_[0] = Primärausgang
+    LocalOutput& primary() { return *locals_.front(); }
+    ViewState& primary_view() { return locals_.front()->view; }
+    Output* output_of(const ViewState* view) const;       // Ausgang, dem diese Ansicht gehört (sonst der erste)
+    bool serial_local(const LocalOutput& lo) const { return lo.out && !lo.out->is_monitor() && lo.out.get() != (Output*)companion_; }
+    std::string layout_id_of(const LocalOutput& lo) const { return lo.out ? lo.out->layout_id() : std::string(); }
+    bool sync_locals() const;
+    void stop_pumps();
+    bool touch_on(const LocalOutput& lo) const;
+    void build_locals(std::vector<std::unique_ptr<Output>> outs);
+    void service_outputs();
+    void start_connect(LocalOutput& lo);
+    bool connect_local(LocalOutput& lo);
+    void render_locals(bool dirty);
+    void render_local(LocalOutput& lo, bool dirty);
+    void render_secondary(bool dirty);
+    void check_game_targets();
+    void display_step(bool dirty);
+    double companion_try_ = 0;
+    std::vector<std::string> game_targets_;   // game_mode.target_displays (cfg_ bleibt zur Laufzeit unverändert)
+    bool network_only_ = false;   // alter Einzelausgang "network": der Companion-Ausgang ist locals_[0]
     RendererSet& renderers_for(int w, int h);
     std::vector<PageEntry> page_list(const std::vector<Friend>& friends, const std::vector<Friend>& people, RendererSet& r, bool companion = false,
                                     const std::vector<std::string>* pages_override = nullptr, ViewState* view = nullptr, double now = 0, bool phone = false, const std::string& device = {}, const std::string& forced_custom = {});
     DrawResult draw(const std::vector<PageEntry>& pages, const std::vector<render::Box>& boxes, int start, std::pair<int, int> size, device::Area area);
     Image welcome(std::pair<int, int> size);
-    void render_view(bool secondary, bool dirty);
     RenderOut render_core(ViewState& view, std::pair<int, int> size, double page_seconds, bool phone,
-                          const std::vector<std::string>* pages_override, bool dirty, bool register_redraw, const std::string& id = {});
-    device::Profile profile_for(bool phone, const std::string& id = {});
+                          const std::vector<std::string>* pages_override, bool dirty, bool register_redraw, const std::string& id = {},
+                          LocalOutput* lo = nullptr);
+    device::Profile profile_for(bool phone, const std::string& id = {}, const LocalOutput* lo = nullptr);
     std::string primary_layout_id() const;
     nlohmann::json layout_displays();
     bool independent() const;
     void render_devices(bool dirty);
     void device_tap(const std::string& id, int x, int y, int w, int h);
     std::string friends_message();
-    bool connect_display();
-    void output(const Image& frame, bool transition, const ojson& navigation, std::function<void()> done = {});
-    void transfer(const FramePump::Job& job);   // synchronous send (serial: on the pump worker)
+    void output(LocalOutput& lo, const Image& frame, bool transition, const ojson& navigation, std::function<void()> done = {});
+    void transfer(LocalOutput& lo, const FramePump::Job& job);   // synchronous send (serial: on the pump worker)
     void display_loop();
-    bool tap_at(int x, int y, bool secondary = false, int w = 0, int h = 0);
+    bool tap_at(int x, int y, bool secondary = false, int w = 0, int h = 0, LocalOutput* lo = nullptr);
+    bool open_item_at_local(LocalOutput& lo, int x, int y);
     void companion_tap(int x, int y, int w, int h);
 
     std::mutex cfg_mu_;
@@ -235,17 +296,14 @@ private:
     std::atomic<bool> setup_done_{false};
     ojson dp_;
     std::filesystem::path cfg_path_;
-    std::unique_ptr<Output> out_;
-    // Serial transfers run here so Companion rendering never waits for USB.
-    // Declared after out_ (destroyed first); ~App and shutdown stop it explicitly.
-    std::unique_ptr<FramePump> serial_pump_;
+    // Serial transfers run on the pump of their LocalOutput so Companion rendering never waits for USB.
+    // ~App and shutdown stop the pumps explicitly.
     // Cached redraws also run for the settings preview; only the display thread
     // may update a view's animation/scheduling state.
     std::atomic<std::thread::id> display_thread_{};
     bool on_display_thread() const { const auto owner = display_thread_.load(); return owner == std::thread::id{} || owner == std::this_thread::get_id(); }   // before the loop starts no other thread schedules
-    bool serial_output() const { return out_ && !out_->is_monitor() && out_.get() != (Output*)companion_; }
     std::unique_ptr<NetworkDisplay> companion_output_;  // zusätzlich zum USB-Display/Bildschirm
-    NetworkDisplay* companion_ = nullptr;               // out_ (Ausgabe „network“) oder companion_output_
+    NetworkDisplay* companion_ = nullptr;               // locals_[0]->out (alter Einzelausgang „network“) oder companion_output_
     std::optional<std::filesystem::path> preview_dir_;
     bool show_settings_on_start_ = false;
     bool settings_open_at_exit_ = false;
@@ -260,11 +318,9 @@ private:
     std::mutex plugin_tap_mu_;
     std::map<std::string,double> plugin_last_open_;
     std::mutex tap_mu_;
-    device::Area tap_area_, companion_tap_area_;  // zusammen mit Bild und Zielen veröffentlicht
+    device::Area companion_tap_area_;  // zusammen mit Bild und Zielen veröffentlicht
     std::vector<touch::Tile> companion_taps_;
-    std::vector<touch::Tile> tap_tiles_;     // Zeilenziele aus demselben Snapshot wie das letzte Bild
     std::function<void()> show_settings_callback_;
-    std::pair<int, int> size_;
 
     mutable std::mutex mu_;       // Zustand der Anzeige
     std::condition_variable cv_;
@@ -273,12 +329,8 @@ private:
     std::atomic<bool> restart_{false};
     std::mutex stop_threads_mu_;
     std::vector<std::jthread> stop_threads_;
-    std::optional<Image> last_frame_, companion_frame_;
+    std::optional<Image> companion_frame_;
     ojson companion_navigation_ = {{"index", 0}, {"total", 0}, {"visible", 0}, {"current", ojson::array()}, {"can_step", false}};
-    ojson navigation_ = {{"index", 0}, {"total", 0}, {"visible", 0}, {"current", ojson::array()}, {"can_step", false}};
-    bool display_ok_;
-    std::string display_error_;
-    double last_full_;
     std::function<Image()> redraw_;
     std::map<std::pair<int, int>, std::unique_ptr<RendererSet>> sets_;
 
