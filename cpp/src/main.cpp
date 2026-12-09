@@ -7,11 +7,13 @@
 #include <shellapi.h>
 #include <commctrl.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 
 #include "app.h"
 #include "config.h"
+#include "output_config.h"
 #include "gfx.h"
 #include "i18n.h"
 #include "installer.h"
@@ -148,6 +150,33 @@ void save_png(const fs::path& p, const Image& img) {
     f.write(png.data(), (std::streamsize)png.size());
 }
 
+// Ausgänge aus display.outputs: beliebig viele USB-Displays/Bildschirme (auch gleichen Typs) und höchstens eine Netzwerkausgabe.
+// Die Reihenfolge der lokalen Ausgänge ist die der Konfiguration; der erste ist der Primärausgang.
+std::vector<std::unique_ptr<Output>> build_outputs(const ojson& cfg, int ui_port, const fs::path& cfg_path) {
+    std::vector<std::unique_ptr<Output>> outs;
+    const auto entries = config::outputs(cfg);
+    // Fest gewählte Anschlüsse/Bildschirme: die Standardwahl (AUTO / leer) nimmt keinen davon
+    std::vector<std::string> fixed_ports, fixed_monitors;
+    for (const auto& e : entries) {
+        if (e.value("type", "") == "serial" && e.value("port", "AUTO") != "AUTO") fixed_ports.push_back(e.value("port", ""));
+        if (e.value("type", "") == "monitor" && !e.value("monitor", "").empty()) fixed_monitors.push_back(e.value("monitor", ""));
+    }
+    for (const auto& e : entries) {
+        const std::string type = e.value("type", "");
+        if (type == "monitor")  // HDMI/USB-C-Bildschirm: Vollbildfenster statt serieller Übertragung
+            outs.push_back(std::make_unique<MonitorDisplay>(e.value("monitor", ""), e.value("touch", false), fixed_monitors));
+        else if (type == "network") {
+            // Neben lokalen Ausgängen baut die App die Netzwerkausgabe selbst (Größe des Primärausgangs); allein ist sie der Ausgang.
+            if (std::any_of(entries.begin(), entries.end(), [](const ojson& x) { return x.value("type", "") != "network"; })) continue;
+            // Startfläche; das Handy meldet seine native Größe nach der Anmeldung
+            outs.push_back(std::make_unique<NetworkDisplay>(cfg["companion"].value("port", 8777), ui_port, cfg_path.parent_path() / L"companion.json", 480, 320));
+        } else
+            outs.push_back(std::make_unique<SerialDisplay>(e.value("port", "AUTO"), orientation(e.value("orientation", "landscape")),
+                                                           e.value("brightness", 50), e.value("reset_on_start", true), fixed_ports));
+    }
+    return outs;
+}
+
 void run_demo(Output* lcd, const ojson& cfg, const std::optional<fs::path>& preview) {
     auto [w, h] = lcd ? lcd->size() : std::make_pair(480, 320);
     sysinfo::SysMonitor mon(cfg["system"]);
@@ -268,32 +297,22 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             catch(const std::exception&) {LOGW("app","Theme-Entscheidung konnte nicht gespeichert werden; bisheriges Theme bleibt aktiv");}
         }
     }
-    const ojson& dp = cfg["display"];
     if (args.preview) fs::create_directories(*args.preview, ec);
-    std::unique_ptr<Output> lcd;
-    if (!args.no_lcd) {
-        if (dp.value("output", "serial") == "monitor")  // HDMI/USB-C-Bildschirm: Vollbildfenster statt serieller Übertragung
-            lcd = std::make_unique<MonitorDisplay>(dp.value("monitor", ""), dp.value("touch", false));
-        else if (dp.value("output", "serial") == "network")  // Startfläche; das Handy meldet seine native Größe nach der Anmeldung
-            lcd = std::make_unique<NetworkDisplay>(cfg["companion"].value("port", 8777), port, cfg_path.parent_path() / L"companion.json",
-                                                   480, 320);
-        else
-            lcd = std::make_unique<SerialDisplay>(dp.value("port", "AUTO"), orientation(dp.value("orientation", "landscape")),
-                                                  dp.value("brightness", 50), dp.value("reset_on_start", true));
-    }
+    std::vector<std::unique_ptr<Output>> outs;
+    if (!args.no_lcd) outs = build_outputs(cfg, port, cfg_path);
     bool restart = false, reopen = false;
     int rc = 0;
     try {
         if (args.demo) {
-            run_demo(lcd.get(), cfg, args.preview);
+            run_demo(outs.empty() ? nullptr : outs.front().get(), cfg, args.preview);
         } else {
             bool setup_done = cfg["ui"].value("setup_done", false);
             bool show_settings = ((first_run || !setup_done) && !(args.autostart || args.restarted)) || args.reopen_settings;
-            App app(cfg, cfg_path, std::move(lcd), args.preview, show_settings);
+            App app(cfg, cfg_path, std::move(outs), args.preview, show_settings);
             app.run();
             restart = app.restart_requested();
             reopen = app.settings_open_at_exit();
-            lcd = nullptr;
+            outs.clear();
         }
     } catch (const std::exception& e) {
         LOGE("app", "Abbruch: %s", e.what());

@@ -9,6 +9,8 @@
 #pragma comment(lib, "winmm.lib")
 #include "custom_view.h"
 #include "deck_store.h"
+#include "output_config.h"
+#include "output_runtime.h"
 #include <set>
 #include <cmath>
 
@@ -320,20 +322,72 @@ void App::ViewState::track_ai_animation(const ai::Snapshot& snapshot, const std:
 }
 
 App::App(ojson cfg, std::filesystem::path cfg_path, std::unique_ptr<Output> out, std::optional<std::filesystem::path> preview_dir, bool show_settings_on_start)
-    : cfg_(std::move(cfg)), cfg_path_(std::move(cfg_path)), out_(std::move(out)), preview_dir_(std::move(preview_dir)), show_settings_on_start_(show_settings_on_start) {
+    : App(std::move(cfg), std::move(cfg_path), [&out] { std::vector<std::unique_ptr<Output>> v; if (out) v.push_back(std::move(out)); return v; }(),
+          std::move(preview_dir), show_settings_on_start) {}
+
+// Ausgänge in Konfigurationsreihenfolge den Einträgen aus display.outputs zuordnen und die Netzwerkausgabe herauslösen.
+void App::build_locals(std::vector<std::unique_ptr<Output>> outs) {
+    const auto entries = config::outputs(cfg_);
+    std::vector<ojson> local_entries;
+    for (const auto& e : entries) if (e.value("type", "") != "network") local_entries.push_back(e);
+    std::unique_ptr<Output> network;
+    std::vector<std::unique_ptr<Output>> locals;
+    for (auto& o : outs) {
+        if (!o) continue;
+        if (!companion_ && dynamic_cast<NetworkDisplay*>(o.get())) { network = std::move(o); companion_ = static_cast<NetworkDisplay*>(network.get()); }
+        else locals.push_back(std::move(o));
+    }
+    const auto make = [&](std::unique_ptr<Output> out, const ojson& entry) {
+        auto lo = std::make_unique<LocalOutput>();
+        lo->index = locals_.size();
+        lo->out = std::move(out);
+        if (entry.is_object()) { lo->cfg = entry; lo->id = entry.value("id", ""); lo->type = entry.value("type", ""); }
+        // Ohne Eintrag (nur Zeichnen, Tests): Altfelder display.*
+        if (lo->type.empty()) lo->type = lo->out ? (lo->out->is_monitor() ? "monitor" : "serial") : s(dp_, "output", "serial");
+        if (!lo->out && !entry.is_object() && config::has_network_output(cfg_) && !config::has_local_output(cfg_)) lo->type = "network";
+        if (lo->out) lo->size = lo->out->size();
+        else {
+            const std::string orientation = lo->cfg.value("orientation", s(dp_, "orientation", "landscape"));
+            lo->size = orientation.find("landscape") != std::string::npos ? std::make_pair(480, 320) : std::make_pair(320, 480);
+        }
+        lo->ok = lo->out == nullptr;
+        lo->view.switched = lo->last_full = mono();
+        if (lo->out && !lo->out->is_monitor() && lo->out.get() != (Output*)companion_) {
+            auto* raw = lo.get();
+            lo->pump = std::make_unique<FramePump>([this, raw](const FramePump::Job& job) { transfer(*raw, job); });
+        }
+        locals_.push_back(std::move(lo));
+    };
+    if (network && locals.empty()) {
+        // Alter Einzelausgang "network": die Companion-Ausgabe ist zugleich der Primärausgang
+        network_only_ = true;
+        make(std::move(network), ojson());
+        locals_.front()->type = "network";
+        if (!entries.empty() && entries.front().value("type", "") == "network") { locals_.front()->cfg = entries.front(); locals_.front()->id = entries.front().value("id", ""); }
+    } else {
+        if (locals.empty()) make(nullptr, local_entries.empty() ? ojson() : local_entries.front());
+        else for (size_t i = 0; i < locals.size(); ++i) make(std::move(locals[i]), i < local_entries.size() ? local_entries[i] : ojson());
+        if (network) companion_output_ = std::unique_ptr<NetworkDisplay>(static_cast<NetworkDisplay*>(network.release()));
+    }
+}
+
+App::App(ojson cfg, std::filesystem::path cfg_path, std::vector<std::unique_ptr<Output>> outs, std::optional<std::filesystem::path> preview_dir, bool show_settings_on_start)
+    : cfg_(std::move(cfg)), cfg_path_(std::move(cfg_path)), preview_dir_(std::move(preview_dir)), show_settings_on_start_(show_settings_on_start) {
     dp_ = cfg_["display"];
-    if (out_) size_ = out_->size();
-    else size_ = s(dp_, "orientation", "landscape").find("landscape") != std::string::npos ? std::make_pair(480, 320)
-                                                                                         : std::make_pair(320, 480);
-    display_ok_ = out_ == nullptr;
-    primary_view_.switched = companion_view_.switched = last_full_ = mono();
-    // Companion-App: entweder der Ausgang selbst (display.output = "network") oder zusätzlich zum Display
-    companion_ = dynamic_cast<NetworkDisplay*>(out_.get());
-    if (!companion_ && b(cfg_["companion"], "enabled") && !preview_dir_) {
+    game_targets_ = config::target_displays(cfg_);
+    const bool no_outputs = outs.empty();
+    build_locals(std::move(outs));
+    companion_view_.switched = mono();
+    // Companion-App: entweder der Ausgang selbst (nur Netzwerkausgabe) oder zusätzlich zu den lokalen Ausgängen
+    if (companion_output_) companion_ = companion_output_.get();
+    if (!companion_ && !preview_dir_ && (no_outputs ? b(cfg_["companion"], "enabled") : config::has_network_output(cfg_))) {
+        auto size = locals_.front()->size;
         companion_output_ = std::make_unique<NetworkDisplay>(cfg_["companion"].value("port", 8777), cfg_["ui"].value("port", 8765),
-                                                             cfg_path_.parent_path() / L"companion.json", size_.first, size_.second);
+                                                             cfg_path_.parent_path() / L"companion.json", size.first, size.second);
         companion_ = companion_output_.get();
     }
+    // Einzelausgang "network" (auch ohne Gerät: Vorschau/Tests): Seitenliste der Companion-App wie bisher
+    if (locals_.front()->type == "network") network_only_ = true;
     // Betriebsart gilt von Anfang an, auch für Geräte, die sich vor der ersten Zeichenrunde verbinden
     was_independent_ = independent();
     if (companion_) companion_->set_independent(true);
@@ -670,12 +724,13 @@ bool App::touch_enabled() const {
     // Schalter brauchen Touch: nur bei Ausgabe auf einen Bildschirm, mit eingeschaltetem Touch und erkanntem Touchscreen
     // Die Companion-App meldet Tipps immer (Touchscreen des Handys/Tablets)
     if (companion_) return true;
-    return dp_.value("output", "serial") == "monitor" && b(dp_, "touch", true) && touch_info().value("available", false);
+    const bool monitor_touch = std::any_of(locals_.begin(), locals_.end(), [&](const auto& lo) { return lo->type == "monitor" && touch_on(*lo); });
+    return monitor_touch && touch_info().value("available", false);
 }
 
 App::~App() {
     deck_runner_.reset();
-    serial_pump_.reset();   // its worker uses App state; stop it before anything else goes away
+    for (auto& lo : locals_) lo->pump.reset();   // their workers use App state; stop them before anything else goes away
     { std::lock_guard lock(stop_threads_mu_); stop_threads_.clear(); }
     if (update_) update_->stop();
     if (ha_) ha_->stop();
@@ -708,12 +763,31 @@ void App::mark_dirty() {
 
 void App::step_page(int delta, bool companion) {
     if (companion && companion_) {
-        if(!independent()) (companion_output_?companion_view_:primary_view_).step+=delta;
+        if(!independent()) (companion_output_?companion_view_:primary_view()).step+=delta;
         else {std::lock_guard lk(dev_mu_);for (auto& [id, d] : devices_) d->view.step += delta;}
     } else {
-        (companion && companion_output_ ? companion_view_.step : primary_view_.step) += delta;
+        (companion && companion_output_ ? companion_view_.step : primary_view().step) += delta;
     }
     mark_dirty();
+}
+
+void App::step_local(size_t index, int delta) {
+    if (index >= locals_.size()) return;
+    // Synchron: alle lokalen Ausgänge zeigen die Seite des ersten
+    (sync_locals() ? primary_view() : locals_[index]->view).step += delta;
+    mark_dirty();
+}
+
+bool App::sync_locals() const { return b(dp_, "sync", true); }
+
+bool App::touch_on(const LocalOutput& lo) const {
+    // Eintrag aus display.outputs; ohne Eintrag (nur Zeichnen) die Altfelder
+    return lo.cfg.is_object() && lo.cfg.contains("touch") ? b(lo.cfg, "touch", true) : b(dp_, "touch", true);
+}
+
+Output* App::output_of(const ViewState* view) const {
+    for (const auto& lo : locals_) if (&lo->view == view) return lo->out.get();
+    return locals_.front()->out.get();
 }
 
 void App::request_stop(double delay) {
@@ -777,7 +851,7 @@ std::vector<std::string> App::active_pages(bool companion, const std::vector<std
                                         {"football", football_ != nullptr},
                                         {"homeassistant", ha_ != nullptr}, {"spotify", spotify_ != nullptr}};
     std::vector<std::string> out;
-    bool network = dp_.value("output", "serial") == "network";
+    const bool network = network_only_;
     const ojson own = pages_override ? ojson(*pages_override) : ojson();   // eigene Liste eines Geräts ersetzt companion.pages
     const auto& selected = (companion || network) ? (pages_override ? own : cfg_["companion"]["pages"]) : dp_["visible_pages"];
     const auto& order = (companion || network) ? selected : dp_["pages"];
@@ -827,7 +901,8 @@ bool App::deck_available() const {
     // Nur wenn jemand tippen kann: Touch-Bildschirm am PC oder eine verbundene Companion-App.
     if (companion_ && !companion_->client_ids().empty()) return true;
     const int digitizer = GetSystemMetrics(SM_DIGITIZER);
-    return out_ && out_->is_monitor() && b(dp_, "touch", true) && (digitizer & (NID_INTEGRATED_TOUCH | NID_EXTERNAL_TOUCH));
+    return std::any_of(locals_.begin(), locals_.end(), [&](const auto& lo) { return lo->out && lo->out->is_monitor() && touch_on(*lo); }) &&
+           (digitizer & (NID_INTEGRATED_TOUCH | NID_EXTERNAL_TOUCH));
 }
 
 void App::deck_tapped(const std::string& view, const std::string& deck_id, const deck::Key& key) {
@@ -899,14 +974,15 @@ ojson App::connections() {
 
 std::pair<int, int> App::size() const {
     std::lock_guard lk(mu_);
-    return last_frame_ ? std::make_pair(last_frame_->w, last_frame_->h) : size_;
+    const auto& first = *locals_.front();
+    return first.frame ? std::make_pair(first.frame->w, first.frame->h) : first.size;
 }
 
 std::optional<Image> App::last_frame(bool companion) {
     // The shared Companion view (main or secondary output) and the first device both publish into the
     // Companion preview. Since page transitions animate the shared view for a moment, it could overwrite
     // the device frame. The Companion preview follows the first connected device, as render_devices intends.
-    if (companion && companion_ && (companion_output_ || out_.get() == companion_)) {
+    if (companion && companion_ && (companion_output_ || primary().out.get() == companion_)) {
         const auto ids = companion_->client_ids();
         if (!ids.empty()) {
             std::lock_guard dl(dev_mu_);
@@ -915,7 +991,7 @@ std::optional<Image> App::last_frame(bool companion) {
         }
     }
     std::lock_guard lk(mu_);
-    return companion && companion_output_ ? companion_frame_ : last_frame_;
+    return companion && companion_output_ ? companion_frame_ : primary().frame;
 }
 
 std::optional<Image> App::device_frame(const std::string& device_id) {
@@ -926,17 +1002,37 @@ std::optional<Image> App::device_frame(const std::string& device_id) {
 
 ojson App::page_navigation(bool companion) {
     std::lock_guard lk(mu_);
-    return companion && companion_output_ ? companion_navigation_ : navigation_;
+    return companion && companion_output_ ? companion_navigation_ : primary().navigation;
 }
 
 bool App::display_ok() {
     std::lock_guard lk(mu_);
-    return display_ok_;
+    return primary().ok;
 }
 
 std::string App::display_error() {
     std::lock_guard lk(mu_);
-    return display_error_;
+    return primary().error;
+}
+
+ojson App::output_status() {
+    ojson list = ojson::array();
+    for (const auto& lo : locals_) {
+        ojson e = {{"index", lo->index}, {"id", lo->id}, {"type", lo->type}, {"layout_id", layout_id_of(*lo)},
+                   {"name", lo->out ? lo->out->layout_name() : std::string()}, {"width", lo->size.first}, {"height", lo->size.second}};
+        std::lock_guard lk(mu_);
+        e["ok"] = lo->ok;
+        e["error"] = lo->error;
+        e["navigation"] = lo->navigation;   // {index,total,visible,current,can_step} dieses Ausgangs
+        list.push_back(std::move(e));
+    }
+    return list;
+}
+
+std::optional<Image> App::local_frame(size_t index) {
+    if (index >= locals_.size()) return std::nullopt;
+    std::lock_guard lk(mu_);
+    return locals_[index]->frame;
 }
 
 void App::system_theme_changed() {
@@ -995,6 +1091,7 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                                            const std::vector<std::string>* pages_override, ViewState* view, double tick, bool phone, const std::string& device, const std::string& forced_custom) {
     // [(Name, Seitenanzahl, Zeichenfunktion(seite, zeichner))] in der eingestellten Reihenfolge
     std::vector<PageEntry> out;
+    Output* const vout = output_of(view);   // the local output this view belongs to (transfer budget of animated plugin zones)
     for (auto& key : (forced_custom.empty()?active_pages(companion,pages_override):std::vector<std::string>{forced_custom})) {
         if(key=="ai") {
             auto snapshot=ai_->model().snapshot(std::time(nullptr));
@@ -1056,7 +1153,7 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
             if(!custom_view) continue;
             PageEntry entry{key,1,{}};
             const auto allowed_pages=active_pages(phone,pages_override);
-            entry.custom_draw=[this,custom_view=*custom_view,device,friends,people,phone,allowed_pages,view,tick,game_snapshot=game_?game_->snapshot():game::Snapshot{}](RendererSet& rs) {
+            entry.custom_draw=[this,vout,custom_view=*custom_view,device,friends,people,phone,allowed_pages,view,tick,game_snapshot=game_?game_->snapshot():game::Snapshot{}](RendererSet& rs) {
                 return custom::draw_out(custom_view,device,rs.width,rs.height,
                     [&](const custom::Tile& tile,const custom::Layout& layout,int w,int h)->std::optional<custom::TileDraw> {
                     if(tile.source.starts_with("plugin:")) {
@@ -1114,8 +1211,8 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                             for(const auto& widget:widgets) {auto found=std::find_if(page.widgets.begin(),page.widgets.end(),[&](const auto& w){return w.id==widget.id;});input.entries.push_back({widget.id,widget.seconds,found!=page.widgets.end() && !found->missing});}
                             std::vector<std::string> requests;
                             if(live_state && std::find(view->frame_next_requests.begin(),view->frame_next_requests.end(),installed->manifest.id+"/"+cycle_key)!=view->frame_next_requests.end())requests.push_back(tile.zone.id);
-                            auto kind=phone?OutputKind::companion:!out_?OutputKind::none:out_->is_monitor()?OutputKind::monitor:OutputKind::serial;
-                            auto transfer=phone || !out_?TransferStats{}:out_->transfer();
+                            auto kind=phone?OutputKind::companion:!vout?OutputKind::none:vout->is_monitor()?OutputKind::monitor:OutputKind::serial;
+                            auto transfer=phone || !vout?TransferStats{}:vout->transfer();
                             auto budget=budget_for(kind,transfer.bytes_per_second,transfer.last_seconds,live_state?view->render_ms.value_or(0):0,h,w,companion_?companion_->client_ids().size():0); configure_animation_budget(budget, animation_fps(cfg_));
                             auto choices=advance({input},state,tick,budget,requests);
                             if(live_state) {view->next_deadline=std::min(view->next_deadline,choices.next_deadline);view->animating=view->animating || choices.animating;}
@@ -1277,7 +1374,7 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                 return out;
             };
             if (view && manifest.layout && std::any_of(manifest.layout->zones.begin(),manifest.layout->zones.end(),[](const auto& z){return z.cycle.has_value();})) {
-                entry.prepare = [this,view,tick,phone,page,manifest,generation=installed->generation,layout_revision=installed->layout_revision,tile_width=r.width,tile_height=r.height](PageEntry& entry) {
+                entry.prepare = [this,vout,view,tick,phone,page,manifest,generation=installed->generation,layout_revision=installed->layout_revision,tile_width=r.width,tile_height=r.height](PageEntry& entry) {
                     using namespace plugins::schedule;
                     // Settings-preview redraws run on another thread: fresh local cycle, no live scheduling.
                     const bool live_state=on_display_thread();
@@ -1296,9 +1393,9 @@ std::vector<App::PageEntry> App::page_list(const std::vector<Friend>& friends, c
                         }
                         inputs.push_back(std::move(input));
                     }
-                    auto kind=phone ? OutputKind::companion : !out_ ? OutputKind::none : out_->is_monitor() ? OutputKind::monitor :
-                        out_.get()==companion_ ? OutputKind::companion : OutputKind::serial;
-                    auto transfer=phone || !out_ ? TransferStats{} : out_->transfer();
+                    auto kind=phone ? OutputKind::companion : !vout ? OutputKind::none : vout->is_monitor() ? OutputKind::monitor :
+                        vout==companion_ ? OutputKind::companion : OutputKind::serial;
+                    auto transfer=phone || !vout ? TransferStats{} : vout->transfer();
                     const float scale=render::scale_for(tile_width,tile_height);
                     const float spacing=theme::design(render::theme().style).spacing/12.f;
                     const float margin=10*spacing;
@@ -1605,15 +1702,16 @@ Image App::welcome(std::pair<int, int> size) {
                                             std::to_string(port));
 }
 
-bool App::connect_display() {
+bool App::connect_local(LocalOutput& lo) {
+    // Kann blockieren (seriell bis ~20 s): läuft für serielle Ausgänge auf deren Worker, sonst auf dem Anzeige-Thread.
+    std::string err;
     try {
-        out_->connect();
+        lo.out->connect();
     } catch (const std::exception& e) {
-        std::string err;
-        if (out_.get() == companion_) {
+        if (lo.out.get() == companion_) {
             err = std::string("Companion-App · ") + e.what();
             LOGW("app", "Companion: %s", e.what());
-        } else if (out_->is_monitor()) {
+        } else if (lo.out->is_monitor()) {
             err = std::string(e.what()) + " – Bildschirm in den Einstellungen prüfen";
             LOGW("app", "Bildschirm: %s", e.what());
         } else {
@@ -1621,53 +1719,86 @@ bool App::connect_display() {
                                              : "Display nicht gefunden – USB-Kabel und Anschluss prüfen";
             LOGW("app", "Display: %s (%s)", err.c_str(), e.what());
         }
+    } catch (...) {
+        err = "Ausgang meldet einen unbekannten Fehler";
+        LOGW("app", "Ausgang %s: unbekannter Fehler beim Verbinden", lo.id.c_str());
+    }
+    if (!err.empty()) {
+        lo.retry_at = mono() + 10;
         std::lock_guard lk(mu_);
-        display_error_ = err;
+        lo.error = err;
         return false;
     }
-    std::lock_guard lk(mu_);
-    display_ok_ = true;
-    display_error_.clear();
+    {
+        std::lock_guard lk(mu_);
+        lo.ok = true;
+        lo.error.clear();
+    }
+    mark_dirty();   // das nächste Bild sofort senden
     return true;
 }
 
-void App::output(const Image& frame, bool transition, const ojson& navigation, std::function<void()> done) {
+// Verbindungsaufbau und Wiederverbinden je Ausgang; ein Ausgang, der hängt oder fehlt, blockiert nur sich selbst.
+void App::start_connect(LocalOutput& lo) {
+    if (lo.connecting.exchange(true)) return;
+    auto run = [this, &lo] {
+        connect_local(lo);
+        lo.connecting = false;
+    };
+    if (lo.pump) lo.pump->post(run);
+    else run();
+}
+
+void App::service_outputs() {
+    for (auto& lo : locals_) {
+        if (!lo->out || lo->connecting) continue;
+        bool ok;
+        { std::lock_guard lk(mu_); ok = lo->ok; }
+        if (!ok && mono() >= lo->retry_at) start_connect(*lo);
+    }
+}
+
+void App::output(LocalOutput& lo, const Image& frame, bool transition, const ojson& navigation, std::function<void()> done) {
     {
         std::lock_guard lk(mu_);
-        last_frame_ = frame;
-        navigation_ = navigation;
+        lo.frame = frame;
+        lo.navigation = navigation;
     }
-    if (preview_dir_) {
+    if (preview_dir_ && lo.index == 0) {
         std::ofstream f(*preview_dir_ / "live.png", std::ios::binary);
         std::string png = encode_png(frame);
         f.write(png.data(), (std::streamsize)png.size());
     }
-    if (!out_ || !display_ok()) { if (done) done(); return; }
+    bool ok;
+    { std::lock_guard lk(mu_); ok = lo.ok; }
+    if (!lo.out || !ok) { if (done) done(); return; }
     // Teil-Updates übertragen nur geänderte Bänder; ein verlorenes Datenpaket bliebe sonst als Streifen stehen.
     // Deshalb bei jedem Seitenwechsel und alle 5 Minuten ein Vollbild.
     double now = mono();
-    const bool full = transition || now - last_full_ > 300;
-    if (full) last_full_ = now;
+    const bool full = transition || now - lo.last_full > 300;
+    if (full) lo.last_full = now;
     // Decided on the display thread; the transfer worker must not read view state.
     const bool playback = meter_ && spotify_ && spotify_->snapshot().playing &&
-        (std::count(primary_view_.current.begin(), primary_view_.current.end(), "spotify") ||
-         (meter_->active() && std::any_of(primary_view_.current.begin(),primary_view_.current.end(),[](const auto& key){return key.starts_with("custom:");})));
-    if (serial_output()) {
+        (std::count(lo.view.current.begin(), lo.view.current.end(), "spotify") ||
+         (meter_->active() && std::any_of(lo.view.current.begin(),lo.view.current.end(),[](const auto& key){return key.starts_with("custom:");})));
+    if (lo.pump) {
         // USB transfers take ~0.5 s per animated frame. Hand the newest frame
         // to the worker instead of stalling Companion rendering in this loop.
-        if (!serial_pump_) serial_pump_ = std::make_unique<FramePump>([this](const FramePump::Job& job) { transfer(job); });
-        serial_pump_->submit({frame, full, playback, std::move(done)});
+        lo.pump->submit({frame, full, playback, std::move(done)});
         return;
     }
-    transfer({frame, full, playback, std::move(done)});
+    transfer(lo, {frame, full, playback, std::move(done)});
 }
 
-void App::transfer(const FramePump::Job& job) {
+void App::transfer(LocalOutput& lo, const FramePump::Job& job) {
     struct Done { const std::function<void()>& f; ~Done() { if (f) f(); } } done{job.done};
     // After a failed transfer the display loop owns reconnecting; a frame queued
     // before the failure must not reopen the port behind its back.
-    if (!display_ok()) return;
-    if (job.full) out_->invalidate();
+    {
+        std::lock_guard lk(mu_);
+        if (!lo.ok) return;
+    }
+    if (job.full) lo.out->invalidate();
     try {
         // A slow serial transfer still displays this playback page. Keep the
         // meter alive until it completes, including exception cleanup.
@@ -1676,18 +1807,23 @@ void App::transfer(const FramePump::Job& job) {
             explicit PlaybackTransfer(audio::LevelMeter* m) : meter(m) { if (meter) meter->visible_transfer(true); }
             ~PlaybackTransfer() { if (meter) { meter->touch(); meter->visible_transfer(false); } }
         } playback_transfer(job.playback ? meter_.get() : nullptr);
-        int rows = out_->show(job.frame);
-        auto transfer = out_->transfer();
+        int rows = lo.out->show(job.frame);
+        auto transfer = lo.out->transfer();
         LOGD("app", "%d Zeilen, %.0f ms, %.0f kB/s", rows, transfer.last_seconds*1000, transfer.bytes_per_second.value_or(0)/1000);
     } catch (const std::exception& e) {
         std::lock_guard lk(mu_);
-        display_ok_ = false;
-        display_error_ = "Verbindung zum Display verloren – wird erneut versucht";
+        lo.ok = false;
+        lo.error = "Verbindung zum Display verloren – wird erneut versucht";
         LOGW("app", "Display: %s", e.what());
+    } catch (...) {
+        std::lock_guard lk(mu_);
+        lo.ok = false;
+        lo.error = "Verbindung zum Display verloren – wird erneut versucht";
+        LOGW("app", "Display: unbekannter Fehler");
     }
 }
 
-std::string App::primary_layout_id() const { return out_?out_->layout_id():std::string(); }
+std::string App::primary_layout_id() const { return layout_id_of(*locals_.front()); }
 nlohmann::json App::layout_displays() {
     auto result=nlohmann::json::array();
     const auto cache_path=cfg_path_.parent_path()/L"layouts"/L"displays.json";
@@ -1709,8 +1845,12 @@ nlohmann::json App::layout_displays() {
         result.push_back({{"id",id},{"name",name},{"width",size.first},{"height",size.second},
             {"usable_width",area.w},{"usable_height",area.h},{"online",online},{"tv",tv}});
     };
-    if(out_ && out_.get()!=companion_) {
-        auto id=primary_layout_id();if(!id.empty()) add(id,out_->layout_name(),out_->size(),display_ok(),false,profile_for(false));
+    for(const auto& lo:locals_) {
+        if(!lo->out || lo->out.get()==companion_) continue;
+        auto id=layout_id_of(*lo);
+        if(id.empty()) continue;
+        bool ok;{std::lock_guard lk(mu_);ok=lo->ok;}
+        add(id,lo->out->layout_name(),lo->out->size(),ok,false,profile_for(false,{},lo.get()));
     }
     // Nur bekannte lokale Ausgänge cachen; Companion-Profile sind bereits gespeichert.
     if(result.size()>16) result.erase(result.begin(),result.end()-16);
@@ -1729,17 +1869,21 @@ nlohmann::json App::layout_displays() {
     return result;
 }
 
-device::Profile App::profile_for(bool phone, const std::string& id) {
+device::Profile App::profile_for(bool phone, const std::string& id, const LocalOutput* lo) {
     device::Profile p;
+    if (!phone && !lo) lo = locals_.front().get();
+    // Einträge aus display.outputs haben eigene Sperrzone/Ausrichtung; der erste Ausgang fällt ohne Angabe auf display.keepout zurück.
+    const bool entry = !phone && lo->cfg.is_object() && !lo->cfg.empty() && lo->out;
     auto& settings = phone ? cfg_["companion"] : dp_;
-    p.keepout_physical = device::parse_insets(settings.value("keepout", ojson()));
+    if (entry && (lo->index > 0 || lo->cfg.contains("keepout"))) p.keepout_physical = device::parse_insets(lo->cfg.value("keepout", ojson()));
+    else p.keepout_physical = device::parse_insets(settings.value("keepout", ojson()));
     if (phone) p.keepout_physical = device::select_keepout(p.keepout_physical,
         id.empty() ? std::nullopt : companion_->device_keepout(id), cfg_["companion"].value("sync", true));
     if (!phone) {
-        auto o = s(dp_, "orientation", "landscape");
+        auto o = entry ? s(lo->cfg, "orientation", "landscape") : s(dp_, "orientation", "landscape");
         p.orientation = o == "portrait" ? Orientation::Portrait : o == "reverse_portrait" ? Orientation::ReversePortrait :
                         o == "reverse_landscape" ? Orientation::ReverseLandscape : Orientation::Landscape;
-        p.physical_rotates = s(dp_, "output", "serial") == "serial";
+        p.physical_rotates = entry ? lo->type == "serial" : s(dp_, "output", "serial") == "serial";
     }
     return p;
 }
@@ -1747,15 +1891,19 @@ device::Profile App::profile_for(bool phone, const std::string& id) {
 bool App::independent() const { return companion_ && !b(cfg_["companion"], "sync", true); }
 
 App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, double page_seconds, bool phone,
-                                const std::vector<std::string>* pages_override, bool dirty, bool register_redraw, const std::string& id) {
+                                const std::vector<std::string>* pages_override, bool dirty, bool register_redraw, const std::string& id, LocalOutput* lo) {
     RenderOut out;
     const double now = mono();
+    // The local output this view belongs to (null for Companion views); several local outputs each have their own.
+    Output* const lout = phone ? nullptr : (lo ? lo->out.get() : locals_.front()->out.get());
+    const std::string local_layout = phone ? std::string() : (lo ? layout_id_of(*lo) : primary_layout_id());
+    const std::string view_layout = phone ? (id.empty() ? std::string("network") : id) : local_layout;
     const auto frame_interval = [&] {
         const double desired = 1.0 / animation_fps(cfg_);
-        if (phone || !out_ || out_->is_monitor() || out_.get() == companion_) return desired;
+        if (phone || !lout || lout->is_monitor() || lout == companion_) return desired;
         // Serial writes are synchronous; pace native animation to the measured
         // previous transfer plus a short controller idle period, not a fixed 1 s.
-        return std::max(desired, .05 + std::max(0.0, out_->transfer().last_seconds));
+        return std::max(desired, .05 + std::max(0.0, lout->transfer().last_seconds));
     };
     // Fixed animation cadence: the next frame is due one interval after the previous ideal
     // frame time, not after the (slightly late) wake-up. Otherwise ~1 ms of timer overshoot per
@@ -1763,7 +1911,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     const auto paced_deadline = [&](ViewState& v, double t) {
         return pacing::advance(v.cadence, t, frame_interval());
     };
-    auto profile = profile_for(phone, id);
+    auto profile = profile_for(phone, id, lo);
     const double m_profile = mono();
     auto area = device::usable(size, profile);
     auto inset = profile.physical_rotates ? device::to_frame(profile.keepout_physical, profile.orientation) : profile.keepout_physical;
@@ -1779,7 +1927,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     // locked: the caller already holds render::mutex() (the theme is only read under that lock).
     const auto apply_transition = [&](bool switched, bool locked = false) {
         const std::string kind = s(dp_, "page_transition", "auto");
-        const bool smooth_output = phone || (out_ && out_->is_monitor());
+        const bool smooth_output = phone || (lout && lout->is_monitor());
         const bool same_size = !view.previous_frame.empty() && view.previous_frame.w == out.frame.w && view.previous_frame.h == out.frame.h;
         const auto style_of = [&] {
             return kind == "slide" ? render::PageTransition::Slide : kind == "fade" ? render::PageTransition::Fade : render::PageTransition::Hud;
@@ -1831,10 +1979,10 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     const auto game_snapshot=game_?game_->snapshot():game::Snapshot{};
     const double m_game = mono();
     const auto& game_cfg=cfg_["game_mode"];
-    const auto target=s(game_cfg,"target_display");
-    const bool primary_target=(target=="primary" || (!phone && target==primary_layout_id()));
-    // "network" (offered in the target list) means every Companion view; otherwise one paired device by ID.
-    const bool selected=primary_target?(&view==&primary_view_ || (phone && out_.get()==companion_ && !companion_output_)):(phone && (target=="network" || (!id.empty() && id==target)));
+    // game_mode.target_displays: "all" = every view, "primary" = the first local output (the network output when it is the only one),
+    // "network" = every Companion view, otherwise a layout ID (local output) or paired device ID.
+    const bool primary_view_target = &view == &primary_view() || (phone && network_only_ && !companion_output_);
+    const bool selected = runtime::game_target_matches(game_targets_, phone ? id : local_layout, phone, primary_view_target);
     const auto key=s(game_cfg,"view");
     auto document=game_snapshot.game && selected && key.starts_with("custom:")?custom::cached_view(cfg_path_.parent_path()/L"views",key.substr(7)):std::nullopt;
     auto content_frame=[&](const Image& source){Image content(area.w,area.h,Color{});if(source.w!=size.first || source.h!=size.second)return content;
@@ -1857,7 +2005,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
         if(!dirty && !changed && !resizing && now<view.next_deadline)return out;
         view.next_deadline=plugins::schedule::never;view.animating=false;
         std::lock_guard lock(render::mutex());
-        auto pages=page_list(discord_?with_aliases(discord_->friends(),cfg_):std::vector<Friend>{},friends_?friends_->people():std::vector<Friend>{},renderers_for(area.w,area.h),phone,pages_override,&view,now,phone,phone?(id.empty()?"network":id):primary_layout_id(),key);
+        auto pages=page_list(discord_?with_aliases(discord_->friends(),cfg_):std::vector<Friend>{},friends_?friends_->people():std::vector<Friend>{},renderers_for(area.w,area.h),phone,pages_override,&view,now,phone,view_layout,key);
         if(!pages.empty() && pages.front().custom_draw) {
             // draw() shares the existing keepout and arranged-touch transform.
             auto drawn=draw(pages,{{0,0,area.w,area.h}},0,size,area);
@@ -1875,9 +2023,10 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     bool leaving_game=false;   // the normal page sweeps back in over the game view
     if(view.game_active){leaving_game=true;view.game_active=false;view.transition_dir=-1;view.game_intro.reset();view.page=view.saved_page;view.switched=now-(view.game_entered-view.saved_switched);view.current.clear();dirty=true;}
     bool due = now - view.switched >= page_seconds;
+    if (view.follow) due = false;
     // Eine gerade bediente Deck-Seite bleibt stehen.
     if (due && std::any_of(view.current.begin(), view.current.end(), [](const auto& k) { return k.starts_with("deck:"); }) &&
-        deck_session_.held(!independent() ? std::string() : phone ? (id.empty() ? std::string("network") : id) : primary_layout_id(), now)) due = false;
+        deck_session_.held(!independent() ? std::string() : view_layout, now)) due = false;
     auto minute = clock_hhmm();
     // The animated HUD has its own per-output deadline. Leaving it in the
     // unconditional live path would redraw slower outputs on every monitor wake.
@@ -1885,7 +2034,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
                 !b(cfg_["system"], "hardware_hud");
     live = live || std::count(view.current.begin(),view.current.end(),"ai") > 0;
     for(const auto& key:view.current) if(key.starts_with("custom:")) {
-        if(auto doc=custom::cached_view(cfg_path_.parent_path()/L"views",key.substr(7))) for(const auto& tile:doc->effective(id).tiles) if(tile.source=="ai" || tile.source=="system") live=true;
+        if(auto doc=custom::cached_view(cfg_path_.parent_path()/L"views",key.substr(7))) for(const auto& tile:doc->effective(!phone && lo && lo->index > 0 ? local_layout : id).tiles) if(tile.source=="ai" || tile.source=="system") live=true;
     }
     live = live && now - view.last_render >= .5;
     // Keep visible playback alive even when silent capture publishes no changes.
@@ -1933,14 +2082,14 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
         };
         auto boxes = layout();
         const double t_layout = mono();
-        auto pages = page_list(friends, people, renderers_for(boxes[0].w, boxes[0].h), phone, pages_override, &view, now, phone, phone ? (id.empty()?"network":id) : primary_layout_id());
+        auto pages = page_list(friends, people, renderers_for(boxes[0].w, boxes[0].h), phone, pages_override, &view, now, phone, view_layout);
         const double t_list1 = mono();
         int total = 0;
         for (auto& p : pages) total += p.n;
         double t_list2 = t_list1;
         if (0 < total && total < (int)boxes.size()) {
             boxes = layout(total);
-            pages = page_list(friends, people, renderers_for(boxes[0].w, boxes[0].h), phone, pages_override, &view, now, phone, phone ? (id.empty()?"network":id) : primary_layout_id());
+            pages = page_list(friends, people, renderers_for(boxes[0].w, boxes[0].h), phone, pages_override, &view, now, phone, view_layout);
             total = 0; for (auto& p : pages) total += p.n;
             t_list2 = mono();
         }
@@ -2016,7 +2165,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
         std::count(view.current.begin(), view.current.end(), "system") > 0;
     view.animating = view.animating || hud_visible;
     if (view.animating) {
-        const bool fast_output = phone || !out_ || out_->is_monitor();
+        const bool fast_output = phone || !lout || lout->is_monitor();
         if (fast_output || hud_visible || view.next_deadline == plugins::schedule::never)
             view.next_deadline = std::min(view.next_deadline, paced_deadline(view, now));
         // Serial plugin reveal/cut steps retain their measured transfer budget.
@@ -2034,33 +2183,69 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     return out;
 }
 
-void App::render_view(bool secondary, bool dirty) {
-    auto& view = secondary ? companion_view_ : primary_view_;
-    bool phone = companion_ && (secondary || out_.get() == companion_);
-    auto size = phone ? companion_->size() : size_;
+void App::render_local(LocalOutput& lo, bool dirty) {
+    auto& view = lo.view;
+    const bool phone = companion_ && lo.out.get() == companion_;
+    auto size = phone ? companion_->size() : lo.size;
     auto& settings = phone ? cfg_["companion"] : dp_;
-    RenderOut r = render_core(view, size, settings.value("page_seconds", 15), phone, nullptr, dirty, !secondary);
+    RenderOut r = render_core(view, size, settings.value("page_seconds", 15), phone, nullptr, dirty, lo.index == 0, {}, &lo);
     if (r.skipped) return;
-    if (!secondary && serial_output()) {
+    if (serial_local(lo)) {
         // Touch targets follow the frame the USB worker actually transferred;
         // a replaced (never sent) frame never publishes its targets.
         auto taps = std::make_shared<std::vector<touch::Tile>>(std::move(r.taps));
-        output(r.frame, r.switched, r.navigation, [this, taps, area = r.area] {
+        output(lo, r.frame, r.switched, r.navigation, [this, &lo, taps, area = r.area] {
             std::lock_guard taps_lock(tap_mu_);
-            touch::stabilize_plugins(*taps,tap_tiles_,mono()); tap_tiles_ = std::move(*taps); tap_area_ = area;
+            touch::stabilize_plugins(*taps,lo.taps,mono()); lo.taps = std::move(*taps); lo.area = area;
         });
         return;
     }
     std::lock_guard lk(tap_mu_);
-    if (secondary) {
-        // Snapshot and its touch targets are published together.
-        companion_output_->show(r.frame);
-        touch::stabilize_plugins(r.taps,companion_taps_,mono());
-        companion_taps_ = std::move(r.taps); companion_tap_area_ = r.area;
-        std::lock_guard state(mu_);
-        companion_frame_ = r.frame; companion_navigation_ = r.navigation;
-    } else {
-        output(r.frame, r.switched, r.navigation); touch::stabilize_plugins(r.taps,tap_tiles_,mono()); tap_tiles_ = std::move(r.taps); tap_area_ = r.area;
+    output(lo, r.frame, r.switched, r.navigation); touch::stabilize_plugins(r.taps,lo.taps,mono()); lo.taps = std::move(r.taps); lo.area = r.area;
+}
+
+// Zweite Companion-Ausgabe neben den lokalen Ausgängen (companion_output_).
+void App::render_secondary(bool dirty) {
+    auto& view = companion_view_;
+    auto size = companion_->size();
+    RenderOut r = render_core(view, size, cfg_["companion"].value("page_seconds", 15), true, nullptr, dirty, false);
+    if (r.skipped) return;
+    std::lock_guard lk(tap_mu_);
+    // Snapshot and its touch targets are published together.
+    companion_output_->show(r.frame);
+    touch::stabilize_plugins(r.taps,companion_taps_,mono());
+    companion_taps_ = std::move(r.taps); companion_tap_area_ = r.area;
+    std::lock_guard state(mu_);
+    companion_frame_ = r.frame; companion_navigation_ = r.navigation;
+}
+
+// Alle lokalen Ausgänge nacheinander zeichnen. Jeder hat eigene Ansicht, Größe und Layout-ID; ein Fehler eines Ausgangs
+// betrifft nur ihn. display.sync: die weiteren Ausgänge folgen der Seite des ersten (eigenes Layout je Ausgang).
+void App::render_locals(bool dirty) {
+    const bool indep = independent();
+    const bool sync = sync_locals();
+    for (auto& up : locals_) {
+        LocalOutput& lo = *up;
+        if (indep && !(lo.out && lo.out.get() != companion_)) continue;   // USB-Display/Bildschirm bleibt wie gehabt
+        bool d = dirty;
+        lo.view.follow = sync && lo.index > 0;
+        if (lo.view.follow && !lo.view.game_active) {
+            const auto& shared = primary_view();
+            d = d || lo.view.page != shared.page;
+            lo.view.page = shared.page;
+            lo.view.switched = shared.switched;
+        }
+        try {
+            render_local(lo, d);
+        } catch (const std::exception& e) {
+            LOGE("app", "Ausgang %s: Zeichnen fehlgeschlagen: %s", lo.id.c_str(), e.what());
+            if (lo.out) {
+                lo.retry_at = mono() + 10;
+                std::lock_guard lk(mu_);
+                lo.ok = false;
+                lo.error = std::string("Fehler: ") + e.what();
+            }
+        }
     }
 }
 
@@ -2087,7 +2272,7 @@ void App::render_devices(bool dirty) {
         for(const auto& info:profiles["devices"]) if(info.value("id",std::string())==id) tv=info.value("tv",false);
         size=device::layout_size(size,tv);
         // Synchronisation betrifft die Companion-Seitenposition, nicht die USB-Ausgabe.
-        const auto& shared=companion_output_?companion_view_:primary_view_;
+        const auto& shared=companion_output_?companion_view_:primary_view();
         const bool page_changed=!independent() && d->view.page!=shared.page;
         if(!independent() && !d->view.game_active) { d->view.page=shared.page;d->view.switched=shared.switched; }
         const double render_start = mono();
@@ -2103,7 +2288,7 @@ void App::render_devices(bool dirty) {
         if (first) {   // Vorschau und Seitennavigation der Einstellungen folgen dem ersten Gerät
             std::lock_guard state(mu_);
             if (companion_output_) { companion_frame_ = r.frame; companion_navigation_ = r.navigation; }
-            else { last_frame_ = r.frame; navigation_ = r.navigation; }
+            else { primary().frame = r.frame; primary().navigation = r.navigation; }
         }
         { std::lock_guard lk(dev_mu_); d->frame = std::move(r.frame); }   // last use: move instead of a 4-16 MB copy
         first = false;
@@ -2132,8 +2317,8 @@ void App::queue_custom_page(const std::string& page,bool phone,const std::string
     auto queue=[&](ViewState& view){std::lock_guard lk(view.next_mu);view.page_request=page;};
     if(phone && !device.empty() && device!="network") {
         std::lock_guard lk(dev_mu_);auto it=devices_.find(device);if(it==devices_.end())return;
-        queue(independent()?it->second->view:(companion_output_?companion_view_:primary_view_));
-    } else queue(phone?companion_view_:primary_view_);
+        queue(independent()?it->second->view:(companion_output_?companion_view_:primary_view()));
+    } else queue(phone?companion_view_:primary_view());
     mark_dirty();
 }
 void App::queue_plugin_next(ViewState& view,const touch::PluginDecision& decision) {
@@ -2173,7 +2358,7 @@ void App::device_tap(const std::string& id, int x, int y, int w, int h) {
         if(plugin.kind==touch::PluginDecision::none) {
             if (auto* a = touch::action_at(d.taps, x, y)) action = *a;
             else if (auto selected = touch::at(d.taps, x, y)) { targets = *selected; have_target = true; }
-            else { if(independent()) d.view.step += tap.step;else (companion_output_?companion_view_:primary_view_).step+=tap.step; }   // wie sonst: links = zurück, sonst weiter
+            else { if(independent()) d.view.step += tap.step;else (companion_output_?companion_view_:primary_view()).step+=tap.step; }   // wie sonst: links = zurück, sonst weiter
         }
     }
     if(plugin.kind!=touch::PluginDecision::none) {execute_plugin(plugin);return;}
@@ -2181,6 +2366,72 @@ void App::device_tap(const std::string& id, int x, int y, int w, int h) {
     if (have_target) { if (!touch::open(targets)) LOGW("app", "Touch-Ziel nicht geöffnet: keine passende App oder Start fehlgeschlagen"); return; }
     mark_dirty();
 }
+// A detected game whose target displays are not connected would silently show nothing
+// (e.g. the phone was re-paired and got a new ID): say so once per game. Satisfied as soon as one target is reachable.
+void App::check_game_targets() {
+    if (!game_ || !b(cfg_["game_mode"], "enabled")) return;
+    const auto g = game_->snapshot();
+    if (!g.game || g.generation == game_target_checked_) return;
+    std::vector<runtime::LocalState> locals;
+    {
+        std::lock_guard lk(mu_);
+        for (const auto& lo : locals_)
+            if (lo->out && lo->out.get() != companion_) locals.push_back({layout_id_of(*lo), lo->ok});
+    }
+    const auto clients = companion_ ? companion_->client_ids() : std::vector<std::string>{};
+    const auto missing = runtime::unreachable_targets(game_targets_, locals, clients);
+    if (missing.empty()) return;   // re-checked every loop while the game runs; reported once per game when unreachable
+    game_target_checked_ = g.generation;
+    std::string list;
+    for (const auto& t : missing) list += (list.empty() ? "" : ", ") + t;
+    if (runtime::targets_satisfied(game_targets_, locals, clients))
+        LOGI("game", "Game-Mode: %s erkannt; nicht verbundene Ziel-Displays: %s (die übrigen Ziele zeigen die Spielansicht)", g.game->name.c_str(), list.c_str());
+    else
+        LOGW("game", "Game-Mode: %s erkannt, aber Ziel-Display %s ist nicht verbunden (neu gekoppelt? In den Einstellungen unter Game-Mode das Ziel-Display neu wählen)",
+             g.game->name.c_str(), list.c_str());
+}
+
+// Ein Durchlauf der Anzeigeschleife ohne Warten: Verbindungen, Zeichnen aller Ausgänge, Spielziel-Prüfung.
+void App::display_step(bool dirty) {
+    service_outputs();
+    if (companion_output_ && !companion_output_->running() && mono() >= companion_try_) {
+        try { companion_output_->connect(); }
+        catch (const std::exception& e) { LOGW("app", "Companion: %s", e.what()); }
+        companion_try_ = mono() + 30;
+    }
+    const bool indep = independent();
+    if (companion_) companion_->set_independent(true);
+    if (indep != was_independent_) {   // Betriebsart gewechselt: alles neu zeichnen
+        was_independent_ = indep;
+        dirty = true;
+        for (auto& lo : locals_) lo->view.size = {0, 0};
+        companion_view_.size = {0, 0};
+        std::vector<std::string> ids;
+        { std::lock_guard lk(dev_mu_); for (auto& [id, d] : devices_) ids.push_back(id); devices_.clear(); }
+        for (const auto& id : ids) companion_->forget_device(id);
+    }
+    render_locals(dirty);
+    if (!indep && companion_output_) render_secondary(dirty);
+    if (companion_) render_devices(dirty);
+    check_game_targets();
+}
+
+void App::tick_for_test(bool dirty) {
+    display_thread_ = std::this_thread::get_id();
+    display_step(dirty);
+}
+
+bool App::wait_outputs_idle_for_test(double seconds) {
+    const double end = mono() + seconds;
+    for (;;) {
+        bool busy = false;
+        for (auto& lo : locals_) busy = busy || (lo->pump && lo->pump->busy());
+        if (!busy) return true;
+        if (mono() >= end) return false;
+        Sleep(2);
+    }
+}
+
 void App::display_loop() {
     bool timer_boost = false;
     struct TimerRelease { bool& on; ~TimerRelease() { if (on) timeEndPeriod(1); } } timer_release{timer_boost};
@@ -2190,8 +2441,7 @@ void App::display_loop() {
         struct PowerThrottling { ULONG Version; ULONG ControlMask; ULONG StateMask; } state{1, 0x4 /* IGNORE_TIMER_RESOLUTION */, 0};
         SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof state);
     }
-    double next_try = 0, companion_try = 0;
-    if (out_) connect_display();
+    if (!locals_.empty()) service_outputs();   // erste Verbindungen noch vor dem ersten Bild anstoßen
     double wait_deadline = plugins::schedule::never;
     while (!stop_) {
         bool dirty;
@@ -2204,54 +2454,12 @@ void App::display_loop() {
             dirty_ = false;
         }
         if (stop_) break;
-        if (out_ && !display_ok() && mono() >= next_try)
-            if (!connect_display()) next_try = mono() + 10;
-        if (companion_output_ && !companion_output_->running() && mono() >= companion_try) {
-            try { companion_output_->connect(); }
-            catch (const std::exception& e) { LOGW("app", "Companion: %s", e.what()); }
-            companion_try = mono() + 30;
-        }
+        display_step(dirty);
         const bool indep = independent();
-        if (companion_) companion_->set_independent(true);
-        if (indep != was_independent_) {   // Betriebsart gewechselt: alles neu zeichnen
-            was_independent_ = indep;
-            dirty = true;
-            primary_view_.size = companion_view_.size = {0, 0};
-            std::vector<std::string> ids;
-            { std::lock_guard lk(dev_mu_); for (auto& [id, d] : devices_) ids.push_back(id); devices_.clear(); }
-            for (const auto& id : ids) companion_->forget_device(id);
-        }
-        if (indep) {
-            if (out_ && out_.get() != companion_) render_view(false, dirty);   // USB-Display/Bildschirm bleibt wie gehabt
-            render_devices(dirty);
-        } else {
-            render_view(false, dirty);
-            if(companion_output_) render_view(true,dirty);
-        }
-        if(companion_ && !indep) render_devices(dirty);
-        // A detected game whose target display is not connected would silently show nothing
-        // (e.g. the phone was re-paired and got a new ID): say so once per game.
-        if(game_ && b(cfg_["game_mode"],"enabled")) {
-            const auto g=game_->snapshot();
-            if(g.game && g.generation!=game_target_checked_) {
-                const auto target=s(cfg_["game_mode"],"target_display");
-                const auto clients=companion_?companion_->client_ids():std::vector<std::string>{};
-                const bool local_out=out_ && out_.get()!=companion_;
-                const bool primary=target=="primary" || target==primary_layout_id();
-                // "primary" is the local display when there is one, otherwise the network output.
-                const bool reachable=primary?(local_out?display_ok():!clients.empty())
-                    :target=="network"?!clients.empty():std::find(clients.begin(),clients.end(),target)!=clients.end();
-                // Re-checked every loop while the game runs; reported once per game when unreachable.
-                if(!reachable) {
-                    game_target_checked_=g.generation;
-                    LOGW("game", "Game-Mode: %s erkannt, aber Ziel-Display %s ist nicht verbunden (neu gekoppelt? In den Einstellungen unter Game-Mode das Ziel-Display neu wählen)",
-                         g.game->name.c_str(), target.c_str());
-                }
-            }
-        }
         std::vector<double> deadlines;
         bool animating=false;
-        if (!indep || (out_ && out_.get()!=companion_)) { deadlines.push_back(primary_view_.next_deadline); animating=primary_view_.animating; }
+        for (const auto& lo : locals_)
+            if (!indep || (lo->out && lo->out.get()!=companion_)) { deadlines.push_back(lo->view.next_deadline); animating=animating || lo->view.animating; }
         if (!indep && companion_output_) { deadlines.push_back(companion_view_.next_deadline); animating=animating || companion_view_.animating; }
         { std::lock_guard lk(dev_mu_); for (const auto& [id,d]:devices_) if (companion_) { deadlines.push_back(d->view.next_deadline); animating=animating || d->view.animating; } }
         bool metering=meter_ && meter_->active() && (meter_->available() || meter_->simulated());
@@ -2286,16 +2494,19 @@ void App::display_loop() {
 
 void App::show_settings() { if (show_settings_callback_) show_settings_callback_(); }
 
-bool App::open_item_at(int x, int y) {
-    if (!b(dp_, "touch", true)) return false;
-    return tap_at(x, y);
+bool App::open_item_at(int x, int y) { return open_item_at_local(primary(), x, y); }
+
+bool App::open_item_at_local(LocalOutput& lo, int x, int y) {
+    if (!touch_on(lo)) return false;
+    return tap_at(x, y, false, 0, 0, &lo);
 }
 
 void App::companion_tap(int x, int y, int w, int h) {
     tap_at(x, y, companion_output_ != nullptr, w, h);
 }
 
-bool App::tap_at(int x, int y, bool secondary, int w, int h) {
+bool App::tap_at(int x, int y, bool secondary, int w, int h, LocalOutput* lo) {
+    if (!lo) lo = &primary();
     touch::PluginDecision plugin;
     touch::Targets targets;
     std::function<void()> action;
@@ -2306,21 +2517,21 @@ bool App::tap_at(int x, int y, bool secondary, int w, int h) {
             auto image = last_frame(secondary);
             if (!image || image->w != w || image->h != h) return true;
         }
-        const auto tap = device::resolve_tap(secondary ? companion_tap_area_ : tap_area_, x, y);
+        const auto tap = device::resolve_tap(secondary ? companion_tap_area_ : lo->area, x, y);
         if (tap.blocked) return true;
-        const auto& tiles=secondary ? companion_taps_ : tap_tiles_;
+        const auto& tiles=secondary ? companion_taps_ : lo->taps;
         plugin=touch::plugin_decide(tiles,x,y,mono(),w>0 ? 1.0 : .3,[this](const auto& id){return plugin_access(id);});
-        if(plugin.kind==touch::PluginDecision::next) queue_plugin_next(secondary ? companion_view_ : primary_view_,plugin);
+        if(plugin.kind==touch::PluginDecision::next) queue_plugin_next(secondary ? companion_view_ : lo->view,plugin);
         if(plugin.kind==touch::PluginDecision::none)
             if (auto* a = touch::action_at(tiles,x,y)) action = *a;
         if (!action && plugin.kind==touch::PluginDecision::none) {
-            auto selected = touch::at(secondary ? companion_taps_ : tap_tiles_, x, y);
+            auto selected = touch::at(tiles, x, y);
             if (!selected) step = tap.step;
             else targets = *selected;
         }
     }
     if(plugin.kind!=touch::PluginDecision::none) {execute_plugin(plugin);return true;}
-    if (step) { step_page(step, secondary); return true; }
+    if (step) { if (secondary || lo->index == 0) step_page(step, secondary); else step_local(lo->index, step); return true; }
     if (action) {
         // w > 0: Tipp aus der Companion-App ohne Geräte-ID; sonst Touch am PC.
         deck::TapScope scope({w == 0, {}});
@@ -2334,14 +2545,18 @@ bool App::tap_at(int x, int y, bool secondary, int w, int h) {
 }
 
 bool App::setup_touch() {
-    if (auto* mon = dynamic_cast<MonitorDisplay*>(out_.get())) return mon->setup_touch();
+    for (auto& lo : locals_)
+        if (auto* mon = dynamic_cast<MonitorDisplay*>(lo->out.get())) return mon->setup_touch();
     return open_touch_setup();
 }
 
 void App::run() {
-    if (auto* mon = dynamic_cast<MonitorDisplay*>(out_.get())) {
-        mon->on_step = [this](int d) { step_page(d); };
-        mon->on_tap = [this](int x, int y) { return open_item_at(x, y); };
+    for (auto& up : locals_) {
+        LocalOutput* lo = up.get();
+        if (auto* mon = dynamic_cast<MonitorDisplay*>(lo->out.get())) {
+            mon->on_step = [this, lo](int d) { step_local(lo->index, d); };
+            mon->on_tap = [this, lo](int x, int y) { return open_item_at_local(*lo, x, y); };
+        }
     }
     {
         auto platform = deck::windows_platform();
@@ -2686,7 +2901,7 @@ void App::run() {
     if (update_) update_->start();
     display_loop();
     // Finish an in-flight USB transfer before services (meter) stop and before screen off/close.
-    serial_pump_.reset();
+    for (auto& lo : locals_) lo->pump.reset();
     plugin_worker.request_stop();
     if (plugin_worker.joinable()) plugin_worker.join();
     store_worker.request_stop();
@@ -2717,14 +2932,15 @@ void App::run() {
     if (football_) football_->stop();
     if (game_) game_->stop();
     if (sys_) sys_->stop();
-    if (out_) {
+    for (auto& lo : locals_) {
+        if (!lo->out) continue;
         if (b(dp_, "screen_off_on_exit", true) && !restart_) {
             try {
-                out_->screen_off();
+                lo->out->screen_off();
             } catch (...) {
             }
         }
-        out_->close();
+        lo->out->close();
     }
 }
 
