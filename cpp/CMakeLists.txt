@@ -75,6 +75,10 @@ target_link_options(fl-monitor-tests PRIVATE /MANIFEST:NO)
 add_executable(fl-multi-output-tests tests/multi_output_tests.cpp)
 target_link_libraries(fl-multi-output-tests PRIVATE flcore)
 target_link_options(fl-multi-output-tests PRIVATE /MANIFEST:NO)
+# Mehr-Ausgabe-Betrieb, Laufzeit (Fake-Ausgänge, keine Geräte)
+add_executable(fl-multi-runtime-tests tests/multi_runtime_tests.cpp)
+target_link_libraries(fl-multi-runtime-tests PRIVATE flcore)
+target_link_options(fl-multi-runtime-tests PRIVATE /MANIFEST:NO)
 
 # Streaming-Neustarts (TMDB): reine Logik mit festen JSON-Beispielen, kein Netzzugriff; unter Linux: tests/build-linux.sh
 add_executable(fl-tmdb-tests tests/tmdb_tests.cpp src/tmdb_logic.cpp)
