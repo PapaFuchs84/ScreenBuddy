@@ -15,6 +15,7 @@ Moved out of the README (status 2.9.4). German: [FUNKTIONEN.md](FUNKTIONEN.md). 
 - [PlayStation friends (from 2.9.3)](#playstation-friends-from-293)
 - [Colors & design (from 2.9.0)](#colors--design-from-290)
 - [Android Companion app (from 2.3.0, multiple devices from 2.7.0)](#android-companion-app-from-230-multiple-devices-from-270)
+- [Several output devices at the same time (unreleased)](#several-output-devices-at-the-same-time-unreleased)
 - [Plugin store and plugins (from 2.6.0)](#plugin-store-and-plugins-from-260)
 - [Plugin pages with zone layout and page editor (from 2.10.0)](#plugin-pages-with-zone-layout-and-page-editor-from-2100)
 - [Custom views, Game Mode, AI status and Spotify (from 2.10.0)](#custom-views-game-mode-ai-status-and-spotify-from-2100)
@@ -84,6 +85,28 @@ Use an Android phone or tablet as an additional display alongside your USB/HDMI 
 
 Validation: see the [2.7 release notes](RELEASE-NOTES-2.7.md). The automated multi-device checks are simulations; adb gestures do not replace physical finger acceptance. When switching from a debug APK the signature differs and a direct update is not possible (see the [2.6 release notes](RELEASE-NOTES-2.6.md)). Never uninstall the Companion app automatically: local data and pairings would be lost.
 
+## Several output devices at the same time (unreleased)
+
+ScreenBuddy runs any combination of output devices at the same time: **serial USB displays** (several are possible), **local monitors** (HDMI/USB, touch per monitor, several are possible) and **one network output** for Companion devices (several phones/TVs, at most 4 clients). The list is managed under **Settings → Display → Output devices** (`+ USB display`, `+ Monitor`, `+ Network (Companion)`, `Remove`; ▲/▼ changes the order, the first device is the primary output).
+
+- **Configuration:** `[meta] config_version = 2` and the list `display.outputs`. Every entry has an `id` (`a–z`, `0–9`, `_`, `-`, 1–32 characters) and a `type`:
+  - `serial`: `port` (`AUTO` or `COMn`), `orientation`, `brightness` (0–100), `reset_on_start`, optional `keepout`;
+  - `monitor`: `monitor` (empty = default screen, otherwise `\\.\DISPLAYn`), `touch`, `orientation`, optional `keepout`;
+  - `network`: only `id` and `type`.
+- **Synchronised or own page:** `display.sync` (default `true`): additional local outputs (USB displays and monitors) show the same page as the first one, each device with its own layout for its size. `false`: every local device pages with its own rotation. The network output still follows the Companion settings ([Companion](COMPANION.en.md)).
+- **Game Mode:** `game_mode.target_displays` is a list of `all`, `primary`, `network` and layout IDs of individual devices; `target_display` remains valid as an alias. See [GAME-MODE.en.md](GAME-MODE.en.md).
+- **Custom views:** the editor has one tab per device; layouts stay separate per device.
+- **Old configurations** are migrated automatically on load: `display.output`/`port`/`monitor` (and the related fields) become the first entry, plus `net` when Companion is enabled. On saving, ScreenBuddy mirrors the first entry back to `display.output`, `port` and `monitor` so an older version can still read the file (downgrade).
+- **Fault isolation:** if one device fails or hangs while connecting, the others are not stopped; ScreenBuddy retries it every 10 seconds.
+
+**Limits**
+
+- At most 8 outputs and at most 1 network entry; no COM port and no monitor twice. Only one USB display may use `AUTO`; with several USB displays pick fixed COM ports (the number is shown in Device Manager) so the assignment stays stable after a restart or replugging.
+- A COM port belongs to one process: if the vendor app or a second ScreenBuddy instance holds the same port, connecting fails.
+- Several serial displays on one USB hub share its bandwidth; animations then run slower.
+- Windows decides which touchscreen belongs to which monitor (wizard under **Display → Assign touchscreen**).
+- Changes to the device list take effect after **Save & apply** and a restart.
+
 ## Plugin store and plugins (from 2.6.0)
 
 Settings page **Plugin store** (group **App**, next to Companion and Plugins, can be switched off with `[ui] plugin_store`): search, check and install reviewed data plugins from the signed store `PapaFuchs84/ScreenBuddy-Plugins`. Signed index and signed revocation list (Ed25519, pinned public key), packages checked by SHA-256 and host declarations, daily background sync. Before installation the card shows which hosts a plugin would send data to. Installed plugins stay off until you enable them under **Plugins**; every host needs your consent. Since 2.7.0 store installations and updates stay disabled even without network sources; direct local manifest import behaves as before. Enabled plugins can be sorted and shown/hidden under **Pages & order**. The store shows signed preview images.
@@ -107,10 +130,10 @@ Details: [Plugin system](PLUGIN-SYSTEM.en.md) · [Tutorial](PLUGIN-TUTORIAL.en.m
 ## Custom views, Game Mode, AI status and Spotify (from 2.10.0)
 
 - **Custom views:** Under **App → Custom views** you combine tiles (system, lists, Spotify, Home Assistant entities, AI) by drag and drop into your own pages, arrange them per display and give each tile a touch target. Usage: [PHASE8-EIGENE-ANSICHTEN.md](PHASE8-EIGENE-ANSICHTEN.md) (German).
-- **Game Mode:** Detects a running game, shows a 2.5-second logo intro and then a custom game view (`custom:<id>`) on the chosen display. The target is `target_display`: `primary` (main output, default) or the ID of a paired Companion device. Setup and limits: [GAME-MODE.en.md](GAME-MODE.en.md).
+- **Game Mode:** Detects a running game, shows a 2.5-second logo intro and then a custom game view (`custom:<id>`) on the chosen display. The targets are set in `target_displays` (a list: `all`, `primary` (main output, default), `network` or the ID of an output device or paired Companion device; `target_display` remains valid as an alias). Setup and limits: [GAME-MODE.en.md](GAME-MODE.en.md).
 - **AI status:** Claude Code and Codex cards with status, session animation and optional limits (`n/a` when nothing is measured); also available as tiles in Custom views. Hook events stay local (loopback, default port 18765); limits need the account consent. State and limits: [ai-status-report.md](../cpp/ai-status-report.md) (German).
 - **Spotify:** When nothing is playing, the page shows the last played track (dimmed, no buttons); sign in again once under Settings › Spotify for this. Tapping the cover opens the Spotify app on the PC, also from a Companion device.
-- **Keepout:** Under **Display** you can reserve margins in whole pixels per device (USB display, monitor, Companion devices in independent mode). See [Navigation](NAVIGATION.en.md#device-profile-and-keepout-phase-4a-development).
+- **Keepout:** Under **Display** you can reserve margins in whole pixels per device (every USB display and monitor, Companion devices in independent mode). See [Navigation](NAVIGATION.en.md#device-profile-and-keepout-phase-4a-development).
 
 ## Browse views (from 2.0.4)
 

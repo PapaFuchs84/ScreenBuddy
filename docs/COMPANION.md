@@ -64,6 +64,8 @@ page_seconds = 5
 
 Nur Handy: `[display] output = "network"`; Seiten und Wechselrhythmus kommen dann ebenfalls aus `[companion]`. Der Dienst bleibt standardmäßig aus. Port 8765 sowie der aktuelle Einstellungsport sind für Companion gesperrt. Kopplungen und Schlüssel bleiben lokal und werden nicht ins Repository übernommen.
 
+**Netzwerk-Ausgang in der Geräteliste (nicht veröffentlicht):** Unter **Anzeige → Ausgabegeräte** erscheint der Companion-Ausgang als Eintrag `+ Netzwerk (Companion)` (`type = "network"` in `display.outputs`). Es gibt höchstens einen solchen Eintrag; alle gekoppelten Handys und Fernseher teilen sich ihn, mit höchstens 4 gleichzeitigen Clients. Der Dienst startet, wenn `companion.enabled` gesetzt ist oder die Liste einen Netzwerk-Eintrag enthält. Der Netzwerk-Ausgang ist unabhängig von den lokalen Geräten (auch mehreren USB-Displays und Monitoren) und nicht Teil von `display.sync`; Seiten und Wechselrhythmus bleiben unter `[companion]`. Fällt ein lokales Gerät aus, laufen die Companion-Geräte weiter (und umgekehrt). Siehe [Mehrere Ausgabegeräte](FUNKTIONEN.md#mehrere-ausgabegeräte-gleichzeitig-nicht-veröffentlicht).
+
 Prüfstand und Grenzen: siehe [Testprotokoll](../cpp/TESTPROTOKOLL.md). Der Vorgänger 0.2.1-preview wurde auf dem echten Redmi 8 installiert und über USB-Tethering geprüft: native Hoch-/Querformat-Ausgabe, Android-injizierte Wisch-/Tippgesten, automatischer Wechsel und Wiederverbindung mit gespeichertem Schlüssel erfolgreich. Der Nutzer hat scharfes Bild sowie langsames/normales Wischen und Tippen mit dem Finger bestätigt. Physischer USB-Betrieb in derselben neuen PC-Instanz, WLAN, Start beim Android-Boot und mehrere echte Geräte bleiben offen.
 
 ## Mehrere Handys gleichzeitig
