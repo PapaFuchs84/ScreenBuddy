@@ -53,6 +53,8 @@ const ojson& defaults() {
                         // Ausgabe: serial = USB-Display (3,5"), monitor = HDMI/USB-C-Bildschirm als Vollbildfenster
                         // output/port/monitor: Altfelder, spiegeln outputs[0] (Downgrade-Kompatibilität); maßgeblich ist outputs
                         {"output", "serial"}, {"monitor", ""}, {"touch", true}, {"outputs", ojson::array()},
+                        // sync: lokale Ausgänge zeigen dieselbe Seite wie der erste (eigenes Layout je Ausgang); aus = eigene Seitenrotation je Ausgang
+                        {"sync", true},
                         // Eigene Farben (theme = "eigen"): Vorlage plus #RRGGBB-Werte; leer = Farbe der Vorlage
                         {"color_base", "hell"}, {"color_bg", ""}, {"color_card", ""}, {"color_header", ""},
                         {"color_accent", ""}, {"color_text", ""}, {"color_muted", ""}};

@@ -254,6 +254,19 @@ static void targets() {
     CHECK((config::target_displays(config::defaults()) == std::vector<std::string>{"primary"}));
 }
 
+// display.sync: Standard an (lokale Ausgänge folgen der Seite des ersten); Roundtrip und Typprüfung
+static void sync_option() {
+    auto d = config::defaults();
+    CHECK(d["display"]["sync"] == true);
+    auto off = config::merge(d, ojson{{"display", {{"sync", false}}}});
+    CHECK(off["display"]["sync"] == false);
+    fs::path p = dir / "sync-rt.toml";
+    config::save(p, off);
+    CHECK(config::load(p)["display"]["sync"] == false);
+    CHECK(config::load(write_config("sync-default.toml", "[display]\nport = \"AUTO\"\n"))["display"]["sync"] == true);
+    CHECK(rejects(ojson{{"display", {{"sync", "ja"}}}}));
+}
+
 int main() {
     dir = fs::temp_directory_path() / ("fl-multi-output-tests-" + std::to_string(GetCurrentProcessId()));
     std::error_code ec;
@@ -264,6 +277,7 @@ int main() {
         roundtrip();
         validation();
         targets();
+        sync_option();
     } catch (const std::exception& e) {
         ++failed;
         std::printf("FAIL: unexpected exception: %s\n", e.what());
