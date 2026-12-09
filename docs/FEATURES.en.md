@@ -15,7 +15,7 @@ Moved out of the README (status 2.9.4). German: [FUNKTIONEN.md](FUNKTIONEN.md). 
 - [PlayStation friends (from 2.9.3)](#playstation-friends-from-293)
 - [Colors & design (from 2.9.0)](#colors--design-from-290)
 - [Android Companion app (from 2.3.0, multiple devices from 2.7.0)](#android-companion-app-from-230-multiple-devices-from-270)
-- [Several output devices at the same time (unreleased)](#several-output-devices-at-the-same-time-unreleased)
+- [Several output devices at the same time](#several-output-devices-at-the-same-time)
 - [Plugin store and plugins (from 2.6.0)](#plugin-store-and-plugins-from-260)
 - [Plugin pages with zone layout and page editor (from 2.10.0)](#plugin-pages-with-zone-layout-and-page-editor-from-2100)
 - [Custom views, Game Mode, AI status and Spotify (from 2.10.0)](#custom-views-game-mode-ai-status-and-spotify-from-2100)
@@ -85,7 +85,7 @@ Use an Android phone or tablet as an additional display alongside your USB/HDMI 
 
 Validation: see the [2.7 release notes](RELEASE-NOTES-2.7.md). The automated multi-device checks are simulations; adb gestures do not replace physical finger acceptance. When switching from a debug APK the signature differs and a direct update is not possible (see the [2.6 release notes](RELEASE-NOTES-2.6.md)). Never uninstall the Companion app automatically: local data and pairings would be lost.
 
-## Several output devices at the same time (unreleased)
+## Several output devices at the same time
 
 ScreenBuddy runs any combination of output devices at the same time: **serial USB displays** (several are possible), **local monitors** (HDMI/USB, touch per monitor, several are possible) and **one network output** for Companion devices (several phones/TVs, at most 4 clients). The list is managed under **Settings → Display → Output devices** (`+ USB display`, `+ Monitor`, `+ Network (Companion)`, `Remove`; ▲/▼ changes the order, the first device is the primary output).
 

@@ -18,7 +18,7 @@ KI-Nutzung: Getrennte bestätigte Konto-Opt-ins sind standardmäßig aus. Claude
 
 **Dein Zusatzbildschirm zeigt, was dich interessiert: Systemwerte, Freunde, Spielstände und Neuigkeiten.**
 
-![Version](https://img.shields.io/badge/version-2.17.3-F77F00)
+![Version](https://img.shields.io/badge/version-2.18.0-F77F00)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Testphase-F77F00)
@@ -34,7 +34,7 @@ KI-Nutzung: Getrennte bestätigte Konto-Opt-ins sind standardmäßig aus. Claude
 
 Windows-App für 3,5-Zoll-USB-Displays (480 × 320) und zusätzliche HDMI-/USB-C-Bildschirme, auch mit Touch. Sie läuft im Hintergrund und bietet native Windows-Einstellungen. Die C++20-App enthält den Installer in derselben EXE; Python, WebView2 und ein Visual-C++-Redistributable werden nicht benötigt.
 
-**Nicht veröffentlicht – mehrere Ausgabegeräte gleichzeitig:** ScreenBuddy betreibt jetzt beliebige Kombinationen aus **seriellen USB-Displays** (auch mehrere), **lokalen Monitoren** (HDMI/USB, Touch je Monitor, auch mehrere) und einem **Netzwerk-Ausgang** für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Die Geräte werden unter **Anzeige → Ausgabegeräte** als Liste verwaltet (höchstens 8 Einträge; bei mehreren USB-Displays feste COM-Ports wählen). Standardmäßig folgen weitere lokale Ausgänge der Seite des ersten Geräts (`display.sync`), jedes Gerät behält sein eigenes Layout. Fällt ein Gerät aus, laufen die anderen weiter; ScreenBuddy verbindet es alle 10 Sekunden neu. Alte Konfigurationen werden automatisch übernommen. [Einrichtung und Grenzen](docs/FUNKTIONEN.md#mehrere-ausgabegeräte-gleichzeitig-nicht-veröffentlicht) · [Changelog](CHANGELOG.md)
+**Neu in 2.18.0 – mehrere Ausgabegeräte gleichzeitig:** ScreenBuddy betreibt jetzt beliebige Kombinationen aus **seriellen USB-Displays** (auch mehrere), **lokalen Monitoren** (HDMI/USB, Touch je Monitor, auch mehrere) und einem **Netzwerk-Ausgang** für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Die Geräte werden unter **Anzeige → Ausgabegeräte** als Liste verwaltet (höchstens 8 Einträge; bei mehreren USB-Displays feste COM-Ports wählen). Standardmäßig folgen weitere lokale Ausgänge der Seite des ersten Geräts (`display.sync`), jedes Gerät behält sein eigenes Layout. Fällt ein Gerät aus, laufen die anderen weiter; ScreenBuddy verbindet es alle 10 Sekunden neu. Alte Konfigurationen werden automatisch übernommen. [Einrichtung und Grenzen](docs/FUNKTIONEN.md#mehrere-ausgabegeräte-gleichzeitig) · [Changelog](CHANGELOG.md)
 
 **Neu in 2.13.0 (18.11.2026):** Companion 1.2.0 animiert die **Seitenübergänge auf dem Gerät**; der PC überträgt je Übergang 1 statt 13–18 Bilder. Auf einem Redmi 8 sinkt die Frametime p99 von 23–24 auf 18–21 ms, unter WLAN-Schwankungen das Stottern von bis zu 21 % auf 2–5 %. Auf einem BeyondTV-Fernseher sinkt p99 von ~60 auf 25–35 ms, Frames über 33 ms von fast allen auf 0–6 je 30 s; Live-Inhalte bleiben dort bei etwa 15 Bildern/s (1080p-Dekodieren). Animationsrate-Standard für neue Installationen 60 Bilder/s. Store-Version: Einstellungen der EXE-Installation werden beim ersten Start übernommen, sofern sie noch keine eigenen hat. Messungen: [Animations-Runden](docs/ANIMATION-RUNDEN.md#2130--companion-120) · [Changelog](CHANGELOG.md)
 

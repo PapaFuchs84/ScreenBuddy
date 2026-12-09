@@ -4,7 +4,7 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## Unreleased
+## [2.18.0] - 2026-12-09
 
 - **Several output devices at the same time:** ScreenBuddy runs any combination of serial USB displays (several are possible), local monitors (HDMI/USB, touch per monitor, several are possible) and one network output for Companion devices (several phones/TVs, at most 4 clients). Devices are listed under **Display → Output devices** with an editor, COM/monitor selection and a recommendation to use fixed COM ports.
 - **Configuration:** `[meta] config_version = 2` and `display.outputs` (each entry has `id`, `type`, `port` or `monitor`, `orientation`, `brightness`, `touch`, `reset_on_start`, `keepout`). Old configurations are migrated automatically; on saving, the first entry is mirrored to `display.output`, `port` and `monitor` (downgrade).

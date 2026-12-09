@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.18.0 – 2026-12-09
+
+- Mehrere Ausgabegeräte gleichzeitig: display.outputs (serial/monitor/network), LocalOutput je Ausgang, Worker je serielles Display, display.sync, game_mode.target_displays, config_version 2 mit Migration.
+
 ## 2.17.3 – 2026-12-07
 
 - bf6: persisted last values (cache/bf6.json), stale marker, fewer requests, nucleus_id lookups, ID correction via /bfglobal/player.

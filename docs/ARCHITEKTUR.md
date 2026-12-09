@@ -46,7 +46,7 @@ flowchart LR
 
 ## 4. Lösungsstrategie
 
-- **Ein Prozess, mehrere Ausgaben:** Seiten werden einmal pro Ausgabegröße gerendert und an USB-Display, Monitor und Companion geliefert. Seit dem Mehr-Ausgabe-Betrieb (nicht veröffentlicht) laufen beliebige Kombinationen gleichzeitig: mehrere serielle USB-Displays, mehrere lokale Monitore und ein Netzwerk-Ausgang; die Liste steht in `display.outputs` (höchstens 8 Einträge).
+- **Ein Prozess, mehrere Ausgaben:** Seiten werden einmal pro Ausgabegröße gerendert und an USB-Display, Monitor und Companion geliefert. Seit dem Mehr-Ausgabe-Betrieb laufen beliebige Kombinationen gleichzeitig: mehrere serielle USB-Displays, mehrere lokale Monitore und ein Netzwerk-Ausgang; die Liste steht in `display.outputs` (höchstens 8 Einträge).
 - **Datenquellen entkoppelt:** jede Quelle liefert Modelle (`models.h`), die Renderer ist von den Quellen getrennt.
 - **Selbst gezeichnete Oberfläche** (Direct2D/DirectWrite) statt WebView2; der lokale HTTP-Dienst (`webui`, Standardport 8765, nur `127.0.0.1`) bleibt als Schnittstelle und für die eingebettete Anleitung; `/` liefert keine HTML-Einstellungsseite mehr.
 - **Sicherheit durch Voreinstellung:** Plugins sind rein deklarativ, Installationen bleiben ausgeschaltet, Hosts brauchen Freigabe.
@@ -86,7 +86,7 @@ sequenceDiagram
 ```
 
 - Mehrere Companions laufen seit 2.7 gleichzeitig, synchron oder unabhängig, mit eigener Auflösung und optional eigener Seitenliste.
-- Mehrere Ausgabegeräte (nicht veröffentlicht): `display.outputs` (mit `meta.config_version = 2`) ist maßgeblich; fehlt die Liste oder ist sie ungültig, leitet `output_config` sie aus den Altfeldern ab (bei aktivem Companion zusätzlich `net`). `save()` spiegelt den ersten Eintrag nach `display.output`/`port`/`monitor` zurück (Downgrade). Jeder lokale Ausgang hat eigene Ansicht, Verbindung, Übertragung und Touch-Ziele; ein hängendes oder ausgefallenes Gerät blockiert nur sich selbst und wird alle 10 Sekunden neu verbunden, beim Beenden werden alle Übertragungs-Worker gleichzeitig angehalten. `display.sync` (Standard an): weitere lokale Ausgänge folgen der Seite des ersten, mit eigenem Layout je Gerät; aus: eigene Seitenrotation. Der Companion-Dienst startet bei `companion.enabled` oder einem Netzwerk-Eintrag. Änderungen der Geräteliste brauchen einen Neustart.
+- Mehrere Ausgabegeräte: `display.outputs` (mit `meta.config_version = 2`) ist maßgeblich; fehlt die Liste oder ist sie ungültig, leitet `output_config` sie aus den Altfeldern ab (bei aktivem Companion zusätzlich `net`). `save()` spiegelt den ersten Eintrag nach `display.output`/`port`/`monitor` zurück (Downgrade). Jeder lokale Ausgang hat eigene Ansicht, Verbindung, Übertragung und Touch-Ziele; ein hängendes oder ausgefallenes Gerät blockiert nur sich selbst und wird alle 10 Sekunden neu verbunden, beim Beenden werden alle Übertragungs-Worker gleichzeitig angehalten. `display.sync` (Standard an): weitere lokale Ausgänge folgen der Seite des ersten, mit eigenem Layout je Gerät; aus: eigene Seitenrotation. Der Companion-Dienst startet bei `companion.enabled` oder einem Netzwerk-Eintrag. Änderungen der Geräteliste brauchen einen Neustart.
 - Kopplung: QR-Code oder PIN (6-stellig, 2 Minuten gültig, Sperre nach Fehlversuchen), Standardport 8777 (muss sich vom Port 8765 unterscheiden), nur private IPv4-Adressen, mDNS `_fuchslabs-display._tcp`, SHA-256-Fingerabdruck sichert TLS, Schlüssel DPAPI-geschützt in `companion.json` ([Protokoll](COMPANION-PROTOKOLL.md)).
 - Update-Hinweis: höchstens einmal am Tag, nie automatische Installation.
 - Wechselfeld (Entwicklungsstand 2.10.0): Die Zeitplanung ist rein und bekommt ihre Uhr injiziert (`zones::Cycle`); Übergänge nutzen einen Bildcache je Ansicht. Eine reale serielle Bildrate ist noch nicht gemessen.
@@ -105,7 +105,7 @@ Eine unsignierte `ScreenBuddy.exe` (Installer, App, Updater, Deinstaller). Stand
 
 ## 9. Offene Punkte
 
-- Mehr-Ausgabe-Betrieb (nicht veröffentlicht): belegt durch Konfigurations-, UI-Logik- und Laufzeitprüfungen mit Fake-Ausgängen (`cpp/tests/multi_output_tests.cpp`, `multi_runtime_tests.cpp`); eine Abnahme mit mehreren echten Geräten (USB-Hub-Bandbreite, Touch-Zuordnung, Wiederverbinden) ist nicht dokumentiert.
+- Mehr-Ausgabe-Betrieb: belegt durch Konfigurations-, UI-Logik- und Laufzeitprüfungen mit Fake-Ausgängen (`cpp/tests/multi_output_tests.cpp`, `multi_runtime_tests.cpp`); eine Abnahme mit mehreren echten Geräten (USB-Hub-Bandbreite, Touch-Zuordnung, Wiederverbinden) ist nicht dokumentiert.
 - Dateiliste, Ports, Pfade, PIN-Regeln, Loopback-Prüfungen, Update-Takt und Plugin-Transport (nur GET, HTTPS, keine Weiterleitungen) wurden stichprobenartig gegen `cpp/src/` und `CMakeLists.txt` geprüft; das Dokument ist nicht Zeile für Zeile verifiziert.
 - Online-Plugins und CRL/OCSP-Prüfungen gelten weiter als experimentell.
 - Packaging-Umleitung unter Windows kann einen anderen Einstellungsstand sichtbar machen (siehe [Release-Notizen 2.7](RELEASE-NOTES-2.7.md)).

@@ -15,7 +15,7 @@ Aus dem README ausgelagert (Stand 2.9.4). Englisch: [FEATURES.en.md](FEATURES.en
 - [PlayStation-Freunde (ab 2.9.3)](#playstation-freunde-ab-293)
 - [Farben & Design (ab 2.9.0)](#farben--design-ab-290)
 - [Android-Companion-App (ab 2.3.0, mehrere Geräte ab 2.7.0)](#android-companion-app-ab-230-mehrere-geräte-ab-270)
-- [Mehrere Ausgabegeräte gleichzeitig (nicht veröffentlicht)](#mehrere-ausgabegeräte-gleichzeitig-nicht-veröffentlicht)
+- [Mehrere Ausgabegeräte gleichzeitig](#mehrere-ausgabegeräte-gleichzeitig)
 - [Plugin-Store und Plugins (ab 2.6.0)](#plugin-store-und-plugins-ab-260)
 - [Plugin-Seiten mit Zonen-Layout und Seiten-Editor (ab 2.10.0)](#plugin-seiten-mit-zonen-layout-und-seiten-editor-ab-2100)
 - [Eigene Ansichten, Game-Mode, KI-Status und Spotify (ab 2.10.0)](#eigene-ansichten-game-mode-ki-status-und-spotify-ab-2100)
@@ -85,7 +85,7 @@ Ein Android-Handy oder -Tablet als zusätzliche Anzeige neben dem USB-/HDMI-Bild
 
 Prüfstand: siehe [Release-Notizen 2.7](RELEASE-NOTES-2.7.md). Die automatisierten Mehrgeräte-Prüfungen sind Simulationen; adb-Gesten ersetzen keine Abnahme mit dem Finger. Beim Wechsel von einer Debug-APK unterscheidet sich die Signatur, ein direktes Update ist nicht möglich (siehe [Release-Notizen 2.6](RELEASE-NOTES-2.6.md)). Die Android-App nie automatisch deinstallieren: lokale Daten und Kopplungen gingen verloren.
 
-## Mehrere Ausgabegeräte gleichzeitig (nicht veröffentlicht)
+## Mehrere Ausgabegeräte gleichzeitig
 
 ScreenBuddy betreibt beliebige Kombinationen von Ausgabegeräten gleichzeitig: **serielle USB-Displays** (auch mehrere), **lokale Monitore** (HDMI/USB, Touch je Monitor, auch mehrere) und **einen Netzwerk-Ausgang** für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Verwaltet wird die Liste unter **Einstellungen → Anzeige → Ausgabegeräte** (`+ USB-Display`, `+ Bildschirm`, `+ Netzwerk (Companion)`, `Entfernen`; ▲/▼ ändert die Reihenfolge, das erste Gerät ist die primäre Ausgabe).
 

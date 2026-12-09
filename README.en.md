@@ -18,7 +18,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 **Your second screen shows what matters to you: system stats, friends, game rankings and news.**
 
-![Version](https://img.shields.io/badge/version-2.17.3-F77F00)
+![Version](https://img.shields.io/badge/version-2.18.0-F77F00)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-testing-F77F00)
@@ -34,7 +34,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 A Windows app for 3.5-inch USB displays (480 × 320) and HDMI/USB-C secondary screens, including touch. It runs in the background and provides native Windows settings. The C++20 app and installer are one EXE; no Python, WebView2 or Visual C++ redistributable is required.
 
-**Unreleased – several output devices at the same time:** ScreenBuddy now runs any combination of **serial USB displays** (several are possible), **local monitors** (HDMI/USB, touch per monitor, several are possible) and one **network output** for Companion devices (several phones/TVs, at most 4 clients). Devices are managed as a list under **Display → Output devices** (at most 8 entries; with several USB displays pick fixed COM ports). By default additional local outputs follow the page of the first device (`display.sync`), and each device keeps its own layout. If one device fails, the others keep running; ScreenBuddy retries it every 10 seconds. Old configurations are migrated automatically. [Setup and limits](docs/FEATURES.en.md#several-output-devices-at-the-same-time-unreleased) · [Changelog](CHANGELOG.en.md)
+**New in 2.18.0 – several output devices at the same time:** ScreenBuddy now runs any combination of **serial USB displays** (several are possible), **local monitors** (HDMI/USB, touch per monitor, several are possible) and one **network output** for Companion devices (several phones/TVs, at most 4 clients). Devices are managed as a list under **Display → Output devices** (at most 8 entries; with several USB displays pick fixed COM ports). By default additional local outputs follow the page of the first device (`display.sync`), and each device keeps its own layout. If one device fails, the others keep running; ScreenBuddy retries it every 10 seconds. Old configurations are migrated automatically. [Setup and limits](docs/FEATURES.en.md#several-output-devices-at-the-same-time) · [Changelog](CHANGELOG.en.md)
 
 **New in 2.13.0 (18 November 2026):** Companion 1.2.0 animates **page transitions on the device**; the PC transfers 1 instead of 13–18 frames per transition. On a Redmi 8 frame time p99 drops from 23–24 to 18–21 ms, and stutter under Wi-Fi jitter from up to 21 % to 2–5 %. On a BeyondTV set p99 drops from about 60 to 25–35 ms, frames over 33 ms from almost all to 0–6 per 30 s; live content there stays at about 15 frames/s (1080p decoding). Default animation rate for new installations is 60 frames/s. Store edition: settings from the standalone install are imported on first launch if it has none of its own yet. Measurements (German): [animation rounds](docs/ANIMATION-RUNDEN.md#2130--companion-120) · [Changelog](CHANGELOG.en.md)
 
