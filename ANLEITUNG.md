@@ -21,18 +21,31 @@ Die Einstellungen öffnest du später jederzeit mit einem **Doppelklick auf das 
 |---|---|
 | „Die Hersteller-App des Displays läuft und belegt den Anschluss“ | Unter **Updates & Autostart** auf **Hersteller-App beenden** klicken. Danach auf **Autostart der Hersteller-App abschalten**, damit sie nicht bei jedem Windows-Start wieder aufgeht (Windows fragt einmal nach). |
 | „Display nicht gefunden“ | USB-Kabel prüfen, einen anderen USB-Anschluss am PC probieren. |
-| Bild steht auf dem Kopf | **Anzeige → Ausrichtung** auf „Quer 180°“ stellen. |
-| Display zu dunkel | **Anzeige → Helligkeit** erhöhen. |
+| Bild steht auf dem Kopf | **Anzeige → Ausgabegeräte**, das Gerät wählen und **Ausrichtung** auf „Quer 180°“ stellen. |
+| Display zu dunkel | **Anzeige → Ausgabegeräte**, das Gerät wählen und **Helligkeit** erhöhen. |
 
 ## HDMI/USB-C und Touch
 
 1. Bildschirm per HDMI oder USB-C anschließen und in Windows auf **Erweitern** stellen. Für Touch zusätzlich die USB-Touchverbindung herstellen.
-2. Unter **Anzeige → Display-Typ** die Ausgabe **Monitor** und unter **Bildschirm** den vorgesehenen Monitor wählen, dann **Speichern & anwenden**. Die Anzeige bleibt über der Taskleiste, ohne den Tastaturfokus zu übernehmen.
+2. Unter **Anzeige → Ausgabegeräte** mit **+ Bildschirm** einen Eintrag anlegen (oder einen vorhandenen wählen) und im Editor unter **Bildschirm** den vorgesehenen Monitor wählen, dann **Speichern & anwenden**. Die Anzeige bleibt über der Taskleiste, ohne den Tastaturfokus zu übernehmen.
 3. Erscheinen Berührungen auf einem anderen Bildschirm, unter **Touch-Bildschirm zuordnen** den **Windows-Assistent öffnen**. Die Anzeige pausiert während des Windows-Assistenten.
 4. Andere Bildschirme mit **Enter** überspringen. Steht der Assistententext auf dem gewünschten Touchscreen, diesen berühren. **Esc** bricht ab.
 5. Danach **Erneut prüfen** wählen; bei Bedarf **Touch-Steuerung** einschalten und speichern. Nach links wischen = nächste Seite, nach rechts = vorherige; Tippen links = zurück, sonst weiter. Tippen auf einen Blogbeitrag öffnet ihn im Browser auf dem PC (ab 2.0.6).
 
 Ohne erkannten Touchscreen ist der Einrichtungsbutton deaktiviert. Dann USB-Verbindung und Treiber prüfen. Die bisherige Prüfung nutzte injizierte Windows-Berührungen; echte Touch-Hardware und der vollständige Assistentenablauf bleiben offen.
+
+## Mehrere Anzeigen gleichzeitig (noch nicht veröffentlicht)
+
+ScreenBuddy kann mehrere Anzeigen zugleich betreiben: mehrere USB-Displays, mehrere Monitore (auch mit Touch) und die Companion-Geräte (Handys, Fernseher; höchstens 4 gleichzeitig).
+
+1. Unter **Anzeige → Ausgabegeräte** mit **+ USB-Display**, **+ Bildschirm** oder **+ Netzwerk (Companion)** Geräte hinzufügen. Das erste Gerät der Liste ist die primäre Ausgabe; ▲/▼ ändert die Reihenfolge, **Entfernen** löscht den gewählten Eintrag. Höchstens 8 Geräte, davon höchstens ein Netzwerk-Eintrag.
+2. Bei mehreren USB-Displays für jedes einen **festen COM-Port** wählen (die Nummer steht im Geräte-Manager) statt „Automatisch“. Nur ein Display darf automatisch suchen; kein COM-Port und kein Monitor darf doppelt vorkommen.
+3. **Lokale Displays synchron** (Standard an): USB-Displays und Bildschirme zeigen dieselbe Seite wie das erste Gerät, jedes mit eigenem Layout. Aus: jedes Gerät blättert selbst.
+4. **Speichern & anwenden**. Änderungen an der Geräteliste brauchen den Neustart, den ScreenBuddy dabei selbst ausführt.
+5. Touch je Monitor: bei jedem Bildschirm-Eintrag **Touch-Steuerung** ein- oder ausschalten. Welcher Touchscreen zu welchem Monitor gehört, legt Windows fest: **Touch-Bildschirm zuordnen** → **Windows-Assistent öffnen**.
+6. Eigene Ansichten: Der Editor zeigt für jedes Gerät einen eigenen Tab. Für den Game-Mode wählst du unter **Game-Mode → Ziel-Displays** per Kontrollkästchen, auf welchen Geräten die Spielansicht erscheint.
+
+Gut zu wissen: Fällt ein Gerät aus (Kabel gezogen, Handy weg), laufen die anderen weiter; ScreenBuddy versucht alle 10 Sekunden, es wieder zu verbinden. Ein COM-Port kann immer nur ein Programm nutzen – die Hersteller-App muss beendet sein. Mehrere USB-Displays an einem Hub teilen sich dessen Bandbreite, Animationen laufen dann langsamer; besser an getrennte Anschlüsse stecken.
 
 ## Touch-Ziele und Spielstunden (ab 2.0.8)
 
