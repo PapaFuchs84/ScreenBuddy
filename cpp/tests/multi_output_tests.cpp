@@ -9,6 +9,7 @@
 
 #include "config.h"
 #include "output_config.h"
+#include "util.h"
 
 using namespace fl;
 using fl::config::outputs;
@@ -267,6 +268,66 @@ static void sync_option() {
     CHECK(rejects(ojson{{"display", {{"sync", "ja"}}}}));
 }
 
+// Altclient-Nachläufer: keepout, ID bei Typwechsel, Spiegelung weiterer Felder (Downgrade), Warnung bei ungültiger Liste
+static void legacy_followups() {
+    const char* two = R"([{"id":"o1","type":"serial","port":"COM5","keepout":{"top":5}},{"id":"net","type":"network"}])";
+    auto multi = config::merge(config::defaults(), out_patch(two));
+    // keepout allein vom Altclient: ändert den Eintrag, auch beim Zurücksetzen auf 0
+    auto k = config::merge(multi, ojson{{"display", {{"keepout", {{"top", 20}, {"left", 3}}}}}});
+    CHECK(outputs(k)[0]["keepout"]["top"] == 20 && outputs(k)[0]["keepout"]["left"] == 3 && outputs(k)[0]["port"] == "COM5");
+    CHECK(outputs(k).size() == 2 && outputs(k)[1]["type"] == "network" && outputs(k)[1].contains("keepout") == false);
+    k = config::merge(k, ojson{{"display", {{"keepout", {{"top", 0}, {"left", 0}}}}}});
+    CHECK(outputs(k)[0]["keepout"]["top"] == 0 && outputs(k)[0]["keepout"]["left"] == 0);
+    // Typwechsel: ID passend zum neuen Typ, eigene ID bleibt
+    auto serial_only = config::merge(config::defaults(), out_patch(R"([{"id":"o1","type":"serial","port":"COM5"}])"));
+    auto to_net = config::merge(serial_only, ojson{{"display", {{"output", "network"}}}});
+    CHECK(outputs(to_net).size() == 1 && outputs(to_net)[0]["type"] == "network" && outputs(to_net)[0]["id"] == "net");
+    auto back = config::merge(to_net, ojson{{"display", {{"output", "serial"}, {"port", "COM6"}}}});
+    CHECK(outputs(back)[0]["type"] == "serial" && outputs(back)[0]["id"] == "o1" && outputs(back)[0]["port"] == "COM6");
+    auto mon = config::merge(serial_only, ojson{{"display", {{"output", "monitor"}}}});
+    CHECK(outputs(mon)[0]["type"] == "monitor" && outputs(mon)[0]["id"] == "o1");
+    auto custom = config::merge(config::defaults(), out_patch(R"([{"id":"front","type":"serial","port":"COM5"}])"));
+    CHECK(outputs(config::merge(custom, ojson{{"display", {{"output", "monitor"}}}}))[0]["id"] == "front");
+    CHECK(outputs(config::merge(custom, ojson{{"display", {{"output", "network"}}}}))[0]["id"] == "net");
+    // Serieller Eintrag + Netzwerk dahinter: Wechsel von outputs[0] auf monitor vergibt keine "net"-ID
+    auto two_m = config::merge(multi, ojson{{"display", {{"output", "monitor"}}}});
+    CHECK(outputs(two_m)[0]["id"] == "o1" && outputs(two_m)[1]["id"] == "net");
+
+    // Spiegelung nach display.* (Downgrade): nur Felder, die der Eintrag hat
+    auto cfg = config::defaults();
+    cfg["display"]["outputs"] = ojson::parse(R"([{"id":"o1","type":"serial","port":"COM5","orientation":"portrait","brightness":70,"reset_on_start":false,"keepout":{"top":9}}])");
+    fs::path p = dir / "mirror-fields.toml";
+    config::save(p, cfg);
+    std::string text = read_text(p);
+    CHECK(text.find("\norientation = \"portrait\"") != std::string::npos);
+    CHECK(text.find("\nbrightness = 70") != std::string::npos);
+    CHECK(text.find("\nreset_on_start = false") != std::string::npos);
+    auto kline = text.find("\nkeepout = ", text.find("[display]"));
+    CHECK(kline != std::string::npos && text.substr(kline, text.find('\n', kline + 1) - kline).find("\"top\" = 9") != std::string::npos);
+    cfg["display"]["outputs"] = ojson::parse(R"([{"id":"m","type":"monitor","monitor":"","touch":false,"orientation":"reverse_landscape"}])");
+    config::save(p, cfg);
+    text = read_text(p);
+    CHECK(text.find("\ntouch = false") != std::string::npos && text.find("\norientation = \"reverse_landscape\"") != std::string::npos);
+    CHECK(text.find("\nbrightness = 50") != std::string::npos);   // Monitor hat kein brightness: Altfeld (Standard) bleibt
+    CHECK(config::load(p)["display"]["touch"] == false);
+
+    // Ungültige display.outputs in der Datei: Rückfall auf Altfelder, mit Warnung im Protokoll
+    const fs::path logf = dir / "warn.log";
+    log_init(logf, false);
+    auto bad = config::load(write_config("bad-outputs.toml", "[display]\noutput = \"monitor\"\noutputs = [{type = \"network\"}, {type = \"network\"}]\n"));
+    CHECK(outputs(bad).size() == 1 && outputs(bad)[0]["type"] == "monitor");
+    auto bad2 = config::load(write_config("bad-outputs2.toml", "[display]\noutputs = \"serial\"\n"));
+    CHECK(outputs(bad2)[0]["type"] == "serial");
+    const std::string log1 = read_text(logf);
+    CHECK(log1.find("WARNING") != std::string::npos && log1.find("display.outputs") != std::string::npos);
+    CHECK(log1.find("at most one network") != std::string::npos);
+    config::load(write_config("good-outputs.toml", "[display]\noutputs = [{type = \"serial\", port = \"COM5\"}]\n"));
+    config::load(write_config("no-outputs.toml", "[display]\noutput = \"serial\"\n"));
+    config::load(write_config("empty-outputs.toml", "[display]\noutputs = []\n"));
+    CHECK(read_text(logf) == log1);   // gültig, fehlend oder leer: keine weitere Warnung
+    log_init({}, false);
+}
+
 int main() {
     dir = fs::temp_directory_path() / ("fl-multi-output-tests-" + std::to_string(GetCurrentProcessId()));
     std::error_code ec;
@@ -278,6 +339,7 @@ int main() {
         validation();
         targets();
         sync_option();
+        legacy_followups();
     } catch (const std::exception& e) {
         ++failed;
         std::printf("FAIL: unexpected exception: %s\n", e.what());

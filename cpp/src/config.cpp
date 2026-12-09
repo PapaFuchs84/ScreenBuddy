@@ -184,6 +184,9 @@ static void mirror_outputs_to_legacy(ojson& cfg) {
                 d["output"] = type;
                 if (type == "serial" && first.value("port", ojson("")).is_string()) d["port"] = first.value("port", "AUTO");
                 if (type == "monitor" && first.value("monitor", ojson("")).is_string()) d["monitor"] = first.value("monitor", "");
+                // Weitere Felder nur, wenn der Eintrag sie hat (ältere Builds lesen display.* statt der Liste)
+                for (const char* k : {"orientation", "brightness", "touch", "reset_on_start", "keepout"})
+                    if (first.contains(k)) d[k] = first[k];
             }
         }
     }
@@ -208,7 +211,19 @@ static void migrate_outputs(ojson& cfg, const ojson& user) {
         } catch (const std::exception&) {
         }
     }
-    cfg["display"]["outputs"] = valid.is_array() ? valid : legacy_outputs(cfg);
+    if (!valid.is_array()) {
+        // Eintrag vorhanden, aber ungültig: Rückfall auf die Altfelder (Verhalten unverändert), nur melden
+        if (const ojson* raw = user_value(user, "display", "outputs"); raw && !(raw->is_array() && raw->empty())) {
+            std::string why = "Liste erwartet / list required";
+            if (raw->is_array()) {
+                try { (void)normalize_outputs(*raw); } catch (const std::exception& e) { why = e.what(); }
+            }
+            LOGW("config", "display.outputs ungültig, alte Felder (display.output/port/…) gelten / display.outputs invalid, using legacy fields: %s", why.c_str());
+        }
+        cfg["display"]["outputs"] = legacy_outputs(cfg);
+    } else {
+        cfg["display"]["outputs"] = valid;
+    }
     long long version = CONFIG_VERSION;
     if (const ojson* v = user_value(user, "meta", "config_version"); v && v->is_number_integer()) version = std::max<long long>(version, v->get<long long>());
     cfg["meta"]["config_version"] = version;
@@ -465,7 +480,7 @@ static void apply_legacy_patch(ojson& out, const ojson& incoming) {
         out["game_mode"]["target_displays"] = ojson::array({out["game_mode"]["target_display"]});
     const ojson* inc = patch("display");
     if (!inc || inc->contains("outputs")) return;
-    static const char* const LEGACY[] = {"output", "port", "monitor", "orientation", "brightness", "touch", "reset_on_start"};
+    static const char* const LEGACY[] = {"output", "port", "monitor", "orientation", "brightness", "touch", "reset_on_start", "keepout"};
     if (std::none_of(std::begin(LEGACY), std::end(LEGACY), [&](const char* k) { return inc->contains(k); })) return;
     try {
         ojson list = ojson::array();
@@ -475,7 +490,11 @@ static void apply_legacy_patch(ojson& out, const ojson& incoming) {
             const ojson fresh = legacy_outputs(out)[0];
             ojson& first = list[0];
             if (inc->contains("output") && fresh["type"] != first["type"]) {
-                const ojson id = first["id"];
+                // Typwechsel: ID passend zum neuen Typ ("net" nur für network, "oN" sonst); eigene IDs bleiben.
+                // Leere ID = normalize_outputs vergibt die nächste freie.
+                std::string id = first.value("id", std::string());
+                const bool is_net = fresh["type"] == "network";
+                if (is_net ? id.rfind("net", 0) != 0 : id == "net") id.clear();
                 first = fresh;
                 first["id"] = id;
             } else {
@@ -483,6 +502,9 @@ static void apply_legacy_patch(ojson& out, const ojson& incoming) {
                     if (inc->contains(LEGACY[i]) && first.contains(LEGACY[i]) && fresh.contains(LEGACY[i])) first[LEGACY[i]] = fresh[LEGACY[i]];
             }
         }
+        // Sperrzone: der Eintrag gilt (app.cpp), also display.keepout auch dann übernehmen, wenn sie auf 0 zurückgesetzt wird
+        if (cur.is_array() && !cur.empty() && inc->contains("keepout") && list[0]["type"] != "network" && out["display"].contains("keepout"))
+            list[0]["keepout"] = out["display"]["keepout"];
         out["display"]["outputs"] = normalize_outputs(list);
     } catch (const std::exception& e) {
         throw std::invalid_argument(std::string("display.outputs: ") + e.what());
