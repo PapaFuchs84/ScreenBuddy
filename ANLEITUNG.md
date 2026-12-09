@@ -34,7 +34,7 @@ Die Einstellungen öffnest du später jederzeit mit einem **Doppelklick auf das 
 
 Ohne erkannten Touchscreen ist der Einrichtungsbutton deaktiviert. Dann USB-Verbindung und Treiber prüfen. Die bisherige Prüfung nutzte injizierte Windows-Berührungen; echte Touch-Hardware und der vollständige Assistentenablauf bleiben offen.
 
-## Mehrere Anzeigen gleichzeitig (noch nicht veröffentlicht)
+## Mehrere Anzeigen gleichzeitig
 
 ScreenBuddy kann mehrere Anzeigen zugleich betreiben: mehrere USB-Displays, mehrere Monitore (auch mit Touch) und die Companion-Geräte (Handys, Fernseher; höchstens 4 gleichzeitig).
 
