@@ -50,7 +50,8 @@ enum class Orientation { Portrait = 0, ReversePortrait = 1, Landscape = 2, Rever
 // 3,5"-USB-Display (480 × 320, Hardware-Revision A): USB-CDC-Serial, 115200 Baud, RGB565 little-endian
 class SerialDisplay : public Output {
 public:
-    SerialDisplay(std::string port, Orientation o, int brightness, bool reset_on_start);
+    // exclude: Anschlüsse, die andere Einträge fest konfiguriert haben; AUTO überspringt sie und alle bereits belegten.
+    SerialDisplay(std::string port, Orientation o, int brightness, bool reset_on_start, std::vector<std::string> exclude = {});
     ~SerialDisplay() override;
     std::pair<int, int> size() const override;
     void connect() override;
@@ -63,7 +64,8 @@ public:
     TransferStats transfer() const override { std::lock_guard lk(info_mu_); return stats_; }
     std::string layout_id() const override { std::lock_guard lk(info_mu_); return port_id_; }
     std::string layout_name() const override { std::lock_guard lk(info_mu_);return "USB-Display · "+resolved_port_; }
-    static std::optional<std::string> find_port();
+    static std::optional<std::string> find_port();            // erster Treffer
+    static std::vector<std::string> find_ports();             // alle angeschlossenen Displays (COM-Namen)
     static std::string rgb565le(const Image& img, int y0, int y1);
 
 private:
@@ -77,6 +79,8 @@ private:
     int show_locked(const Image& frame);
 
     std::string port_cfg_, port_id_, resolved_port_;
+    std::vector<std::string> exclude_;
+    std::string claimed_;          // vom Prozess belegter Anschluss (nur mu_)
     Orientation orientation_;
     int brightness_;
     bool reset_on_start_;
@@ -102,7 +106,8 @@ void dpi_aware();
 // HDMI/USB-C-Bildschirm (z. B. Leisten mit 1920 × 720): randloses Vollbildfenster, Touch per Wischen/Tippen
 class MonitorDisplay : public Output {
 public:
-    MonitorDisplay(std::string device, bool touch);
+    // exclude: Bildschirme, die andere Einträge fest gewählt haben (nur für device == "" = Standard relevant)
+    MonitorDisplay(std::string device, bool touch, std::vector<std::string> exclude = {});
     ~MonitorDisplay() override;
     std::pair<int, int> size() const override;
     void connect() override;

@@ -8,9 +8,12 @@
 #include <ntddser.h>
 #include <setupapi.h>
 
+#include <map>
+#include <mutex>
 #include <stdexcept>
 
 #include "output.h"
+#include "output_runtime.h"
 #include "util.h"
 
 namespace fl {
@@ -39,12 +42,24 @@ std::string encode(uint8_t cmd, int x = 0, int y = 0, int ex = 0, int ey = 0) {
 
 }  // namespace
 
+// Anschlüsse, die von einer SerialDisplay-Instanz dieses Prozesses gehalten werden (AUTO darf sie nicht nehmen).
+namespace {
+std::mutex claims_mu;
+std::map<std::string, const void*> claims;   // COM-Name (Großbuchstaben) -> Eigentümer
+std::string upper(std::string s) { for (auto& c : s) c = (char)toupper((unsigned char)c); return s; }
+}  // namespace
+
 std::optional<std::string> SerialDisplay::find_port() {
+    auto all = find_ports();
+    return all.empty() ? std::nullopt : std::optional<std::string>(all.front());
+}
+
+std::vector<std::string> SerialDisplay::find_ports() {
     HDEVINFO set = SetupDiGetClassDevsW(&GUID_DEVINTERFACE_COMPORT, nullptr, nullptr, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
-    if (set == INVALID_HANDLE_VALUE) return std::nullopt;
-    std::optional<std::string> found;
+    if (set == INVALID_HANDLE_VALUE) return {};
+    std::vector<std::string> found;
     SP_DEVINFO_DATA dev{sizeof dev};
-    for (DWORD i = 0; !found && SetupDiEnumDeviceInfo(set, i, &dev); ++i) {
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(set, i, &dev); ++i) {
         wchar_t id[512] = {};
         if (!SetupDiGetDeviceInstanceIdW(set, &dev, id, 512, nullptr)) continue;
         std::string inst = narrow(id);  // z. B. USB\VID_1A86&PID_5722\USB35INCHIPSV2
@@ -66,7 +81,7 @@ std::optional<std::string> SerialDisplay::find_port() {
         if (k == INVALID_HANDLE_VALUE) continue;
         wchar_t name[64] = {};
         DWORD sz = sizeof name;
-        if (RegQueryValueExW(k, L"PortName", nullptr, nullptr, (BYTE*)name, &sz) == ERROR_SUCCESS) found = narrow(name);
+        if (RegQueryValueExW(k, L"PortName", nullptr, nullptr, (BYTE*)name, &sz) == ERROR_SUCCESS) found.push_back(narrow(name));
         RegCloseKey(k);
     }
     SetupDiDestroyDeviceInfoList(set);
@@ -103,8 +118,8 @@ std::string SerialDisplay::rgb565le(const Image& img, int y0, int y1) {
     return out;
 }
 
-SerialDisplay::SerialDisplay(std::string port, Orientation o, int brightness, bool reset_on_start)
-    : port_cfg_(std::move(port)), orientation_(o), brightness_(brightness), reset_on_start_(reset_on_start) {}
+SerialDisplay::SerialDisplay(std::string port, Orientation o, int brightness, bool reset_on_start, std::vector<std::string> exclude)
+    : port_cfg_(std::move(port)), exclude_(std::move(exclude)), orientation_(o), brightness_(brightness), reset_on_start_(reset_on_start) {}
 
 SerialDisplay::~SerialDisplay() { close(); }
 
@@ -117,7 +132,25 @@ void SerialDisplay::open(int attempts) {
     for (int i = 1; i <= attempts; ++i) {
         std::string up = port_cfg_;
         for (auto& c : up) c = (char)toupper((unsigned char)c);
-        std::optional<std::string> port = up == "AUTO" ? find_port() : std::optional<std::string>(port_cfg_);
+        std::optional<std::string> port;
+        if (up == "AUTO") {
+            // Mehrere Displays: nur einen Anschluss nehmen, den kein anderer Eintrag fest konfiguriert hat und
+            // den keine andere Instanz gerade hält. Auswahl und Belegung unter einer Sperre (zwei Verbindungen gleichzeitig).
+            const auto candidates = find_ports();
+            std::lock_guard claim(claims_mu);
+            std::vector<std::string> exclude = exclude_;
+            for (const auto& [name, owner] : claims) if (owner != this) exclude.push_back(name);
+            port = runtime::pick_port(candidates, exclude);
+            if (port) claims[upper(*port)] = this;
+        } else {
+            port = port_cfg_;
+            std::lock_guard claim(claims_mu);
+            claims[upper(*port)] = this;
+        }
+        if (port) {
+            if (!claimed_.empty() && claimed_ != upper(*port)) { std::lock_guard claim(claims_mu); claims.erase(claimed_); }
+            claimed_ = upper(*port);
+        }
         if(port) {std::lock_guard info(info_mu_);resolved_port_=*port;port_id_=serial_layout_id(*port);}
         if (port) {
             std::wstring path = L"\\\\.\\" + widen(*port);
@@ -153,12 +186,18 @@ void SerialDisplay::open(int attempts) {
         }
         Sleep(1000);
     }
+    close_port();   // gibt auch die Belegung eines nicht zu öffnenden Anschlusses wieder frei
     throw std::runtime_error("Display nicht erreichbar");
 }
 
 void SerialDisplay::close_port() {
     if (handle_) CloseHandle(handle_);
     handle_ = nullptr;
+    if (!claimed_.empty()) {
+        std::lock_guard claim(claims_mu);
+        if (auto it = claims.find(claimed_); it != claims.end() && it->second == this) claims.erase(it);
+        claimed_.clear();
+    }
 }
 
 void SerialDisplay::write(const std::string& data) {
