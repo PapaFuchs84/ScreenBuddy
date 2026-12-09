@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "config.h"
 #include "gfx.h"
 
 namespace fl::ui::logic {
@@ -51,5 +52,33 @@ std::vector<size_t> filter_indices(const std::vector<std::string>& names, const 
 
 // QR-Code als Bild (schwarz auf weiß mit Ruhezone), module_px Pixel je Modul.
 Image qr_image(const std::string& text, int module_px = 6);
+
+// ---------- Ausgabegeräte (display.outputs) und Game-Mode-Ziele ----------
+// Einträge sind normalisierte Ausgänge im Sinn von fl::config::normalize_outputs (id, type, port|monitor, …).
+
+struct Bilingual {
+    std::string de, en;
+    const std::string& get(bool english) const { return english ? en : de; }
+};
+
+// Kurzname eines Ausgangs: "USB-Display · COM3", "Bildschirm · \\.\DISPLAY2", "Netzwerk (Companion)".
+std::string output_title(const ojson& entry, bool english);
+// Zusammenfassung nach Typ in Reihenfolge des Auftretens: "USB + Bildschirm + Netzwerk"; mehrfach "2 × USB + Bildschirm".
+std::string output_summary(const std::vector<ojson>& outputs, bool english);
+// Prüft die Liste so wie config::merge, aber mit verständlicher, zweisprachiger Meldung (Ausgang n: …).
+// nullopt = in Ordnung. Leere Liste ist hier ein Fehler (sonst fiele die Konfiguration auf die Altfelder zurück).
+std::optional<Bilingual> check_outputs(const std::vector<ojson>& outputs);
+// Neuer Eintrag mit freier ID. ports/monitors: erkannte COM-Ports bzw. Monitorkennungen (bevorzugte zuerst).
+// serial: erster noch nicht belegter Port, sonst AUTO; monitor: erster freier Bildschirm, sonst "" (Standard).
+ojson new_output(const std::string& type, const std::vector<ojson>& existing,
+                 const std::vector<std::string>& ports, const std::vector<std::string>& monitors);
+// Mehr als ein serielles Display: feste COM-Ports statt AUTO empfehlen.
+bool recommends_fixed_ports(const std::vector<ojson>& outputs);
+// Meldung aus config::merge/normalize_outputs ("Ausgang 1 / output 1: Port doppelt / duplicate port: COM3") in einer Sprache.
+std::string localize_message(const std::string& message, bool english);
+
+// Game-Mode-Ziele (game_mode.target_displays): "all" schließt alles andere aus, jede Einzelwahl löst "all" ab,
+// leer wird "primary". Reihenfolge der Angehakten bleibt, ohne Doppelte.
+std::vector<std::string> toggle_target(std::vector<std::string> targets, const std::string& id, bool on);
 
 }  // namespace fl::ui::logic
