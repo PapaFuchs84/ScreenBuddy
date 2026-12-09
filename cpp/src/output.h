@@ -39,6 +39,8 @@ public:
     virtual void invalidate() = 0;            // nächstes Bild komplett senden
     virtual void screen_off() = 0;
     virtual void close() = 0;
+    // Bricht ein laufendes oder späteres connect() ab (Beenden); ohne Warten, aus jedem Thread. Standard: nichts zu tun.
+    virtual void request_stop() {}
     virtual TransferStats transfer() const { return {}; }
     virtual bool is_monitor() const { return false; }
     virtual std::string layout_id() const { return {}; }
@@ -59,6 +61,8 @@ public:
     void invalidate() override;
     void screen_off() override;
     void close() override;
+    // Lässt open()/connect() in <= 100 ms mit std::runtime_error enden (Wartezeiten in kleinen Schritten); bleibt gesetzt.
+    void request_stop() override { stop_.store(true); }
 
     // Readable while a transfer holds mu_ (the display loop must not wait for USB).
     TransferStats transfer() const override { std::lock_guard lk(info_mu_); return stats_; }
@@ -71,6 +75,7 @@ public:
 private:
     void open(int attempts = 15);
     void close_port();
+    bool wait_ms(int ms);   // schlafen in 100-ms-Schritten; false, wenn request_stop() gesetzt wurde
     void write(const std::string& data);
     void hello();
     void set_brightness(int level);
@@ -84,6 +89,7 @@ private:
     Orientation orientation_;
     int brightness_;
     bool reset_on_start_;
+    std::atomic<bool> stop_{false};
     int band_height_ = 8;
     void* handle_ = nullptr;
     std::optional<Image> last_frame_;

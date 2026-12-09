@@ -11,6 +11,7 @@
 #include <functional>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "app.h"
@@ -334,8 +335,37 @@ static void config_defaults() {
     CHECK(empty.local_output_count() == 1 && empty.display_ok());   // nur zeichnen: wie bisher "in Ordnung"
 }
 
+// Beenden bei abgestecktem Display: open()/connect() warten nicht die vollen ~15 s (+5 s Reset). Kein echter COM-Port:
+// der Name "NOPORT-STOPTEST" existiert nicht, CreateFile scheitert sofort, nur die Wartezeiten laufen.
+static void serial_stop() {
+    SerialDisplay d("NOPORT-STOPTEST", Orientation::Landscape, 50, true);
+    std::atomic<bool> done{false};
+    std::string msg;
+    const double t0 = now_s();
+    std::thread th([&] {
+        try { d.connect(); } catch (const std::exception& e) { msg = e.what(); }
+        done = true;
+    });
+    Sleep(350);
+    CHECK(!done);   // wartet wirklich auf das Display (Wiederholungen)
+    d.request_stop();
+    const double end = now_s() + 3;
+    while (!done && now_s() < end) Sleep(5);
+    CHECK(done);
+    CHECK(now_s() - t0 < 1.5);   // ohne Abbruch wären es ~15 s
+    th.join();
+    CHECK(msg.find("abgebrochen") != std::string::npos);
+    const double t1 = now_s();   // bleibt gesetzt: weitere Versuche enden sofort
+    try { d.connect(); CHECK(false); } catch (const std::exception&) { CHECK(true); }
+    CHECK(now_s() - t1 < 0.5);
+    // request_stop() über die Basisklasse; Fake-Ausgänge ignorieren es
+    Fake f("x", false);
+    static_cast<Output&>(f).request_stop();
+    CHECK(true);
+}
+
 int main() {
-    root = fs::temp_directory_path() / ("fl-multi-runtime-tests-" + std::to_string(GetCurrentProcessId()));
+    root =fs::temp_directory_path() / ("fl-multi-runtime-tests-" + std::to_string(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root);
@@ -344,6 +374,7 @@ int main() {
         frame_pump_tasks();
         config_defaults();
         isolation();
+        serial_stop();
         layouts_and_sync();
     } catch (const std::exception& e) {
         ++failed;

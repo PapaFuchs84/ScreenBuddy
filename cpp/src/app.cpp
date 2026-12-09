@@ -780,6 +780,8 @@ void App::step_local(size_t index, int delta) {
 
 // Alle Übertragungs-Worker gleichzeitig anhalten (ein hängendes Verbinden wartet sonst Ausgang für Ausgang).
 void App::stop_pumps() {
+    // Zuerst laufende Verbindungsversuche abbrechen (serielles open/connect schläft sonst bis ~35 s), dann die Worker anhalten
+    for (auto& lo : locals_) if (lo->out) lo->out->request_stop();
     for (auto& lo : locals_) if (lo->pump) lo->pump->request_stop();
     for (auto& lo : locals_) lo->pump.reset();
 }

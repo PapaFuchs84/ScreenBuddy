@@ -130,6 +130,10 @@ std::pair<int, int> SerialDisplay::size() const {
 
 void SerialDisplay::open(int attempts) {
     for (int i = 1; i <= attempts; ++i) {
+        if (stop_.load()) {
+            close_port();
+            throw std::runtime_error("Verbinden abgebrochen");
+        }
         std::string up = port_cfg_;
         for (auto& c : up) c = (char)toupper((unsigned char)c);
         std::optional<std::string> port;
@@ -184,10 +188,21 @@ void SerialDisplay::open(int attempts) {
         } else {
             LOGW("display", "Display nicht gefunden (%d/%d)", i, attempts);
         }
-        Sleep(1000);
+        if (!wait_ms(1000)) {
+            close_port();
+            throw std::runtime_error("Verbinden abgebrochen");
+        }
     }
     close_port();   // gibt auch die Belegung eines nicht zu öffnenden Anschlusses wieder frei
     throw std::runtime_error("Display nicht erreichbar");
+}
+
+bool SerialDisplay::wait_ms(int ms) {
+    for (int left = ms; left > 0; left -= 100) {
+        if (stop_.load()) return false;
+        Sleep((DWORD)std::min(left, 100));
+    }
+    return !stop_.load();
 }
 
 void SerialDisplay::close_port() {
@@ -248,7 +263,7 @@ void SerialDisplay::connect() {
         // Wie die Referenz: Reset, danach meldet sich das Gerät ggf. an neuem Port
         write(encode(RESET));
         close_port();
-        Sleep(5000);
+        if (!wait_ms(5000)) throw std::runtime_error("Verbinden abgebrochen");
         open();
     }
     hello();
