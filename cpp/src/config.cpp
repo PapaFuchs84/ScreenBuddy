@@ -2,6 +2,7 @@
 #include "config.h"
 #include "deck.h"
 #include "custom_view.h"
+#include "output_config.h"
 
 #include <windows.h>
 
@@ -39,7 +40,10 @@ using Key = std::pair<std::string, std::string>;
 const ojson& defaults() {
     static const ojson d = [] {
         ojson j;
-        j["game_mode"] = {{"enabled",false},{"target_display","primary"},{"view",""},{"intro",true},{"reduce_motion",false},{"ping_target","1.1.1.1"},{"additional_games",""},{"exclusions",""}};
+        // Schema-Version der Konfiguration (2 = display.outputs als Liste); fehlt sie, wird in load() migriert
+        j["meta"] = {{"config_version", CONFIG_VERSION}};
+        // target_displays ersetzt target_display (bleibt als Alias gültig): "all" | "primary" | "network" | Layout-IDs
+        j["game_mode"] = {{"enabled",false},{"target_display","primary"},{"target_displays",ojson::array({"primary"})},{"view",""},{"intro",true},{"reduce_motion",false},{"ping_target","1.1.1.1"},{"additional_games",""},{"exclusions",""}};
         j["ai"] = {{"port",18765},{"enabled",false},{"automatic_usage",false},{"codex_real_account",false},{"claude_real_account",false}};
         j["discord"] = {{"enabled", true}, {"token", ""}, {"guild_ids", ojson::array()}, {"friend_ids", ojson::array()},
                         {"ignore_ids", ojson::array()}, {"show_offline", false}};
@@ -47,7 +51,8 @@ const ojson& defaults() {
                         {"page_seconds", 15}, {"animation_fps", 60}, {"page_transition", "auto"}, {"pages", PAGES}, {"visible_pages", PAGES}, {"title", "Discord-Freunde"},
                         {"screen_off_on_exit", true}, {"theme", theme::DEFAULT_ID},
                         // Ausgabe: serial = USB-Display (3,5"), monitor = HDMI/USB-C-Bildschirm als Vollbildfenster
-                        {"output", "serial"}, {"monitor", ""}, {"touch", true},
+                        // output/port/monitor: Altfelder, spiegeln outputs[0] (Downgrade-Kompatibilität); maßgeblich ist outputs
+                        {"output", "serial"}, {"monitor", ""}, {"touch", true}, {"outputs", ojson::array()},
                         // Eigene Farben (theme = "eigen"): Vorlage plus #RRGGBB-Werte; leer = Farbe der Vorlage
                         {"color_base", "hell"}, {"color_bg", ""}, {"color_card", ""}, {"color_header", ""},
                         {"color_accent", ""}, {"color_text", ""}, {"color_muted", ""}};
@@ -159,14 +164,75 @@ static ojson read_toml(const std::filesystem::path& path) {
 // The legacy HUD-only rate is retained as an import alias for local test configurations.
 static void import_animation_fps(ojson& cfg, const ojson& provided);
 
+static const ojson* user_value(const ojson& user, const char* sec, const char* key) {
+    if (!user.is_object() || !user.contains(sec) || !user[sec].is_object() || !user[sec].contains(key)) return nullptr;
+    return &user[sec][key];
+}
+
+// Legacy fields (display.output/port/monitor, game_mode.target_display) mirror the first entry of the new lists,
+// so an older build reading the same file still finds a sensible single output.
+static void mirror_outputs_to_legacy(ojson& cfg) {
+    if (!cfg.is_object()) return;
+    if (cfg.contains("display") && cfg["display"].is_object()) {
+        auto& d = cfg["display"];
+        if (d.contains("outputs") && d["outputs"].is_array() && !d["outputs"].empty() && d["outputs"][0].is_object()) {
+            const ojson& first = d["outputs"][0];
+            const std::string type = first.value("type", "");
+            if (type == "serial" || type == "monitor" || type == "network") {
+                d["output"] = type;
+                if (type == "serial" && first.value("port", ojson("")).is_string()) d["port"] = first.value("port", "AUTO");
+                if (type == "monitor" && first.value("monitor", ojson("")).is_string()) d["monitor"] = first.value("monitor", "");
+            }
+        }
+    }
+    if (cfg.contains("game_mode") && cfg["game_mode"].is_object()) {
+        auto& g = cfg["game_mode"];
+        if (g.contains("target_displays") && g["target_displays"].is_array() && !g["target_displays"].empty() &&
+            g["target_displays"][0].is_string()) {
+            const std::string first = g["target_displays"][0].get<std::string>();
+            g["target_display"] = (first == "all" || first == "network") ? std::string("primary") : first;
+        }
+    }
+}
+
+// Version 1 -> 2 (nur im Speicher; save() schreibt beim nächsten Speichern). Geprüft wird das Nutzerdokument:
+// meta.config_version fehlt oder display.outputs fehlt/leer/ungültig -> ein Eintrag aus den alten Feldern.
+// Eine gültige, nicht leere Liste bleibt auch ohne meta erhalten (handgeschrieben; sonst gingen die Einträge verloren).
+static void migrate_outputs(ojson& cfg, const ojson& user) {
+    ojson valid;
+    if (const ojson* list = user_value(user, "display", "outputs"); list && list->is_array() && !list->empty()) {
+        try {
+            valid = normalize_outputs(*list);
+        } catch (const std::exception&) {
+        }
+    }
+    cfg["display"]["outputs"] = valid.is_array() ? valid : legacy_outputs(cfg);
+    long long version = CONFIG_VERSION;
+    if (const ojson* v = user_value(user, "meta", "config_version"); v && v->is_number_integer()) version = std::max<long long>(version, v->get<long long>());
+    cfg["meta"]["config_version"] = version;
+    // game_mode.target_display (alt) -> target_displays = [alter Wert]
+    ojson targets;
+    try {
+        if (const ojson* t = user_value(user, "game_mode", "target_displays"))
+            targets = normalize_target_displays(*t);
+        else if (const ojson* old = user_value(user, "game_mode", "target_display"))
+            targets = normalize_target_displays(ojson::array({*old}));
+    } catch (const std::exception&) {
+        targets = ojson();
+    }
+    cfg["game_mode"]["target_displays"] = targets.is_array() ? targets : ojson::array({"primary"});
+    mirror_outputs_to_legacy(cfg);
+}
+
 ojson load(const std::filesystem::path& path) {
     ojson cfg = defaults();
+    ojson user = ojson::object();
     std::error_code ec;
     if (std::filesystem::exists(path, ec)) {
         // Alte Installationen behalten auch bei fehlendem theme-Schlüssel ihren alten Standard.
         cfg["display"]["theme"] = "hell";
         cfg["ui"]["standard_theme_choice"] = "pending";
-        ojson user = read_toml(path);
+        user = read_toml(path);
         for (auto& [sec, vals] : user.items()) {
             if (!vals.is_object()) continue;
             if (!cfg.contains(sec)) cfg[sec] = ojson::object();
@@ -175,6 +241,7 @@ ojson load(const std::filesystem::path& path) {
         // Inspect the user document rather than defaults: an old explicit 60 must survive migration.
         import_animation_fps(cfg, user);
     }
+    migrate_outputs(cfg, user);
     for (auto& [sec, key] : SECRETS) cfg[sec][key] = secure::unprotect(py_str(cfg[sec].value(key, ojson(""))));
     // Seiten, die eine ältere Konfiguration noch nicht kennt (z. B. "friends"), hinten anhängen
     std::vector<std::string> pages;
@@ -281,6 +348,8 @@ static ojson coerce(const std::string& sec, const std::string& key, const ojson&
             }
             return ojson(std::vector<unsigned long long>(ids.begin(), ids.end()));
         }
+        if (k == Key{"display", "outputs"}) return normalize_outputs(value);
+        if (k == Key{"game_mode", "target_displays"}) return normalize_target_displays(value);
         if (k == Key{"companion", "pages"} || k == Key{"display", "visible_pages"}) {
             std::vector<std::string> out;
             for (auto& p : value)
@@ -384,13 +453,47 @@ static void import_animation_fps(ojson& cfg, const ojson& provided) {
     cfg["system"]["hardware_hud_fps"] = normalized;
 }
 
+// Altclients (Einstellungsseite ohne outputs-Liste) senden display.output/port/monitor/… und game_mode.target_display.
+// Ohne Übertragung würde save() sie durch outputs[0] / target_displays[0] überschreiben: Änderung in die Listen übernehmen.
+static void apply_legacy_patch(ojson& out, const ojson& incoming) {
+    auto patch = [&](const char* sec) -> const ojson* {
+        return incoming.contains(sec) && incoming[sec].is_object() ? &incoming[sec] : nullptr;
+    };
+    if (const ojson* g = patch("game_mode"); g && g->contains("target_display") && !g->contains("target_displays"))
+        out["game_mode"]["target_displays"] = ojson::array({out["game_mode"]["target_display"]});
+    const ojson* inc = patch("display");
+    if (!inc || inc->contains("outputs")) return;
+    static const char* const LEGACY[] = {"output", "port", "monitor", "orientation", "brightness", "touch", "reset_on_start"};
+    if (std::none_of(std::begin(LEGACY), std::end(LEGACY), [&](const char* k) { return inc->contains(k); })) return;
+    try {
+        ojson list = ojson::array();
+        for (auto& e : outputs(out)) list.push_back(e);
+        const auto& cur = out["display"]["outputs"];
+        if (cur.is_array() && !cur.empty()) {
+            const ojson fresh = legacy_outputs(out)[0];
+            ojson& first = list[0];
+            if (inc->contains("output") && fresh["type"] != first["type"]) {
+                const ojson id = first["id"];
+                first = fresh;
+                first["id"] = id;
+            } else {
+                for (size_t i = 1; i < std::size(LEGACY); ++i)  // LEGACY[0] = output (Typ) ist oben behandelt
+                    if (inc->contains(LEGACY[i]) && first.contains(LEGACY[i]) && fresh.contains(LEGACY[i])) first[LEGACY[i]] = fresh[LEGACY[i]];
+            }
+        }
+        out["display"]["outputs"] = normalize_outputs(list);
+    } catch (const std::exception& e) {
+        throw std::invalid_argument(std::string("display.outputs: ") + e.what());
+    }
+}
+
 ojson merge(const ojson& cfg, const ojson& incoming) {
     ojson out = cfg;
     if (!incoming.is_object()) return out;
     import_animation_fps(out, cfg);
     const ojson& d = defaults();
     for (auto& [sec, vals] : incoming.items()) {
-        if (!d.contains(sec) || !vals.is_object()) continue;
+        if (!d.contains(sec) || !vals.is_object() || sec == "meta") continue;  // meta setzt nur die App selbst
         for (auto& [key, value] : vals.items()) {
             if (!d[sec].contains(key)) continue;
             if (is_secret(sec, key) && trim(py_str(value)).empty()) continue;
@@ -403,9 +506,11 @@ ojson merge(const ojson& cfg, const ojson& incoming) {
     }
     // Precedence depends on the explicit patch keys, never on JSON section iteration order.
     import_animation_fps(out, incoming);
+    apply_legacy_patch(out, incoming);
+    mirror_outputs_to_legacy(out);
     // Companion-Server und Einstellungsseite brauchen verschiedene Ports; 8765 bleibt der Einstellungsseite vorbehalten
     long long cport = out["companion"].value("port", 8777LL), uport = out["ui"].value("port", 8765LL);
-    bool companion_used = out["companion"].value("enabled", false) || out["display"].value("output", "serial") == "network";
+    bool companion_used = out["companion"].value("enabled", false) || has_network_output(out);
     if (companion_used && (cport == 8765 || cport == uport))
         throw std::invalid_argument("companion.port: muss sich vom Port der Einstellungsseite unterscheiden (nie 8765)");
     return out;
@@ -465,8 +570,9 @@ static std::string toml_value(const ojson& v) {
 }
 
 static const std::map<std::string, std::string> HEADERS = {
+    {"meta", "Schema der Datei (config_version 2: display.outputs als Liste) – nicht ändern"},
     {"discord", "Discord-Freunde (Bot-Token, Server, Personen)"},
-    {"display", "Display und Seitenwechsel (pages = Reihenfolge der Seiten)"},
+    {"display", "Display und Seitenwechsel (pages = Reihenfolge der Seiten; outputs = Ausgänge: serial/monitor/network, output/port/monitor spiegeln den ersten)"},
     {"system", "Systemansicht"},
     {"ai", "KI-Status / AI Status (nur lokal / local only)"},
     {"game_mode", "Game-Mode (lokal / local)"},
@@ -490,6 +596,7 @@ static void write_file(const std::filesystem::path& p, const std::string& data) 
 void save(const std::filesystem::path& path, const ojson& cfg) {
     ojson normalized = cfg;
     import_animation_fps(normalized, cfg);
+    mirror_outputs_to_legacy(normalized);
     std::vector<std::string> lines = {"# ScreenBuddy – wird von der Einstellungsoberfläche geschrieben.",
                                       "# Von Hand ändern ist möglich; die App danach neu starten.", ""};
     for (auto& [sec, keys] : defaults().items()) {
