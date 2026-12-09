@@ -59,6 +59,17 @@ public:
         cv_.notify_one();
     }
 
+    // Asks the worker to stop without waiting (shutdown of several outputs in parallel); the destructor joins.
+    void request_stop() {
+        {
+            std::lock_guard lk(mu_);
+            stopping_ = true;
+            pending_.reset();
+            tasks_.clear();
+        }
+        cv_.notify_all();
+    }
+
     // Drops a pending frame and waits for an in-flight transfer to finish.
     void stop() {
         {

@@ -380,7 +380,7 @@ App::App(ojson cfg, std::filesystem::path cfg_path, std::vector<std::unique_ptr<
     companion_view_.switched = mono();
     // Companion-App: entweder der Ausgang selbst (nur Netzwerkausgabe) oder zusätzlich zu den lokalen Ausgängen
     if (companion_output_) companion_ = companion_output_.get();
-    if (!companion_ && !preview_dir_ && (no_outputs ? b(cfg_["companion"], "enabled") : config::has_network_output(cfg_))) {
+    if (!companion_ && !preview_dir_ && (no_outputs ? b(cfg_["companion"], "enabled") : (b(cfg_["companion"], "enabled") || config::has_network_output(cfg_)))) {
         auto size = locals_.front()->size;
         companion_output_ = std::make_unique<NetworkDisplay>(cfg_["companion"].value("port", 8777), cfg_["ui"].value("port", 8765),
                                                              cfg_path_.parent_path() / L"companion.json", size.first, size.second);
@@ -730,7 +730,7 @@ bool App::touch_enabled() const {
 
 App::~App() {
     deck_runner_.reset();
-    for (auto& lo : locals_) lo->pump.reset();   // their workers use App state; stop them before anything else goes away
+    stop_pumps();   // their workers use App state; stop them before anything else goes away
     { std::lock_guard lock(stop_threads_mu_); stop_threads_.clear(); }
     if (update_) update_->stop();
     if (ha_) ha_->stop();
@@ -776,6 +776,12 @@ void App::step_local(size_t index, int delta) {
     // Synchron: alle lokalen Ausgänge zeigen die Seite des ersten
     (sync_locals() ? primary_view() : locals_[index]->view).step += delta;
     mark_dirty();
+}
+
+// Alle Übertragungs-Worker gleichzeitig anhalten (ein hängendes Verbinden wartet sonst Ausgang für Ausgang).
+void App::stop_pumps() {
+    for (auto& lo : locals_) if (lo->pump) lo->pump->request_stop();
+    for (auto& lo : locals_) lo->pump.reset();
 }
 
 bool App::sync_locals() const { return b(dp_, "sync", true); }
@@ -2114,6 +2120,10 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
                 }
                 view.switched = mono();
             }
+            if (view.follow_switch) {   // display.sync: the first output turned the page
+                view.follow_switch = false;
+                if (total > cols) { out.switched = true; view.transition_dir = view.follow_dir; view.transition_manual = false; }
+            }
             view.page = total > cols ? view.page % total : 0;
             int start = view.page;
             std::set<std::string> visible_plugins;
@@ -2231,7 +2241,7 @@ void App::render_locals(bool dirty) {
         lo.view.follow = sync && lo.index > 0;
         if (lo.view.follow && !lo.view.game_active) {
             const auto& shared = primary_view();
-            d = d || lo.view.page != shared.page;
+            if (lo.view.page != shared.page) { d = true; lo.view.follow_switch = true; lo.view.follow_dir = shared.transition_dir; }
             lo.view.page = shared.page;
             lo.view.switched = shared.switched;
         }
@@ -2901,7 +2911,7 @@ void App::run() {
     if (update_) update_->start();
     display_loop();
     // Finish an in-flight USB transfer before services (meter) stop and before screen off/close.
-    for (auto& lo : locals_) lo->pump.reset();
+    stop_pumps();
     plugin_worker.request_stop();
     if (plugin_worker.joinable()) plugin_worker.join();
     store_worker.request_stop();

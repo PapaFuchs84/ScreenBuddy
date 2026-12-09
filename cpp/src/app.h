@@ -180,6 +180,8 @@ private:
         double keepout_warning = -60;
         int page = 0;
         bool follow = false;   // follows the page of the first local output (display.sync); never rotates by itself
+        bool follow_switch = false;   // the followed page changed: treat the next frame as a page switch (transition, full serial frame)
+        int follow_dir = 1;
         double switched = 0;
         std::atomic<int> step{0};
         std::vector<std::string> current;
@@ -253,6 +255,7 @@ private:
     bool serial_local(const LocalOutput& lo) const { return lo.out && !lo.out->is_monitor() && lo.out.get() != (Output*)companion_; }
     std::string layout_id_of(const LocalOutput& lo) const { return lo.out ? lo.out->layout_id() : std::string(); }
     bool sync_locals() const;
+    void stop_pumps();
     bool touch_on(const LocalOutput& lo) const;
     void build_locals(std::vector<std::unique_ptr<Output>> outs);
     void service_outputs();
