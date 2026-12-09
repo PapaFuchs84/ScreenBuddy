@@ -4,6 +4,16 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## Nicht veröffentlicht
+
+- **Mehrere Ausgabegeräte gleichzeitig:** ScreenBuddy betreibt beliebige Kombinationen aus seriellen USB-Displays (auch mehrere), lokalen Monitoren (HDMI/USB, Touch je Monitor, auch mehrere) und einem Netzwerk-Ausgang für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Die Geräte stehen unter **Anzeige → Ausgabegeräte** als Liste mit Editor, COM-/Monitorwahl und Empfehlung für feste COM-Ports.
+- **Konfiguration:** `[meta] config_version = 2` und `display.outputs` (je Eintrag `id`, `type`, `port` bzw. `monitor`, `orientation`, `brightness`, `touch`, `reset_on_start`, `keepout`). Alte Konfigurationen werden automatisch migriert; beim Speichern wird der erste Eintrag nach `display.output`, `port` und `monitor` gespiegelt (Downgrade).
+- **`display.sync`** (Standard an): weitere lokale Ausgänge folgen der Seite des ersten, mit eigenem Layout je Gerät; aus: eigene Seitenrotation je Ausgang.
+- **Game-Mode:** `game_mode.target_displays` (`all`, `primary`, `network` oder Layout-IDs) als Kontrollkästchen-Liste; `target_display` bleibt als Alias.
+- **Fehlerisolation:** Ein ausgefallenes Gerät stoppt die anderen nicht; ScreenBuddy verbindet es alle 10 Sekunden neu.
+- Der Editor für Eigene Ansichten zeigt je Gerät einen Tab.
+- **Grenzen:** höchstens 8 Ausgänge und 1 Netzwerk-Eintrag, kein COM-Port und kein Monitor doppelt (nur ein USB-Display mit `AUTO`); ein COM-Port gehört einem Prozess; serielle Displays an einem Hub teilen sich die USB-Bandbreite (langsamere Animationen); die Touch-Zuordnung legt Windows fest; Änderungen der Geräteliste brauchen einen Neustart.
+
 ## 2.17.3 – 2026-12-07
 
 - **Battlefield-6-Rangliste stabiler:** Die letzten gültigen Werte werden gespeichert und überstehen einen Neustart. Liefert gametools.network nichts, zeigt die Zeile sie gedämpft mit „Stand …“.
