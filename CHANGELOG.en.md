@@ -4,6 +4,14 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [2.18.1] - 2026-12-11
+
+**Test status 2.18.1:** all 27 release checks (Run-ReleaseChecks.ps1) pass, results identical to 2.18.0. Isolated test instance with Game Mode: game detection, settings page and clean shutdown checked. Not tested: real displays, Companion devices, football ticker, Android (Companion unchanged).
+
+- **Less background load:** Game Mode detection takes 14 instead of 36 ms per pass on average (440 processes); idle load with Game Mode was 4 instead of 8 % of one CPU core in a test instance. Graphics-memory query, log file and RSS processing put less load on the system.
+- **Companion:** Each frame sent no longer gets a full image copy (saves up to 16 MB per frame on large displays).
+- **Internal:** Safe file access lives once in safe_fs.h instead of four times; behaviour unchanged.
+
 ## [2.18.0] - 2026-12-09
 
 - **Several output devices at the same time:** ScreenBuddy runs any combination of serial USB displays (several are possible), local monitors (HDMI/USB, touch per monitor, several are possible) and one network output for Companion devices (several phones/TVs, at most 4 clients). Devices are listed under **Display → Output devices** with an editor, COM/monitor selection and a recommendation to use fixed COM ports.
