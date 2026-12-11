@@ -4,6 +4,14 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [2.18.1] - 2026-12-11
+
+**Prüfstatus 2.18.1:** alle 27 Release-Prüfungen (Run-ReleaseChecks.ps1) ohne Fehler, Ergebnisse unverändert zu 2.18.0. Isolierte Testinstanz mit Game-Mode: Spielerkennung, Einstellungsseite und sauberes Beenden geprüft. Nicht geprüft: echte Displays, Companion-Geräte, Fußball-Ticker, Android (Companion unverändert).
+
+- **Weniger Hintergrundlast:** Die Spielerkennung (Game-Mode) braucht pro Durchlauf im Mittel 14 statt 36 ms (440 Prozesse); der Leerlauf mit Game-Mode lag in einer Testinstanz bei 4 statt 8 % eines Prozessorkerns. Grafikspeicher-Abfrage, Protokolldatei und RSS-Aufbereitung belasten das System weniger.
+- **Companion:** Pro Bildversand wird das Bild nicht mehr vollständig kopiert (spart bei großen Displays bis zu 16 MB je Bild).
+- **Intern:** Sichere Dateizugriffe stehen einmal in safe_fs.h statt vierfach; Verhalten unverändert.
+
 ## [2.18.0] - 2026-12-09
 
 - **Mehrere Ausgabegeräte gleichzeitig:** ScreenBuddy betreibt beliebige Kombinationen aus seriellen USB-Displays (auch mehrere), lokalen Monitoren (HDMI/USB, Touch je Monitor, auch mehrere) und einem Netzwerk-Ausgang für Companion-Geräte (mehrere Handys/Fernseher, höchstens 4 Clients). Die Geräte stehen unter **Anzeige → Ausgabegeräte** als Liste mit Editor, COM-/Monitorwahl und Empfehlung für feste COM-Ports.

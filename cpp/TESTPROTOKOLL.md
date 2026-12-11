@@ -716,3 +716,7 @@ Livelauf (temporär in fl-tests, danach entfernt) mit 5 Einträgen: 2 gefunden, 
 ## 2026-12-09 – Mehr-Ausgabe-Betrieb (2.18.0)
 
 Testinstanz mit eigenem Ordner (FUCHSLABS_INSTANCE, eigener INSTALL_DIR, Einstellungen auf Port 18999, Companion 8777): COM7, Monitor DISPLAY1 (3440x1440), Monitor DISPLAY3 (1080x2560, hochkant) und Redmi 8 zeigten gleichzeitig Bild (Basti bestätigt: alle 4 Bildschirme). COM7 abgesteckt: übrige Ausgänge liefen weiter, Wiederverbinden nach wenigen Sekunden. Beenden über /api/quit ohne Fehler. Nicht geprüft: zwei USB-Displays gleichzeitig, TV/Pixel, Editor-Tabs je Gerät live. Suiten: fl-tests 3613, fl-multi-output-tests 120, fl-multi-runtime-tests 103, device-profile 88, monitor 11, game 290, layout-ui 2018.
+
+## 2026-12-11 – Optimierung (2.18.1)
+
+Integrationsbuild aus PR 96/97/98: Testsuiten identisch zu 2.18.0 (fl-tests 3613, builtin-snapshots 4221 Bilder, layout-ui 2018, companion 542), Run-ReleaseChecks.ps1: 27 Suiten bestanden. Isolierte Testinstanzen (Basis 2.18.0 und neu, eigener Ordner, Ports 18951-18954, Game-Mode an, --no-lcd): Spiel-Dummy erkannt, Einstellungsseite erreichbar, Beenden über /api/quit sauber. Leerlauf-CPU je eine Messung von 60 s: 7,9 % (alt) und 4,2 % (neu) eines Kerns. fl-game-bench: Durchlauf 36 -> 14 ms (3 x 60 Durchläufe). Nicht geprüft: echte Displays und Companion-Geräte, Android.

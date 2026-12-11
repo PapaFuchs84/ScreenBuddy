@@ -1,8 +1,10 @@
 # Changelog
 
-## Unveröffentlicht
+## 2.18.1 – 2026-12-11
 
-- Intern: Sichere Dateizugriffe (Pfadprüfung, begrenztes Lesen, atomares Schreiben) liegen jetzt einmal in `safe_fs.h` statt vierfach in app.cpp, custom_view.cpp, plugin_store.cpp und plugin_settings.cpp. Verhalten unverändert, gleiche Ergebnisse in allen 28 Testsuiten.
+- Hintergrundlast: Spielerkennung merkt Prozess-Pfade je PID und normalisiert Ausschlüsse/Bibliothek einmal je Durchlauf (36 → 14 ms), DXGI-Grafikspeicher einmal gelesen, Log prüft Dateigröße alle 64 KB, RSS ohne std::regex, neues Messwerkzeug fl-game-bench.
+- Companion: NetworkDisplay hält Bilder als ImagePtr, der JPEG-Encoder kopiert sie nicht mehr.
+- Intern: Sichere Dateizugriffe (Pfadprüfung, begrenztes Lesen, atomares Schreiben) liegen jetzt einmal in `safe_fs.h` statt vierfach in app.cpp, custom_view.cpp, plugin_store.cpp und plugin_settings.cpp. Verhalten unverändert, gleiche Ergebnisse in allen Testsuiten.
 
 ## 2.18.0 – 2026-12-09
 
