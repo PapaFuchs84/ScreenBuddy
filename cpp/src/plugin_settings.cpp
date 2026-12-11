@@ -18,6 +18,8 @@
 #include <unistd.h>
 #endif
 
+#include "safe_fs.h"
+
 namespace fl::plugins {
 namespace {
 namespace fs = std::filesystem;
@@ -78,108 +80,14 @@ std::optional<Json> schema_for(const Manifest& manifest) {
     }
     return schema;
 }
-bool plain_path(const fs::path& path) {
-    for (auto current = path; !current.empty();) {
-        std::error_code ec;
-        const auto status = fs::symlink_status(current, ec);
-        if (ec && ec != std::errc::no_such_file_or_directory) return false;
-        if (!ec && fs::is_symlink(status)) return false;
-#ifdef _WIN32
-        const auto attributes = GetFileAttributesW(current.c_str());
-        if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
-#endif
-        const auto parent = current.parent_path();
-        if (parent == current) break;
-        current = parent;
-    }
-    return true;
-}
-bool regular_or_missing(const fs::path& path) {
-    if (!plain_path(path)) return false;
-    std::error_code ec;
-    const auto status = fs::symlink_status(path, ec);
-    if (ec == std::errc::no_such_file_or_directory) return true;
-    return !ec && (status.type() == fs::file_type::not_found || fs::is_regular_file(status));
-}
-bool ready_directory(const fs::path& path, bool create) {
-    if (!plain_path(path)) return false;
-    std::error_code ec;
-    if (create) fs::create_directories(path, ec);
-    return !ec && fs::is_directory(path, ec) && !ec && plain_path(path);
-}
+using safe_fs::plain_path;
+using safe_fs::regular_or_missing;
+using safe_fs::ready_directory;
 bool read_bounded(const fs::path& path, std::string& out) {
-    if (!regular_or_missing(path)) return false;
-#ifdef _WIN32
-    HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (handle == INVALID_HANDLE_VALUE) return false;
-    BY_HANDLE_FILE_INFORMATION info{};
-    bool ok = GetFileInformationByHandle(handle, &info) &&
-        !(info.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) &&
-        info.nFileSizeHigh == 0 && info.nFileSizeLow > 0 && info.nFileSizeLow <= SettingsStore::file_limit;
-    if (ok) {
-        out.resize(info.nFileSizeLow);
-        DWORD count = 0;
-        ok = ReadFile(handle, out.data(), static_cast<DWORD>(out.size()), &count, nullptr) && count == out.size();
-    }
-    CloseHandle(handle);
-    return ok;
-#else
-    const int fd = open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-    if (fd < 0) return false;
-    struct stat info{};
-    bool ok = fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_size > 0 &&
-        static_cast<uint64_t>(info.st_size) <= SettingsStore::file_limit;
-    if (ok) {
-        out.resize(static_cast<size_t>(info.st_size));
-        size_t total = 0;
-        while (total < out.size()) {
-            const auto count = read(fd, out.data() + total, out.size() - total);
-            if (count <= 0) { ok = false; break; }
-            total += static_cast<size_t>(count);
-        }
-    }
-    close(fd);
-    return ok;
-#endif
+    return safe_fs::read_bounded(path, out, SettingsStore::file_limit, false);
 }
 bool atomic_write(const fs::path& target, const std::string& data) {
-    if (data.size() > SettingsStore::file_limit || !regular_or_missing(target) ||
-        !ready_directory(target.parent_path(), true)) return false;
-    static std::atomic<uint64_t> sequence{0};
-    auto temporary = target;
-    temporary += ".tmp-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
-        "-" + std::to_string(++sequence);
-#ifdef _WIN32
-    HANDLE handle = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (handle == INVALID_HANDLE_VALUE) return false;
-    DWORD count = 0;
-    bool ok = WriteFile(handle, data.data(), static_cast<DWORD>(data.size()), &count, nullptr) && count == data.size();
-    if (ok) ok = FlushFileBuffers(handle) != 0;
-    if (!CloseHandle(handle)) ok = false;
-    if (ok) ok = regular_or_missing(target) && MoveFileExW(temporary.c_str(), target.c_str(),
-        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
-#else
-    const int fd = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
-    if (fd < 0) return false;
-    bool ok = true;
-    size_t total = 0;
-    while (total < data.size()) {
-        const auto count = write(fd, data.data() + total, data.size() - total);
-        if (count <= 0) { ok = false; break; }
-        total += static_cast<size_t>(count);
-    }
-    if (ok) ok = fsync(fd) == 0;
-    if (close(fd) != 0) ok = false;
-    if (ok) {
-        std::error_code ec;
-        if (!regular_or_missing(target)) ok = false;
-        else { fs::rename(temporary, target, ec); ok = !ec; }
-    }
-#endif
-    if (!ok) { std::error_code ignored; fs::remove(temporary, ignored); }
-    return ok;
+    return data.size() <= SettingsStore::file_limit && safe_fs::atomic_write(target, data, true);
 }
 Json parse_records(const std::string& text) {
     // Bound recursion before parsing, then reject duplicate JSON keys.
