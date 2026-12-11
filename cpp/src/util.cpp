@@ -342,13 +342,19 @@ void log(Level lv, std::string_view name, std::string_view msg) {
         fwrite(line.data(), 1, line.size(), stderr);
         return;
     }
-    std::error_code ec;
-    if (std::filesystem::exists(g_log_file, ec) && std::filesystem::file_size(g_log_file, ec) > LOG_MAX) {
-        auto bak = g_log_file;
-        bak += L".1";
-        std::filesystem::remove(bak, ec);
-        std::filesystem::rename(g_log_file, bak, ec);
+    // Dateigröße nur beim ersten Eintrag und danach alle 64 KB prüfen statt bei jeder Zeile (Dateisystemabfrage).
+    static uint64_t since_check = UINT64_MAX;
+    if (since_check >= 65536) {
+        since_check = 0;
+        std::error_code ec;
+        if (std::filesystem::exists(g_log_file, ec) && std::filesystem::file_size(g_log_file, ec) > LOG_MAX) {
+            auto bak = g_log_file;
+            bak += L".1";
+            std::filesystem::remove(bak, ec);
+            std::filesystem::rename(g_log_file, bak, ec);
+        }
     }
+    since_check += line.size();
     std::ofstream f(g_log_file, std::ios::binary | std::ios::app);
     f.write(line.data(), (std::streamsize)line.size());
 }

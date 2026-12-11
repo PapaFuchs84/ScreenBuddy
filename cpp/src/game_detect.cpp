@@ -1,4 +1,4 @@
-// © 2026 FuchsLabs – no process memory access, hooks or injection.
+﻿// © 2026 FuchsLabs – no process memory access, hooks or injection.
 #include "game_detect.h"
 #include <windows.h>
 #include <tlhelp32.h>
@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <fstream>
 #include <map>
+#include <mutex>
+#include <unordered_map>
 #include <cmath>
 #include "util.h"
 namespace fl::game {
@@ -47,13 +49,27 @@ std::string norm(const std::filesystem::path& p){return casefold(narrow(p.lexica
 bool digits(const std::string& s){return !s.empty() && s.size()<16 && std::all_of(s.begin(),s.end(),[](char c){return c>='0' && c<='9';});}
 std::vector<std::string> lines(const std::string& s){std::vector<std::string> out;for(auto& x:split(s,"\n"))if(!trim(x).empty())out.push_back(trim(x));return out;}
 std::vector<Process> processes() {
+    // Der Pfad je PID wird gemerkt (PID + Programmname müssen gleich bleiben): sonst würde jede Abfrage alle
+    // Prozesse erneut öffnen. Prozesse ohne lesbaren Pfad (Systemprozesse, geschützte Spiele) werden nach 10 s erneut versucht.
+    struct Known{std::wstring exe;std::filesystem::path path;ULONGLONG at;};
+    static std::mutex mutex;static std::unordered_map<DWORD,Known> known;
+    std::lock_guard lock(mutex);
     std::vector<Process> out;HANDLE h=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);if(h==INVALID_HANDLE_VALUE)return out;
+    const ULONGLONG now=GetTickCount64();
+    std::unordered_map<DWORD,Known> next;next.reserve(known.size()+16);
     PROCESSENTRY32W e{sizeof e};if(Process32FirstW(h,&e))do {
         Process entry{e.th32ProcessID,{},narrow(e.szExeFile)};
-        HANDLE p=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,e.th32ProcessID);
-        if(p){wchar_t path[32768];DWORD n=32768;if(QueryFullProcessImageNameW(p,0,path,&n))entry.path=std::wstring(path,n);CloseHandle(p);}
+        auto it=known.find(e.th32ProcessID);
+        if(it!=known.end() && it->second.exe==e.szExeFile && (!it->second.path.empty() || now-it->second.at<10000)) {
+            entry.path=it->second.path;next.emplace(e.th32ProcessID,std::move(it->second));
+        } else {
+            HANDLE p=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,e.th32ProcessID);
+            if(p){wchar_t path[32768];DWORD n=32768;if(QueryFullProcessImageNameW(p,0,path,&n))entry.path=std::wstring(path,n);CloseHandle(p);}
+            next[e.th32ProcessID]=Known{e.szExeFile,entry.path,now};
+        }
         out.push_back(std::move(entry));
-    }while(Process32NextW(h,&e));CloseHandle(h);return out;
+    }while(Process32NextW(h,&e));CloseHandle(h);
+    known.swap(next);return out;
 }
 std::filesystem::path steam_root(){wchar_t path[32768]{};DWORD n=sizeof path;return RegGetValueW(HKEY_CURRENT_USER,L"Software\\Valve\\Steam",L"SteamPath",RRF_RT_REG_SZ,nullptr,path,&n)==ERROR_SUCCESS?std::filesystem::path(path):std::filesystem::path();}
 DWORD running_app(){DWORD id=0,n=sizeof id;RegGetValueW(HKEY_CURRENT_USER,L"Software\\Valve\\Steam",L"RunningAppID",RRF_RT_REG_DWORD,nullptr,&id,&n);return id;}
@@ -83,7 +99,11 @@ std::filesystem::path install_path(std::wstring text) {
     return p;
 }
 }
-bool beneath(const std::filesystem::path& child,const std::filesystem::path& root){auto c=norm(child),r=norm(root);while(!r.empty() && (r.back()=='\\' || r.back()=='/'))r.pop_back();return !r.empty() && c.size()>r.size() && c.compare(0,r.size(),r)==0 && (c[r.size()]=='\\' || c[r.size()]=='/');}
+namespace {
+// Wie beneath(), aber mit bereits normalisierten Pfaden (norm()): spart bei vielen Prozessen/Spielen die Wiederholung.
+bool beneath_norm(const std::string& c,std::string r){while(!r.empty() && (r.back()=='\\' || r.back()=='/'))r.pop_back();return !r.empty() && c.size()>r.size() && c.compare(0,r.size(),r)==0 && (c[r.size()]=='\\' || c[r.size()]=='/');}
+}
+bool beneath(const std::filesystem::path& child,const std::filesystem::path& root){return beneath_norm(norm(child),norm(root));}
 bool default_excluded(const std::filesystem::path& executable) {
     auto name=casefold(narrow(executable.filename().wstring()));
     static const std::vector<std::string> defaults={"explorer.exe","chrome.exe","msedge.exe","firefox.exe","vlc.exe","wmplayer.exe","steam.exe","epicgameslauncher.exe","applicationframehost.exe",
@@ -101,6 +121,15 @@ bool matches_game(const Game& g,const std::filesystem::path& executable,bool for
     bool known=!g.install.empty() && beneath(executable,g.install);
     // Only the user-supplied EXE list bypasses the window gate. Steam keeps its RunningAppID shortcut.
     return (exact && g.id.starts_with("exe:")) || (known && (foreground_fullscreen || (!g.steam_id.empty() && g.steam_id==app && app!="0")));
+}
+namespace {
+// Gleiche Regel wie matches_game mit vorab normalisierten Pfaden (executable_norm, exe_norm, install_norm) und ohne die
+// Standard-Ausschlussprüfung, die der Aufrufer für diesen Prozess schon gemacht hat.
+bool matches_prepared(const Game& g,const std::string& executable_norm,const std::string& exe_norm,const std::string& install_norm,bool foreground_fullscreen,const std::string& app) {
+    bool exact=!g.executable.empty() && exe_norm==executable_norm;
+    bool known=!g.install.empty() && beneath_norm(executable_norm,install_norm);
+    return (exact && g.id.starts_with("exe:")) || (known && (foreground_fullscreen || (!g.steam_id.empty() && g.steam_id==app && app!="0")));
+}
 }
 void cache_executables(Game& game) {
     game.cached_executables.clear();
@@ -125,12 +154,21 @@ void cache_executables(Game& game) {
 std::optional<Game> select_game(const std::vector<Game>& library,const std::vector<Process>& ps,
     ProcessWindow window,const std::string& app,const std::optional<Game>& active,const std::vector<std::string>& exclusions) {
     auto basename=[](const Process& p){return casefold(p.name.empty()?narrow(p.path.filename().wstring()):p.name);};
+    // Ausschlüsse und Bibliothekspfade einmal normalisieren statt für jeden der Hunderte Prozesse erneut.
+    std::vector<std::string> exclusion_paths,exclusion_names;
+    for(const auto& x:exclusions){exclusion_paths.push_back(norm(widen(x)));exclusion_names.push_back(casefold(x));}
+    std::vector<std::string> library_exe(library.size()),library_install(library.size());
+    for(size_t i=0;i<library.size();++i){
+        if(!library[i].executable.empty())library_exe[i]=norm(library[i].executable);
+        if(!library[i].install.empty())library_install[i]=norm(library[i].install);
+    }
     auto excluded_path=[&](const std::filesystem::path& path){
-        for(const auto& x:exclusions)if(norm(widen(x))==norm(path))return true;return false;
+        if(exclusion_paths.empty())return false;
+        const auto n=norm(path);for(const auto& x:exclusion_paths)if(x==n)return true;return false;
     };
     auto excluded=[&](const Process& p){
         auto name=basename(p);if(default_excluded(widen(name)) || (!p.path.empty() && (default_excluded(p.path) || excluded_path(p.path))))return true;
-        for(const auto& x:exclusions)if(casefold(x)==name)return true;
+        for(const auto& x:exclusion_names)if(x==name)return true;
         // A full-path exclusion also applies when that cached path supplies the basename evidence.
         if(p.path.empty())for(const auto& g:library)for(const auto& path:g.cached_executables)
             if(casefold(narrow(path.filename().wstring()))==name && excluded_path(path))return true;
@@ -145,10 +183,13 @@ std::optional<Game> select_game(const std::vector<Game>& library,const std::vect
         if(!name.empty() && name==basename(p) && same_path)return active;
     }
     // Prefer path evidence across all processes before considering basename evidence.
-    for(const auto& p:ps)if(!p.path.empty() && !excluded(p))for(const auto& entry:library)
-        if(matches_game(entry,p.path,p.pid==window.foreground_pid && window.fullscreen,app)){
-            auto g=entry;g.pid=p.pid;g.executable=p.path;g.process_name=basename(p);return g;
-        }
+    for(const auto& p:ps)if(!p.path.empty() && !excluded(p)) {
+        const auto path_norm=norm(p.path);const bool front=p.pid==window.foreground_pid && window.fullscreen;
+        for(size_t i=0;i<library.size();++i)
+            if(matches_prepared(library[i],path_norm,library_exe[i],library_install[i],front,app)){
+                auto g=library[i];g.pid=p.pid;g.executable=p.path;g.process_name=basename(p);return g;
+            }
+    }
     for(const auto& p:ps)if(p.path.empty() && p.pid==window.foreground_pid && window.fullscreen && !excluded(p)) {
         std::optional<Game> candidate;bool ambiguous=false;
         for(const auto& g:library)if(std::any_of(g.cached_executables.begin(),g.cached_executables.end(),[&](const auto& path){return casefold(narrow(path.filename().wstring()))==basename(p);})) {
@@ -267,7 +308,9 @@ void Discovery::refresh(){
             }
     }
     for(const auto& path:additional_){Game g;g.executable=widen(path);if(!g.executable.is_absolute())continue;g.id="exe:"+norm(g.executable);g.name=narrow(g.executable.stem().wstring());library_.push_back(g);}
-    for(auto& g:library_)cache_executables(g);
+    cached_count_=0;cached_names_.clear();
+    for(auto& g:library_){cache_executables(g);cached_count_+=g.cached_executables.size();
+        for(const auto& c:g.cached_executables)cached_names_.insert(casefold(narrow(c.filename().wstring())));}
 }
 std::optional<Game> Discovery::poll(const std::optional<Game>& active,double now){
     if(now>=refresh_at_){refresh();refresh_at_=now+60;}
@@ -278,8 +321,7 @@ std::optional<Game> Discovery::poll(const std::optional<Game>& active,double now
     auto result=select_game(library_,ps,{fg,full},app,active,excluded_);
     // Rate-limited diagnostics: only when the observable state changes.
     std::string fgname;bool path_ok=false;for(const auto& p:ps)if(p.pid==fg){fgname=p.name;path_ok=!p.path.empty();}
-    size_t cached=0;bool lib_hit=false;for(const auto& g:library_){cached+=g.cached_executables.size();
-        for(const auto& c:g.cached_executables)if(casefold(narrow(c.filename().wstring()))==casefold(fgname))lib_hit=true;}
+    const size_t cached=cached_count_;const bool lib_hit=cached_names_.count(casefold(fgname))>0;
     char buf[256];snprintf(buf,sizeof buf,"fg=%lu %s path=%d full=%d rect=%ld,%ld,%ld,%ld lib=%zu cache=%zu hit=%d app=%s sel=%s",
         (unsigned long)fg,fgname.c_str(),(int)path_ok,(int)full,wr.left,wr.top,wr.right,wr.bottom,library_.size(),cached,(int)lib_hit,app.c_str(),result?result->name.c_str():"-");
     if(diag_!=buf){diag_=buf;LOGI("game","Erkennung: %s",buf);}

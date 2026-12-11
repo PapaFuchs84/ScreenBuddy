@@ -531,10 +531,15 @@ void SysMonitor::sample_gpu() {
     // process budget/usage, not the game's usage, so it must not be labelled VRAM used.
     if(!gpu_->device && !s.gpu_mem_used) {double used=0;auto memory=pdh_->values(pdh_->memory);for(const auto& [name,value]:memory)used+=std::max(0.,value);if(!memory.empty())s.gpu_mem_used=used/(1024*1024);}
     if(!gpu_->device && !s.gpu_mem_total) {
-        IDXGIFactory1* factory=nullptr;if(SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1),reinterpret_cast<void**>(&factory)))) {
-            double total=0;for(UINT i=0;;++i){IDXGIAdapter1* adapter=nullptr;if(factory->EnumAdapters1(i,&adapter)==DXGI_ERROR_NOT_FOUND)break;if(!adapter)break;DXGI_ADAPTER_DESC1 desc{};if(SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags&DXGI_ADAPTER_FLAG_SOFTWARE))total+=double(desc.DedicatedVideoMemory);adapter->Release();}
-            factory->Release();if(total>0)s.gpu_mem_total=total/(1024*1024);
+        // Der dedizierte Grafikspeicher ändert sich zur Laufzeit nicht: einmal über DXGI lesen und merken (nur dieser Thread ruft auf).
+        static double dxgi_total=0;
+        if(dxgi_total<=0) {
+            IDXGIFactory1* factory=nullptr;if(SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1),reinterpret_cast<void**>(&factory)))) {
+                double total=0;for(UINT i=0;;++i){IDXGIAdapter1* adapter=nullptr;if(factory->EnumAdapters1(i,&adapter)==DXGI_ERROR_NOT_FOUND)break;if(!adapter)break;DXGI_ADAPTER_DESC1 desc{};if(SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags&DXGI_ADAPTER_FLAG_SOFTWARE))total+=double(desc.DedicatedVideoMemory);adapter->Release();}
+                factory->Release();dxgi_total=total;
+            }
         }
+        if(dxgi_total>0)s.gpu_mem_total=dxgi_total/(1024*1024);
     }
 }
 void SysMonitor::sample_ping() {

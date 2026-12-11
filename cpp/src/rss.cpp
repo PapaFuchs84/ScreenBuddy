@@ -62,9 +62,27 @@ std::string html_unescape(const std::string& s) {
     return out;
 }
 
+// Entfernt Tags der Form <...> (mindestens ein Zeichen zwischen < und >), gleiche Regel wie der frühere Regex "<[^>]+>",
+// aber ohne std::regex (langsam, bei langen Beschreibungen tief rekursiv).
+static std::string strip_tags(const std::string& text) {
+    std::string out;
+    out.reserve(text.size());
+    for (size_t i = 0; i < text.size();) {
+        if (text[i] == '<') {
+            size_t j = text.find('>', i + 1);
+            if (j == std::string::npos) {  // kein Tag-Ende mehr: Rest unverändert
+                out.append(text, i, std::string::npos);
+                break;
+            }
+            if (j > i + 1) { i = j + 1; continue; }  // "<...>" entfernen; "<>" bleibt stehen
+        }
+        out += text[i++];
+    }
+    return out;
+}
+
 static std::string clean(const std::string& text) {
-    static const std::regex tags("<[^>]+>");
-    return collapse_spaces(html_unescape(std::regex_replace(text, tags, "")));
+    return collapse_spaces(html_unescape(strip_tags(text)));
 }
 
 // ---------- Datum ----------

@@ -227,6 +227,10 @@ add_executable(fl-anim-bench EXCLUDE_FROM_ALL tools/anim_bench.cpp)
 target_link_libraries(fl-anim-bench PRIVATE flcore)
 target_link_options(fl-anim-bench PRIVATE /MANIFEST:NO)
 
+add_executable(fl-game-bench EXCLUDE_FROM_ALL tools/game_bench.cpp)
+target_link_libraries(fl-game-bench PRIVATE flcore)
+target_link_options(fl-game-bench PRIVATE /MANIFEST:NO)
+
 add_executable(fl-crossview-test tools/crossview_test.cpp)
 target_link_libraries(fl-crossview-test PRIVATE flcore)
 target_link_options(fl-crossview-test PRIVATE /MANIFEST:NO)
