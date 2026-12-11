@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Intern: Sichere Dateizugriffe (Pfadprüfung, begrenztes Lesen, atomares Schreiben) liegen jetzt einmal in `safe_fs.h` statt vierfach in app.cpp, custom_view.cpp, plugin_store.cpp und plugin_settings.cpp. Verhalten unverändert, gleiche Ergebnisse in allen 28 Testsuiten.
+
 ## 2.18.0 – 2026-12-09
 
 - Mehrere Ausgabegeräte gleichzeitig: display.outputs (serial/monitor/network), LocalOutput je Ausgang, Worker je serielles Display, display.sync, game_mode.target_displays, config_version 2 mit Migration.
