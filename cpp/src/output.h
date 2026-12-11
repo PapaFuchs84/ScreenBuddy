@@ -231,7 +231,7 @@ private:
     std::vector<std::string> addresses_;
     std::string error_;
     mutable std::mutex mu_;                // server_, addresses_, frame_, error_
-    std::optional<Image> frame_;
+    ImagePtr frame_;                       // unveränderlich; Encoder und show() tauschen nur den Zeiger (keine Bildkopie je Versand)
     mutable std::mutex mdns_mu_;           // schützt den Statuszugriff vor paralleler Abmeldung
     std::atomic<void*> mdns_{nullptr};     // Registrierung (intern, siehe Mdns in network_display.cpp)
     struct DeviceFrame;

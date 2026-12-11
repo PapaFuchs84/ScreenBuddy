@@ -131,7 +131,7 @@ HMODULE dnsapi() {
 }  // namespace
 
 struct NetworkDisplay::DeviceFrame {
-    Image image;
+    ImagePtr image;                                         // unveränderlich; der Encoder hält es ohne Kopie
     int animation_fps = 0;
     int64_t render_us = 0;                                  // Telemetrie (SB_FRAME_TRACE)
     uint64_t version = 0;
@@ -188,7 +188,7 @@ void NetworkDisplay::connect() {
     opt.h = h;
     companion::Server::Hooks hooks;
     hooks.encode_frame = [this] {
-        std::optional<Image> image;
+        ImagePtr image;
         { std::lock_guard lk(mu_); image = frame_; }
         if (!image || image->empty()) return companion::Server::Frame{};
         return companion::Server::Frame{encode_jpeg(*image, 0.8f), image->w, image->h};
@@ -208,13 +208,13 @@ void NetworkDisplay::connect() {
     };
     hooks.encode_frame_for = [this](const std::string& device) {
         std::shared_ptr<DeviceFrame> slot;
-        Image image;
+        ImagePtr image;
         uint64_t version = 0;
         int64_t render_us = 0;
         {
             std::lock_guard lk(mu_);
             auto it = device_frames_.find(device);
-            if (it == device_frames_.end() || it->second->image.empty()) return companion::Server::Frame{};
+            if (it == device_frames_.end() || !it->second->image || it->second->image->empty()) return companion::Server::Frame{};
             slot = it->second;
             if (slot->jpeg && slot->jpeg->version == slot->version) {
                 companion::Server::Frame cached = *slot->jpeg;
@@ -227,8 +227,8 @@ void NetworkDisplay::connect() {
         }
         const double encode_start = mono();
         auto jpeg = std::make_shared<const companion::Server::Frame>(
-            companion::Server::Frame{encode_jpeg(image, 0.8f), image.w, image.h, version, render_us});
-        LOGD("companion", "JPEG %.1f ms (%dx%d, %zu kB)", (mono() - encode_start) * 1000, image.w, image.h, jpeg->jpeg.size() / 1024);
+            companion::Server::Frame{encode_jpeg(*image, 0.8f), image->w, image->h, version, render_us});
+        LOGD("companion", "JPEG %.1f ms (%dx%d, %zu kB)", (mono() - encode_start) * 1000, image->w, image->h, jpeg->jpeg.size() / 1024);
         std::optional<companion::Transition> transition;
         {
             std::lock_guard lk(mu_);
@@ -312,7 +312,7 @@ int NetworkDisplay::show(const Image& frame) {
     {
         std::lock_guard lk(mu_);
         if (frame_ && frame_->w == frame.w && frame_->h == frame.h && frame_->px == frame.px) return 0;  // unverändert
-        frame_ = frame;
+        frame_ = std::make_shared<const Image>(frame);
     }
     if (auto srv = server()) srv->frame_changed();
     return frame.h;
@@ -337,8 +337,8 @@ void NetworkDisplay::show_for(const std::string& device, const Image& frame, con
         slot->navigation = navigation;
         slot->render_us = render_us;
         slot->animation_fps = animation_fps >= 5 && animation_fps <= companion::MAX_ANIMATION_FPS ? animation_fps : 0;
-        if (slot->image.w == frame.w && slot->image.h == frame.h && slot->image.px == frame.px) return;  // unverändert
-        slot->image = frame;
+        if (slot->image && slot->image->w == frame.w && slot->image->h == frame.h && slot->image->px == frame.px) return;  // unverändert
+        slot->image = std::make_shared<const Image>(frame);
         slot->version = ++frame_version_;
         slot->jpeg.reset();
         if (transition) {
@@ -353,8 +353,8 @@ void NetworkDisplay::show_for(const std::string& device, const Image& frame, con
 std::optional<Image> NetworkDisplay::frame_for(const std::string& device) {
     std::lock_guard lk(mu_);
     auto it = device_frames_.find(device);
-    if (it == device_frames_.end() || it->second->image.empty()) return std::nullopt;
-    return it->second->image;
+    if (it == device_frames_.end() || !it->second->image || it->second->image->empty()) return std::nullopt;
+    return *it->second->image;
 }
 
 void NetworkDisplay::forget_device(const std::string& device) {
@@ -389,10 +389,10 @@ void NetworkDisplay::invalidate() {}  // TCP verliert keine Bilder; nach dem Ver
 void NetworkDisplay::screen_off() {
     {
         std::lock_guard lk(mu_);
-        frame_ = Image(frame_ ? frame_->w : w_, frame_ ? frame_->h : h_, Color{0, 0, 0});
+        frame_ = std::make_shared<const Image>(frame_ ? frame_->w : w_, frame_ ? frame_->h : h_, Color{0, 0, 0});
         for (auto& [id, slot] : device_frames_) {   // unabhängiger Betrieb: jedes Gerät bekommt sein schwarzes Bild
-            if (slot->image.empty()) continue;
-            slot->image = Image(slot->image.w, slot->image.h, Color{0, 0, 0});
+            if (!slot->image || slot->image->empty()) continue;
+            slot->image = std::make_shared<const Image>(slot->image->w, slot->image->h, Color{0, 0, 0});
             slot->animation_fps = 0;
             slot->transition.reset();
             slot->version = ++frame_version_;
