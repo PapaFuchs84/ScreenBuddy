@@ -1,5 +1,6 @@
 // © 2026 FuchsLabs – clean-room, read-only game discovery.
 #pragma once
+#include <unordered_set>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -62,6 +63,8 @@ private:
     std::vector<std::string> additional_, excluded_;
     double refresh_at_=0;
     std::string diag_;
+    std::unordered_set<std::string> cached_names_;  // kleingeschriebene Dateinamen aller gemerkten Spiel-EXEs (nur Diagnose)
+    size_t cached_count_=0;
     const Registry* registry_; // Optional borrowed registry; must outlive Discovery.
 };
 }
