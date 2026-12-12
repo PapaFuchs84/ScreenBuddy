@@ -65,6 +65,11 @@ int main(){try {
  fl::sysinfo::FrameHistory frames;check(!frames.stats(0).fps);frames.present(0);check(!frames.stats(0).fps);
  for(int i=1;i<=120;++i)frames.present(i/60.);auto stats=frames.stats(2);check(stats.fps && std::abs(*stats.fps-60)<.01);check(stats.low && std::abs(*stats.low-60)<.01);check(stats.history.size()==120);
  frames.present(1);check(frames.stats(2).history.size()==120);check(!frames.stats(4.01).fps);frames.present(5);check(!frames.stats(5).fps);frames.present(5.02);check(frames.stats(5.02).fps && !frames.stats(5.02).low);
+  // Dauerhafte Seite: ohne Spiel "Kein Spiel" statt n/a, aber nur bei laufender Erkennung; Systemwerte bleiben unberührt.
+  {fl::SysSnapshot off,on;on.game_detection=true;fl::custom::Layout layout;fl::custom::Tile tile;tile.source="system";tile.zone={"tile",0,0,1,1};
+   for(const char* id:{"system.game_logo","system.game_name","system.game_time","system.fps","system.fps_low","system.frametime"}){tile.block=id;check(draw_metric(tile,layout,480,320,off).px!=draw_metric(tile,layout,480,320,on).px);}
+   for(const char* id:{"system.ping","system.cpu","system.vram"}){tile.block=id;check(draw_metric(tile,layout,480,320,off).px==draw_metric(tile,layout,480,320,on).px);}
+   tile.block="system.fps";check(draw_metric(tile,layout,480,320,off,"Example").px==draw_metric(tile,layout,480,320,on,"Example").px);}
  for(const auto& block:fl::builtin::find("system")->blocks)if(block.tile_only){check(metric_tile(block.id));fl::custom::Layout layout;fl::custom::Tile tile;tile.source="system";tile.block=block.id;tile.zone={"tile",0,0,1,1};check(bool(fl::custom::single_builtin(tile,layout)));check(!draw_metric(tile,layout,480,320,fl::SysSnapshot{}).empty());}
  check(metric_values(fl::SysSnapshot{}).at("fps").is_null());
  auto templ=fl::custom::game_mode_template("test-game");check(bool(fl::custom::parse(fl::custom::to_json(templ).dump())));check(templ.standard.tiles.size()==8);check(templ.standard.tiles[1].block=="system.fps" && templ.standard.tiles[1].zone.row_span==2);

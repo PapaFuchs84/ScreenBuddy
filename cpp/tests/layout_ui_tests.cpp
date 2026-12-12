@@ -1070,6 +1070,9 @@ static void game_mode_ui_tests(const fs::path& root,const fs::path& images,bool 
         if(additional)additional->set_text(L"C:\\Example\\game.exe\r\nD:\\Example\\other.exe");
         ojson patch;page->collect(h,patch);auto merged=config::merge(cfg,patch);CHECK(merged["game_mode"]["view"]=="custom:example-game");
         CHECK(merged["game_mode"]["additional_games"].get<std::string>().find('\n')!=std::string::npos);
+        auto mode=h.find<Combo>(L"Modus");CHECK(mode && mode->index==0);
+        if(mode){mode->index=2;ojson p;page->collect(h,p);auto m=config::merge(cfg,p);CHECK(m["game_mode"]["live_page"]==true && m["game_mode"]["enabled"]==false);
+            mode->index=1;p=ojson();page->collect(h,p);m=config::merge(m,p);CHECK(m["game_mode"]["enabled"]==true && m["game_mode"]["live_page"]==false);mode->index=0;}
         capture(h,"game-mode-settings");h.view.set_root(nullptr);
     }
     {

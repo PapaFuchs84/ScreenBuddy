@@ -68,6 +68,7 @@ struct SysSnapshot {
     std::optional<double> fps, frametime_ms, fps_low;
     std::deque<double> frametime_hist, fps_hist;
     std::string fps_reason = "no_game";
+    bool game_detection = false;   // Spielerkennung läuft (Game-Mode oder dauerhafte Seite)
 
     std::string cpu_name = "CPU";
     std::optional<double> cpu_pct, cpu_ghz, cpu_temp, cpu_fan;  // Lüfter in RPM

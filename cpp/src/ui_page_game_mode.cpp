@@ -13,7 +13,7 @@ namespace fl::ui {
 namespace {
 class GameModePage:public Page {
     Form form_;
-    Label* fps_status_=nullptr;Button* fps_button_=nullptr;ItemList* targets_=nullptr;
+    Label* fps_status_=nullptr;Combo* mode_=nullptr;Button* fps_button_=nullptr;ItemList* targets_=nullptr;
     static bool hwinfo_fps(){
         if(perflog::test_override_active() || perflog::access()==perflog::Access::Granted)return false;
         auto readings=sysinfo::hwinfo_readings();return readings && sysinfo::presentmon_values(*readings).fps;
@@ -46,10 +46,14 @@ class GameModePage:public Page {
     }
 public:
     PageInfo info()const override{return {"game_mode",Group::Sources,Text(L"Game-Mode"),T(L"Spiel erkennen und eigene Ansicht anzeigen",L"Detect a game and show a custom view")};}
-    bool active(const ojson& cfg)const override{return flag(cfg,"game_mode","enabled");}
+    bool active(const ojson& cfg)const override{return flag(cfg,"game_mode","enabled") || flag(cfg,"game_mode","live_page");}
     void build(Host& host,Column& root)override {
         form_=Form(host);auto card=root.add<Card>(Text(L"Game-Mode"));
-        form_.toggle(*card,"game_mode","enabled",T(L"Game-Mode aktivieren",L"Enable Game-Mode"));
+        const int mode=form_.value("game_mode","enabled")==true?1:form_.value("game_mode","live_page")==true?2:0;
+        mode_=card->row<Combo>(T(L"Modus",L"Mode"),
+            T(L"Game-Mode: Ansicht nur bei erkanntem Spiel. Dauerhafte Seite: bleibt im Seitenwechsel mit Live-Daten; Ziel-Displays und Intro gelten dort nicht.",
+              L"Game-Mode: view only while a game is detected. Permanent page: stays in the page rotation with live data; target displays and intro do not apply."),
+            std::vector<Text>{T(L"Aus",L"Off"),T(L"Game-Mode",L"Game-Mode"),T(L"Dauerhafte Seite",L"Permanent page")},mode);
         std::vector<std::string> ids{"primary"};std::vector<Text> labels{T(L"Primäre Ausgabe",L"Primary output")};
         if(host.plugins().layout_displays){
             const auto displays=host.plugins().layout_displays();
@@ -111,6 +115,7 @@ public:
         ojson list=ojson::array();for(const auto& item:targets_->items)if(item.enabled)list.push_back(item.key);
         if(list.empty())list.push_back("primary");
         patch["game_mode"]["target_displays"]=list;
+        patch["game_mode"]["enabled"]=mode_->index==1;patch["game_mode"]["live_page"]=mode_->index==2;
     }
 };
 }

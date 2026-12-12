@@ -4,7 +4,9 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-## [2.18.1] - 2026-12-11
+## [Unveröffentlicht]
+
+- **Game-Mode als dauerhafte Seite:** Unter Seiten › Game-Mode gibt es statt des Schalters den Modus Aus, Game-Mode oder Dauerhafte Seite. Die dauerhafte Seite bleibt im Seitenwechsel und zeigt Spiellogo, FPS, Frametime, Spielzeit und Ping live; ohne Spiel steht dort 
 
 **Prüfstatus 2.18.1:** alle 27 Release-Prüfungen (Run-ReleaseChecks.ps1) ohne Fehler, Ergebnisse unverändert zu 2.18.0. Isolierte Testinstanz mit Game-Mode: Spielerkennung, Einstellungsseite und sauberes Beenden geprüft. Nicht geprüft: echte Displays, Companion-Geräte, Fußball-Ticker, Android (Companion unverändert).
 
