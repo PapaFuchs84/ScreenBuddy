@@ -4,7 +4,9 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [2.19.0] - 2026-12-12
+
+**Prüfstatus 2.19.0:** Release-Prüfungen (Run-ReleaseChecks.ps1) und isolierte Testinstanz mit Spiel-Attrappe. Nicht geprüft: echtes Spiel (FPS), echte Displays, Companion-Geräte.
 
 - **Game-Mode als dauerhafte Seite:** Unter Seiten › Game-Mode gibt es statt des Schalters den Modus Aus, Game-Mode oder Dauerhafte Seite. Die dauerhafte Seite bleibt im Seitenwechsel und zeigt Spiellogo, FPS, Frametime, Spielzeit und Ping live; ohne Spiel steht dort 
 
