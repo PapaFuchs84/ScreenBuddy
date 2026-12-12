@@ -4,7 +4,9 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [2.18.1] - 2026-12-11
+## [Unreleased]
+
+- **Game Mode as a permanent page:** under Pages › Game-Mode the switch is now a mode: Off, Game-Mode or Permanent page. The permanent page stays in the rotation and shows game logo, FPS, frametime, session time and ping live; with no game it shows 
 
 **Test status 2.18.1:** all 27 release checks (Run-ReleaseChecks.ps1) pass, results identical to 2.18.0. Isolated test instance with Game Mode: game detection, settings page and clean shutdown checked. Not tested: real displays, Companion devices, football ticker, Android (Companion unchanged).
 

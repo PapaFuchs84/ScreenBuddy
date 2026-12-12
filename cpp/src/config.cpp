@@ -43,7 +43,7 @@ const ojson& defaults() {
         // Schema-Version der Konfiguration (2 = display.outputs als Liste); fehlt sie, wird in load() migriert
         j["meta"] = {{"config_version", CONFIG_VERSION}};
         // target_displays ersetzt target_display (bleibt als Alias gültig): "all" | "primary" | "network" | Layout-IDs
-        j["game_mode"] = {{"enabled",false},{"target_display","primary"},{"target_displays",ojson::array({"primary"})},{"view",""},{"intro",true},{"reduce_motion",false},{"ping_target","1.1.1.1"},{"additional_games",""},{"exclusions",""}};
+        j["game_mode"] = {{"enabled",false},{"live_page",false},{"target_display","primary"},{"target_displays",ojson::array({"primary"})},{"view",""},{"intro",true},{"reduce_motion",false},{"ping_target","1.1.1.1"},{"additional_games",""},{"exclusions",""}};
         j["ai"] = {{"port",18765},{"enabled",false},{"automatic_usage",false},{"codex_real_account",false},{"claude_real_account",false}};
         j["discord"] = {{"enabled", true}, {"token", ""}, {"guild_ids", ojson::array()}, {"friend_ids", ojson::array()},
                         {"ignore_ids", ojson::array()}, {"show_offline", false}};

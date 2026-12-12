@@ -9,7 +9,7 @@ Game Mode detects a running game and shows a custom view on the selected ScreenB
 ## Setup
 
 1. In **App → Custom views**, create a view or use the **Game Mode** template. Add game and system tiles, check their size and device layout, then save the view.
-2. Open **Game Mode** in settings and enable it. Select the target displays (checkboxes) and the saved view (`custom:<id>`).
+2. Open **Game Mode** in settings and set **Mode** to **Game-Mode** (alternative: [Permanent page](#permanent-page)). Select the target displays (checkboxes) and the saved view (`custom:<id>`).
 3. Enable the intro if wanted. Use **Reduce animations** if scaling and the sheen effect are distracting.
 4. Optionally enter a ping target as an IPv4 address. The default is `1.1.1.1`; use your router's IPv4 address to measure the local network. Ping measures reachability of that target, not latency to the game server.
 5. Add extra games and exclusions as needed. Save and restart ScreenBuddy so background sources use the updated settings.
@@ -17,6 +17,10 @@ Game Mode detects a running game and shows a custom view on the selected ScreenB
 `primary` means ScreenBuddy's main output: the first local output device in the list under **Display** (USB display or monitor) or, if there is only a network output, that one. A Companion device ID identifies that paired device.
 
 **Several targets:** the targets are stored in `game_mode.target_displays`, a list of `all` (every device), `primary`, `network` (all connected Companion devices) and layout IDs of individual devices (local output devices or paired Companion devices). The Game Mode page shows them as checkboxes with a connected/offline status; “All” clears every single choice and every single choice clears “All”; with nothing selected, `primary` applies. The former key `game_mode.target_display` remains valid as an alias: older files are read as a list with that one value, and on saving the first target is still written to `target_display` (`all`/`network` appear there as `primary`). Devices outside the targets keep their normal rotation. More on multiple outputs: [FEATURES.en.md](FEATURES.en.md#several-output-devices-at-the-same-time). Selecting an offline device does not turn it on or pair it again.
+
+## Permanent page
+
+Mode **Permanent page** (`game_mode.live_page = true`, `enabled = false`): the game view stays a normal page in the rotation and shows live data. Game detection, FPS measurement (ETW, session from app start) and ping run as in Game Mode, but no display is taken over and there is no intro; target displays and the selected view do not matter. With no detected game, game logo, game name, FPS, 1% low, frametime and session time show “No game”. Save and restart after switching.
 
 ## Game detection
 

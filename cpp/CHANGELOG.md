@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Neuer Schlüssel `game_mode.live_page`: Spielerkennung, ETW und Ping laufen ohne Übernahme der Anzeige; `SysSnapshot::game_detection` steuert den Platzhalter "Kein Spiel".
+
 ## 2.18.1 – 2026-12-11
 
 - Hintergrundlast: Spielerkennung merkt Prozess-Pfade je PID und normalisiert Ausschlüsse/Bibliothek einmal je Durchlauf (36 → 14 ms), DXGI-Grafikspeicher einmal gelesen, Log prüft Dateigröße alle 64 KB, RSS ohne std::regex, neues Messwerkzeug fl-game-bench.

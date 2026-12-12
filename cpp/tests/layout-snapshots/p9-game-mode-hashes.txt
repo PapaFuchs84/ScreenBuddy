@@ -4,5 +4,5 @@ game-mode-render.de.1520 454899c7dbfea74c
 game-mode-render.de.480 f76c7614eecff11d
 game-mode-render.en.1520 83f98fbde676b8df
 game-mode-render.en.480 a591faba14a0b012
-game-mode-settings.de 7711dde15ac0fa67
-game-mode-settings.en cf26df1667916931
+game-mode-settings.de 096ad09db85e4fea
+game-mode-settings.en 43753c2bb2d26db1

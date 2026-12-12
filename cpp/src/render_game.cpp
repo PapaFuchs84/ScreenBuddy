@@ -63,7 +63,10 @@ Image draw_metric(const custom::Tile& tile,const custom::Layout& layout,int w,in
     while(lab>8 && c.textlength(title,F(lab))>content_w)lab-=.5f;
     c.text(cx,a.y+PAD+lab*.5f,title,F(lab),theme.muted,"mm");
     auto data=metric_values(snapshot,name,elapsed);std::string text="n/a",unit;std::optional<double> ringload;
-    if(key=="game_name" || key=="game_logo")text=name.empty()?"n/a":name;
+    // Ohne laufendes Spiel sind die Spielwerte nicht "nicht verfügbar": Platzhalter, solange die Erkennung läuft.
+    const bool no_game=snapshot.game_detection && name.empty() && (key=="game_name" || key=="game_logo" || key=="game_time" || key=="fps" || key=="fps_low" || key=="frametime");
+    if(no_game)text=i18n::lang()=="en"?"No game":"Kein Spiel";
+    else if(key=="game_name" || key=="game_logo")text=name.empty()?"n/a":name;
     else if(key=="game_time" && elapsed){int t=int(std::max(0.,*elapsed));char b[64];snprintf(b,sizeof b,"%02d:%02d:%02d",t/3600,(t/60)%60,t%60);text=b;}
     else if(key=="vram" && snapshot.gpu_mem_used && snapshot.gpu_mem_total){char b[96];snprintf(b,sizeof b,"%.0f / %.0f",*snapshot.gpu_mem_used,*snapshot.gpu_mem_total);text=b;unit="MiB";}
     else if(key=="cpu_cores" && !snapshot.cpu_cores.empty()) {double mean=0;for(auto x:snapshot.cpu_cores)mean+=x;char b[80];snprintf(b,sizeof b,"%.0f %% · %zu",mean/snapshot.cpu_cores.size(),snapshot.cpu_cores.size());text=b;}
@@ -122,7 +125,7 @@ Image draw_metric(const custom::Tile& tile,const custom::Layout& layout,int w,in
         }
     }
     else {
-        float value=std::clamp(avail_h*(hero?.80f:.78f)*(text=="n/a"?.62f:1.f),12.f,hero?130.f:90.f),unit_size=std::max(7.f,value*.40f);
+        float value=std::clamp(avail_h*(hero?.80f:.78f)*(text=="n/a"||no_game?.62f:1.f),12.f,hero?130.f:90.f),unit_size=std::max(7.f,value*.40f);
         auto gap=[&]{return unit.empty()?0.f:value*.14f;};
         auto width=[&]{return c.textlength(text,F(value))+(unit.empty()?0.f:c.textlength(unit,F(unit_size))+gap());};
         while(value>9 && width()>value_w){value-=.5f;unit_size=std::max(7.f,value*.40f);}

@@ -326,11 +326,13 @@ App::App(ojson cfg, std::filesystem::path cfg_path, std::vector<std::unique_ptr<
     auto football_favourites=football::parse_favourites(cfg_["football"].value("favourites",ojson::array()));
     if(b(cfg_["football"],"enabled")&&!preview_dir_&&football_favourites.valid&&!football_favourites.values.empty())
         football_=std::make_unique<football::Feed>(std::move(football_favourites.values));
-    if (b(sy,"enabled",true) || b(cfg_["game_mode"],"enabled")) {
-        auto settings=sy;if(b(cfg_["game_mode"],"enabled"))settings["ping_target"]=cfg_["game_mode"]["ping_target"];
+    // Spieldaten braucht der Game-Mode und die dauerhafte Seite (live_page); nur der Game-Mode übernimmt die Anzeige.
+    const bool game_data=b(cfg_["game_mode"],"enabled") || b(cfg_["game_mode"],"live_page");
+    if (b(sy,"enabled",true) || game_data) {
+        auto settings=sy;if(game_data)settings["ping_target"]=cfg_["game_mode"]["ping_target"];
         sys_=std::make_unique<sysinfo::SysMonitor>(settings);
     }
-    if(b(cfg_["game_mode"],"enabled") && !preview_dir_)game_=std::make_unique<game::Runtime>(cfg_path_.parent_path()/L"cache/game-logos",s(cfg_["game_mode"],"additional_games"),s(cfg_["game_mode"],"exclusions"),[this](uint32_t pid){if(sys_)sys_->set_game_pid(pid);mark_dirty();});
+    if(game_data && !preview_dir_)game_=std::make_unique<game::Runtime>(cfg_path_.parent_path()/L"cache/game-logos",s(cfg_["game_mode"],"additional_games"),s(cfg_["game_mode"],"exclusions"),[this](uint32_t pid){if(sys_)sys_->set_game_pid(pid);mark_dirty();});
     if(game_ && sys_)sys_->set_trace_warm(true);
     // Discord wird gebraucht, wenn seine Seite an ist oder die gemeinsame Freundesliste es einbezieht
     bool want_discord = b(dc, "enabled", true) || (b(fr, "enabled") && b(fr, "include_discord", true));
@@ -1895,7 +1897,7 @@ App::RenderOut App::render_core(ViewState& view, std::pair<int, int> size, doubl
     const bool primary_view_target = &view == &primary_view() || (phone && network_only_ && !companion_output_);
     const bool selected = runtime::game_target_matches(game_targets_, phone ? id : local_layout, phone, primary_view_target);
     const auto key=s(game_cfg,"view");
-    auto document=game_snapshot.game && selected && key.starts_with("custom:")?custom::cached_view(cfg_path_.parent_path()/L"views",key.substr(7)):std::nullopt;
+    auto document=b(game_cfg,"enabled") && game_snapshot.game && selected && key.starts_with("custom:")?custom::cached_view(cfg_path_.parent_path()/L"views",key.substr(7)):std::nullopt;
     auto content_frame=[&](const Image& source){Image content(area.w,area.h,Color{});if(source.w!=size.first || source.h!=size.second)return content;
         for(int y=0;y<area.h;++y)std::copy_n(source.px.begin()+size_t(y+area.y)*source.w+area.x,area.w,content.px.begin()+size_t(y)*area.w);return content;};
     if(document) {

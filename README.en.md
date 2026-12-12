@@ -44,7 +44,7 @@ A Windows app for 3.5-inch USB displays (480 × 320) and HDMI/USB-C secondary sc
 
 **New in 2.10.0 (07.11.2026):** plugin pages with a zone layout (manifest v2), density levels, conditional display, cycling zones, tap targets with link consent (off by default), keepout per device, built-in pages on the shared frame, a page editor and a touch target per tile under **Pages → Custom views**. Also the default theme `material-orange`, Spotify “last played” and BF6 entries by ID. The Companion app stays 1.0.3. Hardware and device acceptance only partly live; see the release notes for details. [Release notes 2.10.0](docs/RELEASE-NOTES-2.10.0.md) · [Changelog](CHANGELOG.en.md)
 
-**Game Mode (new in 2.10.0):** game detection, optional logo intro (2.5 s) and a custom view on the selected display. [Setup, measurement limits and validation](docs/GAME-MODE.en.md).
+**Game Mode (new in 2.10.0):** game detection, optional logo intro (2.5 s) and a custom view on the selected display, or a permanent page with live data. [Setup, measurement limits and validation](docs/GAME-MODE.en.md).
 
 **P8-4 (local development):** Custom views now offer Claude, Codex and limits tiles using the existing AI renderer. Unknown limits remain `n/a`; AI must be enabled separately. [Usage and port collision](docs/PHASE8-EIGENE-ANSICHTEN.md).
 

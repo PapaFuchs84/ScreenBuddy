@@ -464,7 +464,7 @@ void SysMonitor::sample() {
     }
     if(!trace_)trace_=std::make_unique<PresentTrace>();
     const auto pid=game_pid_.load();trace_->target(pid,trace_warm_.load());auto frames=trace_->snapshot(mono());
-    s.fps=frames.fps;s.frametime_ms=frames.frametime_ms;s.fps_low=frames.low;s.fps_reason=trace_->reason();
+    s.game_detection=trace_warm_.load();s.fps=frames.fps;s.frametime_ms=frames.frametime_ms;s.fps_low=frames.low;s.fps_reason=trace_->reason();
     if(pid && !s.fps && hw_fps_){s.fps=hw_fps_;s.frametime_ms=hw_frametime_?hw_frametime_:std::optional<double>(1000/ *hw_fps_);s.fps_low=hw_low_;s.fps_reason="hwinfo_presentmon";}  // only while a game is detected
     metric_history_.sample(s,pid,mono());
     sample_ping();

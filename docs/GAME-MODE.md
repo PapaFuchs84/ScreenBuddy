@@ -9,7 +9,7 @@ Game-Mode erkennt ein laufendes Spiel und zeigt auf dem gewählten ScreenBuddy-D
 ## Einrichten
 
 1. Unter **App → Eigene Ansichten** eine Ansicht erstellen oder die Vorlage **Game-Mode** verwenden. Die gewünschten Spiel- und Systemkacheln hinzufügen, Größe und Geräte-Layout prüfen und die Ansicht speichern.
-2. **Game-Mode** in den Einstellungen öffnen und aktivieren. Die Ziel-Displays (Kontrollkästchen) und die gespeicherte Ansicht (`custom:<id>`) wählen.
+2. **Game-Mode** in den Einstellungen öffnen und den **Modus** auf **Game-Mode** stellen (Alternative: [Dauerhafte Seite](#dauerhafte-seite)). Die Ziel-Displays (Kontrollkästchen) und die gespeicherte Ansicht (`custom:<id>`) wählen.
 3. Intro nach Wunsch einschalten. **Animationen reduzieren** verwenden, wenn Skalierung und Glanzlauf stören.
 4. Optional ein Ping-Ziel als IPv4-Adresse eintragen. Standard ist `1.1.1.1`; für eine Messung im Heimnetz die IPv4-Adresse des Routers verwenden. Ping misst die Erreichbarkeit dieses Ziels, nicht die Verzögerung zum Spielserver.
 5. Zusätzliche Spiele und Ausschlüsse bei Bedarf ergänzen. Speichern und ScreenBuddy neu starten, damit die Hintergrundquellen die neuen Einstellungen übernehmen.
@@ -17,6 +17,10 @@ Game-Mode erkennt ein laufendes Spiel und zeigt auf dem gewählten ScreenBuddy-D
 `primary` bezeichnet die Hauptausgabe von ScreenBuddy, also das erste lokale Ausgabegerät der Liste unter **Anzeige** (USB-Display oder Monitor) oder, wenn es nur einen Netzwerk-Ausgang gibt, diesen. Eine Companion-Geräte-ID bezeichnet genau dieses gekoppelte Gerät.
 
 **Mehrere Ziele:** Die Ziele stehen in `game_mode.target_displays`, einer Liste aus `all` (jedes Gerät), `primary`, `network` (alle verbundenen Companion-Geräte) und Layout-IDs einzelner Geräte (lokale Ausgabegeräte oder gekoppelte Companion-Geräte). Die Game-Mode-Seite zeigt sie als Kontrollkästchen mit Status verbunden/offline; „Alle“ hebt jede Einzelwahl auf und jede Einzelwahl hebt „Alle“ auf; ohne Auswahl gilt `primary`. Der frühere Schlüssel `game_mode.target_display` bleibt als Alias gültig: Ältere Dateien werden als Liste mit diesem einen Wert gelesen, beim Speichern steht das erste Ziel weiterhin in `target_display` (`all`/`network` dort als `primary`). Auf Geräten außerhalb der Ziele läuft die normale Rotation weiter. Mehr zu Mehrfachausgaben: [FUNKTIONEN.md](FUNKTIONEN.md#mehrere-ausgabegeräte-gleichzeitig). Ein ausgeschaltetes oder getrenntes Ziel wird dadurch nicht eingeschaltet oder neu gekoppelt.
+
+## Dauerhafte Seite
+
+Modus **Dauerhafte Seite** (`game_mode.live_page = true`, `enabled = false`): Die Game-Ansicht bleibt eine normale Seite im Seitenwechsel und zeigt Live-Daten. Spielerkennung, FPS-Messung (ETW, Sitzung ab App-Start) und Ping laufen wie im Game-Mode, aber kein Display wird übernommen und es gibt kein Intro; Ziel-Displays und gewählte Ansicht spielen keine Rolle. Ohne erkanntes Spiel zeigen Spiellogo, Spielname, FPS, 1 % Low, Frametime und Spielzeit „Kein Spiel“. Nach dem Umstellen speichern und neu starten.
 
 ## Spielerkennung
 
