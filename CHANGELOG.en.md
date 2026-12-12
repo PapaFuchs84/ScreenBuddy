@@ -4,7 +4,9 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.19.0] - 2026-12-12
+
+**Test status 2.19.0:** release checks (Run-ReleaseChecks.ps1) and an isolated test instance with a dummy game. Not tested: real game (FPS), real displays, Companion devices.
 
 - **Game Mode as a permanent page:** under Pages › Game-Mode the switch is now a mode: Off, Game-Mode or Permanent page. The permanent page stays in the rotation and shows game logo, FPS, frametime, session time and ping live; with no game it shows 
 

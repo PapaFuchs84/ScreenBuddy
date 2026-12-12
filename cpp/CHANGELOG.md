@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 2.19.0 – 2026-12-12
 
 - Neuer Schlüssel `game_mode.live_page`: Spielerkennung, ETW und Ping laufen ohne Übernahme der Anzeige; `SysSnapshot::game_detection` steuert den Platzhalter "Kein Spiel".
 

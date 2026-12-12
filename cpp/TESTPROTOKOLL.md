@@ -720,3 +720,9 @@ Testinstanz mit eigenem Ordner (FUCHSLABS_INSTANCE, eigener INSTALL_DIR, Einstel
 ## 2026-12-11 – Optimierung (2.18.1)
 
 Integrationsbuild aus PR 96/97/98: Testsuiten identisch zu 2.18.0 (fl-tests 3613, builtin-snapshots 4221 Bilder, layout-ui 2018, companion 542), Run-ReleaseChecks.ps1: 27 Suiten bestanden. Isolierte Testinstanzen (Basis 2.18.0 und neu, eigener Ordner, Ports 18951-18954, Game-Mode an, --no-lcd): Spiel-Dummy erkannt, Einstellungsseite erreichbar, Beenden über /api/quit sauber. Leerlauf-CPU je eine Messung von 60 s: 7,9 % (alt) und 4,2 % (neu) eines Kerns. fl-game-bench: Durchlauf 36 -> 14 ms (3 x 60 Durchläufe). Nicht geprüft: echte Displays und Companion-Geräte, Android.
+
+## 2026-12-12 – Dauerhafte Game-Mode-Seite (2.19.0)
+
+- Run-ReleaseChecks.ps1: 27/27. Isolierte Instanz (18766) mit fl-game-dummy: Platzhalter, Live-Werte, Rotation ohne Übernahme; Game-Mode-Übernahme bestanden.
+- game_mode_integration.py: "intro frames must animate in preview" schlägt fehl, ebenso mit dem 2.18.1-Build.
+- Nicht geprüft: echtes Spiel (FPS), echte Displays, Companion.
