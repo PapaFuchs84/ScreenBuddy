@@ -32,7 +32,7 @@ Die Einstellungen öffnest du später jederzeit mit einem **Doppelklick auf das 
 4. Andere Bildschirme mit **Enter** überspringen. Steht der Assistententext auf dem gewünschten Touchscreen, diesen berühren. **Esc** bricht ab.
 5. Danach **Erneut prüfen** wählen; bei Bedarf **Touch-Steuerung** einschalten und speichern. Nach links wischen = nächste Seite, nach rechts = vorherige; Tippen links = zurück, sonst weiter. Tippen auf einen Blogbeitrag öffnet ihn im Browser auf dem PC (ab 2.0.6).
 
-**Bildschirm bleibt leer?** ScreenBuddy sucht ihn alle 10 Sekunden erneut, ein Neustart ist nicht nötig. Hilft das nicht: Ist er in Windows auf **Erweitern** gestellt, und ist unter **Anzeige → Ausgabegeräte** der richtige Monitor gewählt? Im Protokoll `usb-display.log` steht `Ausgabe auf Bildschirm …` (läuft) oder `Bildschirm: …` (Ursache des Fehlers).
+**Bildschirm bleibt leer?** ScreenBuddy sucht ihn alle 10 Sekunden erneut, ein Neustart ist nicht nötig. Hilft das nicht: Ist er in Windows auf **Erweitern** gestellt, und ist unter **Anzeige → Ausgabegeräte** der richtige Monitor gewählt? Im Protokoll `usb-display.log` steht `Ausgabe auf Bildschirm …` (läuft) oder `Bildschirm: …` (Ursache des Fehlers). Store-App: `%LOCALAPPDATA%\Packages\49510Herbst.ScreenBuddybyFuchsLabs_x6tj6b3k2dr8c\LocalState\`.
 
 Ohne erkannten Touchscreen ist der Einrichtungsbutton deaktiviert. Dann USB-Verbindung und Treiber prüfen. Die bisherige Prüfung nutzte injizierte Windows-Berührungen; echte Touch-Hardware und der vollständige Assistentenablauf bleiben offen.
 
