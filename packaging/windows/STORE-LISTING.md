@@ -130,7 +130,12 @@ GUT ZU WISSEN
 
 USB-Display; Systemmonitor; Hardware-Monitor; Zweitbildschirm; Game-Mode FPS; Sensoranzeige HWiNFO; Android-Companion
 
-### Neues in dieser Version (2.19.0; höchstens 1500 Zeichen)
+### Neues in dieser Version (2.19.1; höchstens 1500 Zeichen)
+
+Neu in 2.19.1:
+• Autostart-Fix: Ein zweiter Bildschirm blieb nach dem Windows-Start manchmal leer, bis ScreenBuddy neu gestartet wurde. Die App sucht den Bildschirm jetzt selbst erneut und passt sich an, wenn sich Auflösung oder Anordnung ändern.
+
+### Neues in dieser Version (2.19.0, vorherige Version; höchstens 1500 Zeichen)
 
 Neu in 2.19.0:
 • Game-Mode-Ansicht jetzt auch als dauerhafte Seite: Unter Seiten › Game-Mode den Modus „Dauerhafte Seite“ wählen. Die Ansicht bleibt im Seitenwechsel und zeigt Spiellogo, FPS, Frametime, Spielzeit und Ping live; ohne laufendes Spiel steht dort „Kein Spiel“.
@@ -266,7 +271,12 @@ GOOD TO KNOW
 
 USB display; system monitor; hardware monitor; second screen; game mode FPS; HWiNFO sensor display; Android companion
 
-### What's new in this version (2.19.0; at most 1500 characters)
+### What's new in this version (2.19.1; at most 1500 characters)
+
+New in 2.19.1:
+• Autostart fix: a second screen could stay empty after Windows startup until ScreenBuddy was restarted. The app now looks for the screen again by itself and adapts when resolution or arrangement changes.
+
+### What's new in this version (2.19.0, previous version; at most 1500 characters)
 
 New in 2.19.0:
 • The Game-Mode view can now also be a permanent page: choose the mode “Permanent page” under Pages › Game-Mode. The view stays in the page rotation and shows game logo, FPS, frametime, session time and ping live; with no game running it shows “No game”.

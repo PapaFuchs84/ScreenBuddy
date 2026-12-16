@@ -74,7 +74,7 @@ Choose the display type **Monitor** and the intended screen under **Display**; s
 
 If taps affect another display, open **Assign touchscreen** and choose **Open Windows wizard**. The fullscreen output pauses while the Windows wizard is open. Press Enter to skip other screens, then touch the intended touchscreen; Esc cancels. When finished, select **Check again**, enable **Touch control** if needed, and save. Assignment is a Windows setting. Physical touch hardware and the full wizard workflow remain untested.
 
-**Screen stays empty?** ScreenBuddy looks for it again every 10 seconds, no restart needed (unreleased, after 2.19.0). If that does not help, check that Windows is set to **Extend** and the right monitor is selected under **Display → Output devices**. The log `usb-display.log` says `Ausgabe auf Bildschirm …` (running) or `Bildschirm: …` (reason of the failure). Store app: `%LOCALAPPDATA%\Packages\49510Herbst.ScreenBuddybyFuchsLabs_x6tj6b3k2dr8c\LocalState\`.
+**Screen stays empty?** ScreenBuddy looks for it again every 10 seconds, no restart needed (since 2.19.1). If that does not help, check that Windows is set to **Extend** and the right monitor is selected under **Display → Output devices**. The log `usb-display.log` says `Ausgabe auf Bildschirm …` (running) or `Bildschirm: …` (reason of the failure). Store app: `%LOCALAPPDATA%\Packages\49510Herbst.ScreenBuddybyFuchsLabs_x6tj6b3k2dr8c\LocalState\`.
 
 ## Build
 

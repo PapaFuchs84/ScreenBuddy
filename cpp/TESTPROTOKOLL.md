@@ -726,3 +726,8 @@ Integrationsbuild aus PR 96/97/98: Testsuiten identisch zu 2.18.0 (fl-tests 3613
 - Run-ReleaseChecks.ps1: 27/27. Isolierte Instanz (18766) mit fl-game-dummy: Platzhalter, Live-Werte, Rotation ohne Übernahme; Game-Mode-Übernahme bestanden.
 - game_mode_integration.py: "intro frames must animate in preview" schlägt fehl, ebenso mit dem 2.18.1-Build.
 - Nicht geprüft: echtes Spiel (FPS), echte Displays, Companion.
+
+## 2026-12-16 – Zweiter Bildschirm nach Autostart (2.19.1)
+
+- Run-ReleaseChecks.ps1: 27/27. fl-monitor-tests: später gemeldeter Bildschirm und geänderte Anordnung (FUCHSLABS_TEST_RECT, gesendetes WM_DISPLAYCHANGE).
+- Nicht geprüft: echter Neustart mit zweitem Monitor, echte Displays, Companion.
