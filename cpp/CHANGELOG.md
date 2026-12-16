@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.19.1 – 2026-12-16
+
+- `MonitorDisplay` sucht den Bildschirm bei jedem `connect()` neu, `WM_DISPLAYCHANGE` baut die Ausgabe neu auf; `LocalOutput::size` wird nach dem Verbinden aktualisiert.
+
 ## 2.19.0 – 2026-12-12
 
 - Neuer Schlüssel `game_mode.live_page`: Spielerkennung, ETW und Ping laufen ohne Übernahme der Anzeige; `SysSnapshot::game_detection` steuert den Platzhalter "Kein Spiel".
