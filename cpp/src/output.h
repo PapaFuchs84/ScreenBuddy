@@ -123,7 +123,7 @@ public:
     void close() override;
     bool is_monitor() const override { return true; }
     std::string layout_id() const override;
-    std::string layout_name() const override { return mon_?mon_->name:std::string(); }
+    std::string layout_name() const override;
     bool setup_touch();
 
     std::function<void(int)> on_step;  // +1 nächste Seite, -1 vorige (aus dem Fenster-Thread)
@@ -146,10 +146,15 @@ private:
     void run();
     void fullscreen(bool show);
     void hide_taskbars(bool hide);
+    std::optional<MonitorInfo> find_monitor() const;
 
     std::string device_;
+    std::vector<std::string> exclude_;
     bool touch_;
+    // mon_ wird nur in connect() geschrieben (ohne Fenster-Thread); mon_mu_ schützt Leser aus anderen Threads.
     std::optional<MonitorInfo> mon_;
+    mutable std::mutex mon_mu_;
+    std::atomic<bool> stale_{false};     // Bildschirm hat sich geändert: Fenster neu aufbauen
     std::atomic<void*> hwnd_{nullptr};
     void* taskbar_ = nullptr;       // nur im Fenster-Thread
     void* setup_process_ = nullptr;

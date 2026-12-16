@@ -4,6 +4,10 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+- **Behoben:** Ein zweiter Bildschirm blieb nach dem Autostart leer, bis ScreenBuddy neu gestartet wurde. Die App sucht den Bildschirm jetzt bei jedem Verbindungsversuch neu (alle 10 Sekunden) und baut die Ausgabe neu auf, wenn sich Auflösung oder Anordnung ändern.
+
 ## [2.19.0] - 2026-12-12
 
 **Prüfstatus 2.19.0:** Release-Prüfungen (Run-ReleaseChecks.ps1) und isolierte Testinstanz mit Spiel-Attrappe. Nicht geprüft: echtes Spiel (FPS), echte Displays, Companion-Geräte.

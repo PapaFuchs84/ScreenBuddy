@@ -1646,6 +1646,8 @@ bool App::connect_local(LocalOutput& lo) {
         std::lock_guard lk(mu_);
         lo.ok = true;
         lo.error.clear();
+        // Ein Bildschirm kann erst nach dem Start gemeldet werden oder seine Auflösung ändern.
+        if (lo.out->is_monitor()) lo.size = lo.out->size();
     }
     mark_dirty();   // das nächste Bild sofort senden
     return true;

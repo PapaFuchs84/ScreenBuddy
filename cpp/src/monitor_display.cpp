@@ -165,23 +165,35 @@ int MonitorDisplay::Gesture::end(int x, int y) {
     return 0;
 }
 
-MonitorDisplay::MonitorDisplay(std::string device, bool touch, std::vector<std::string> exclude) : device_(std::move(device)), touch_(touch) {
-    mon_ = pick_monitor(device_, exclude);
+MonitorDisplay::MonitorDisplay(std::string device, bool touch, std::vector<std::string> exclude)
+    : device_(std::move(device)), exclude_(std::move(exclude)), touch_(touch) {
+    mon_ = find_monitor();
+    auto [w, h] = size();
+    gesture_ = Gesture{w, h, {}};
+    mouse_gesture_ = Gesture{w, h, {}};
+}
+
+// Bei jedem Verbinden neu gesucht: Beim Autostart meldet Windows einen zweiten Bildschirm oft erst später.
+std::optional<MonitorInfo> MonitorDisplay::find_monitor() const {
     // Nur für Tests: FUCHSLABS_TEST_RECT="x,y,b,h" statt eines ganzen Bildschirms
     wchar_t buf[64];
     if (test_instance() && GetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", buf, 64)) {
         MonitorInfo m;
         if (swscanf_s(buf, L"%d,%d,%d,%d", &m.x, &m.y, &m.w, &m.h) == 4) {
             m.device = "Test";
-            mon_ = m;
+            return m;
         }
     }
-    auto [w, h] = size();
-    gesture_ = Gesture{w, h, {}};
-    mouse_gesture_ = Gesture{w, h, {}};
+    return pick_monitor(device_, exclude_);
+}
+
+std::string MonitorDisplay::layout_name() const {
+    std::lock_guard lk(mon_mu_);
+    return mon_ ? mon_->name : std::string();
 }
 
 std::string MonitorDisplay::layout_id() const {
+    std::lock_guard lk(mon_mu_);
     if(!mon_) return {};
     DISPLAY_DEVICEW device{};device.cb=sizeof device;
     if(!EnumDisplayDevicesW(widen(mon_->device).c_str(),0,&device,EDD_GET_DEVICE_INTERFACE_NAME) || !device.DeviceID[0]) return {};
@@ -191,16 +203,26 @@ std::string MonitorDisplay::layout_id() const {
 MonitorDisplay::~MonitorDisplay() { close(); }
 
 std::pair<int, int> MonitorDisplay::size() const {
+    std::lock_guard lk(mon_mu_);
     return mon_ ? std::make_pair(mon_->w, mon_->h) : std::make_pair(480, 320);
 }
 
 void MonitorDisplay::connect() {
-    if (!mon_) throw std::runtime_error(device_.empty() ? "Kein zweiter Bildschirm angeschlossen" : "Bildschirm nicht gefunden");
+    if (stale_.exchange(false)) close();
     if (thread_.joinable() && hwnd_.load()) {
         PostMessageW((HWND)hwnd_.load(), WM_VISIBLE, TRUE, 0);
         return;
     }
     if (thread_.joinable()) thread_.join();
+    auto found = find_monitor();
+    {
+        std::lock_guard lk(mon_mu_);
+        mon_ = found;
+    }
+    auto [w, h] = size();
+    gesture_ = Gesture{w, h, {}};
+    mouse_gesture_ = Gesture{w, h, {}};
+    if (!mon_) throw std::runtime_error(device_.empty() ? "Kein zweiter Bildschirm angeschlossen" : "Bildschirm nicht gefunden");
     ready_ = false;
     thread_ = std::thread([this] { run(); });
     for (int i = 0; i < 100 && !ready_; ++i) Sleep(50);
@@ -377,6 +399,19 @@ bool MonitorDisplay::handle(void* hwnd_v, unsigned msg, unsigned long long wp, l
             if (!visible_) { pointer_id_ = 0; gesture_.start.reset(); mouse_gesture_.start.reset(); }
             fullscreen(visible_ && !setup_process_);
             result = 0; return true;
+        case WM_DISPLAYCHANGE: {
+            // Bildschirm weg, verschoben oder andere Auflösung: ausblenden, show() meldet das und die App verbindet neu.
+            auto now = find_monitor();
+            if (!now || !mon_ || now->device != mon_->device || now->x != mon_->x || now->y != mon_->y ||
+                now->w != mon_->w || now->h != mon_->h) {
+                if (!stale_.exchange(true)) {
+                    LOGI("monitor", "Bildschirm-Anordnung geändert, Ausgabe wird neu aufgebaut");
+                    visible_ = false;
+                    fullscreen(false);
+                }
+            }
+            return false;
+        }
         case WM_SETUP_TOUCH:
             if (setup_process_) { result = 1; return true; }
             pointer_id_ = 0;
@@ -415,6 +450,7 @@ bool MonitorDisplay::handle(void* hwnd_v, unsigned msg, unsigned long long wp, l
 }
 
 int MonitorDisplay::show(const Image& frame) {
+    if (stale_.load()) throw std::runtime_error("Bildschirm-Anordnung geändert");
     auto [w, h] = size();
     if (frame.w != w || frame.h != h) throw std::runtime_error("Bildgröße passt nicht zum Bildschirm");
     HWND hwnd = (HWND)hwnd_.load();
