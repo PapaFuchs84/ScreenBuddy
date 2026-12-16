@@ -62,6 +62,35 @@ static bool contact(DWORD flags, int x, int y, UINT32 id = 1) {
     return InjectTouchInput(1, &p) != FALSE;
 }
 
+// Autostart: Der Bildschirm ist beim Programmstart noch nicht gemeldet und erscheint erst später.
+static void late_monitor_test() {
+    SetEnvironmentVariableW(L"FUCHSLABS_INSTANCE", L"monitor-test");
+    SetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", nullptr);
+    MonitorDisplay display("\\\\.\\DISPLAY99", false);
+    bool failed_first = false;
+    try { display.connect(); } catch (const std::exception&) { failed_first = true; }
+    CHECK(failed_first);
+    CHECK(display.size() == std::make_pair(480, 320));
+    SetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", L"40,40,320,120");
+    display.connect();   // neuer Versuch derselben Instanz, ohne Neustart
+    CHECK(display.size() == std::make_pair(320, 120));
+    CHECK(display.show(Image(320, 120, {0, 0, 0})) == 120);
+    // Anordnung geändert: Ausgabe meldet das und baut sich beim nächsten Verbinden neu auf
+    SetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", L"60,60,400,100");
+    HWND hwnd = own_window();
+    CHECK(hwnd != nullptr);
+    SendMessageW(hwnd, WM_DISPLAYCHANGE, 32, 0);
+    bool stale = false;
+    try { display.show(Image(320, 120, {0, 0, 0})); } catch (const std::exception&) { stale = true; }
+    CHECK(stale);
+    display.connect();
+    CHECK(display.size() == std::make_pair(400, 100));
+    CHECK(display.show(Image(400, 100, {0, 0, 0})) == 100);
+    display.close();
+    SetEnvironmentVariableW(L"FUCHSLABS_TEST_RECT", nullptr);
+    SetEnvironmentVariableW(L"FUCHSLABS_INSTANCE", nullptr);
+}
+
 static void window_tests() {
     dpi_aware();
     auto monitors = list_monitors();
@@ -130,6 +159,7 @@ static void window_tests() {
 int main(int argc, char** argv) {
     try {
         gestures();
+        late_monitor_test();
         if (argc > 1 && std::string(argv[1]) == "window") window_tests();
     } catch (const std::exception& e) { ++failed; std::printf("ERROR: %s\n", e.what()); }
     std::printf("%d passed, %d failed\n", passed, failed);
