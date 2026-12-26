@@ -137,7 +137,15 @@ class MainActivity : AppCompatActivity() {
         // Info: FuchsLabs, Version, Copyright, Homepage (Richtlinie „Rute“)
         col.addView(label(R.string.section_about))
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
-        col.addView(TextView(this).apply { this.text = getString(R.string.about_text, getString(R.string.app_name), version); setTextColor(textSec); textSize = 14f; pad(this, 4) })
+        col.addView(TextView(this).apply {
+            this.text = getString(R.string.about_text, getString(R.string.app_name), version)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fuchslabs, 0, 0, 0)
+            compoundDrawablePadding = (12 * dp).toInt()
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setTextColor(textSec)
+            textSize = 14f
+            pad(this, 4)
+        })
         col.addView(TextView(this).apply {
             this.text = HOMEPAGE; setTextColor(getColor(R.color.ui_primary)); textSize = 14f; pad(this, 4); minHeight = (48 * dp).toInt(); gravity = Gravity.CENTER_VERTICAL; isFocusable = true
             setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(HOMEPAGE))) } catch (_: Exception) {} }
