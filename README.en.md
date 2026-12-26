@@ -147,7 +147,7 @@ All pictures show sample data from a test instance. The display pictures above a
 4. On first setup, settings open in their own Windows window. Choose **EN** with the **DE | EN** switch at the top right of the settings window, then **Save & apply**.
 5. Configure pages and data sources. Reopen settings by double-clicking the fox tray icon, via its **Open settings** menu entry, or by starting the installed app again. Closing the settings window leaves the display running; use **Quit** in the tray to stop it.
 
-The installer can import Version 1.x settings and retains the old folder with a `-1.x-alt` suffix. Updates keep an existing destination configuration. Back up the EXE, `config.toml` and `companion.json` before every upgrade. The illustrated guide opens in your default browser via **Open guide** in the fox icon menu and is embedded in the EXE.
+The installer can import Version 1.x settings and retains the old folder with a `-1.x-alt` suffix. Updates keep an existing destination configuration. Back up the EXE, `config.toml` and `companion.json` before every upgrade. The illustrated guide opens in your default browser via **Open guide** in the ScreenBuddy icon menu and is embedded in the EXE.
 
 For an HDMI/USB-C touchscreen, choose the intended monitor under **Display**. If taps appear on another screen, select **Assign touchscreen**, press Enter to skip other screens, and touch the intended touchscreen. Then select **Check again**. A USB touch connection is required. See [HDMI/USB-C and touch](cpp/README.md#hdmiusb-c-and-touch).
 
@@ -239,6 +239,10 @@ The C++ build installs dependencies from the pinned vcpkg manifest/overlay, buil
 
 App translations are in `cpp/src/i18n.cpp`, native page text under `cpp/src/ui_page_*.cpp`. WebView2 files remain only under `cpp/third_party/webview2` and are not linked; `/` no longer serves HTML settings.
 
+## Design
+
+ScreenBuddy follows the FuchsLabs brand guideline "Rute": mark, colours, Commissioner typeface and app icon live in [`branding/`](branding/) (SVG sources, generator `branding/tools/build_assets.py`). ScreenBuddy's app colour is petrol teal `#0092AB`; light and dark follow the Windows setting. The Android app is called **ScreenBuddy Companion** (package id `de.fuchslabs.display` stays so updates keep working). Details: [docs/BRANDING.md](docs/BRANDING.md).
+
 ## Project layout
 
 | Path | Purpose |
@@ -248,7 +252,8 @@ App translations are in `cpp/src/i18n.cpp`, native page text under `cpp/src/ui_p
 | `cpp/tests/` | C++ checks |
 | `cpp/overlay-ports/`, `cpp/vcpkg.json` | Dependency versions and D++ build settings |
 | `cpp/TESTPROTOKOLL.md` | Local Windows/display validation record |
-| `android/` | Android Companion app |
+| `android/` | Android companion app ("ScreenBuddy Companion") |
+| `branding/` | Brand guideline "Rute": logo, icons, typeface, generators |
 | `docs/` | Technical documentation, see the [overview](docs/README.md) (German) |
 | Root `*.py`, root `build.bat`, `anleitung/` | Historical Python 1.x sources and generation of the current DE/EN guide |
 

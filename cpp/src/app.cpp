@@ -1611,7 +1611,7 @@ App::DrawResult App::draw(const std::vector<PageEntry>& pages, const std::vector
 Image App::welcome(std::pair<int, int> size) {
     int port = cfg_["ui"].value("port", 8765);
     return renderers_for(size.first, size.second)
-        .discord.welcome("Willkommen!", "Öffne die Einstellungen über das Fuchs-Symbol im Infobereich. Lokale Adresse: 127.0.0.1:" +
+        .discord.welcome("Willkommen!", "Öffne die Einstellungen über das ScreenBuddy-Symbol im Infobereich. Lokale Adresse: 127.0.0.1:" +
                                             std::to_string(port));
 }
 

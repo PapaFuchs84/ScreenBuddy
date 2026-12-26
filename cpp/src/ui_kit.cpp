@@ -30,23 +30,21 @@ static COLORREF colorref(Rgba c) { return RGB(int(c.r * 255 + .5f), int(c.g * 25
 const Theme& Theme::get(bool dark) {
     static const Theme light = [] {
         Theme t; t.dark = false;
-        t.bg = from(brand::CREME); t.card = from(brand::SAND); t.line = from(brand::LINE); t.text = from(brand::NAVY);
-        t.muted = from(brand::NEBEL); t.side = from(brand::ORANGE); t.side_text = from(brand::NAVY);
-        t.side_muted = from(brand::NAVY, .62f); t.nav_active = from(brand::CREME); t.input = from(brand::WHITE);
-        t.accent = from(brand::ORANGE); t.accent_text = from(brand::GLUT); t.on_accent = from(brand::NAVY);
-        t.header = from(brand::ORANGE); t.header_text = from(brand::NAVY); t.success = rgb(31, 160, 85);
-        t.danger = rgb(178, 34, 34); t.preview_bg = from(brand::NAVY_TIEF);
-        return t;
+        t.bg = from(brand::GRUND); t.card = from(brand::FLAECHE); t.line = from(brand::LINIE); t.text = from(brand::TEXT);
+        t.muted = from(brand::TEXT2); t.side = from(brand::AKTION); t.side_text = from(brand::WHITE);
+        t.side_muted = from(brand::WHITE, .8f); t.nav_active = from(brand::WHITE); t.input = from(brand::WHITE);
+        t.accent = from(brand::AKTION); t.accent_text = from(brand::AKTION); t.on_accent = from(brand::WHITE);
+        t.header = from(brand::AKTION); t.header_text = from(brand::WHITE); t.success = from(brand::OK);
+        t.danger = from(brand::FEHLER); t.preview_bg = from(brand::GRUND_D);        return t;
     }();
     static const Theme night = [] {
         Theme t; t.dark = true;
-        t.bg = from(brand::NAVY_TIEF); t.card = from(brand::NAVY); t.line = from(brand::NAVY_LINIE); t.text = from(brand::CREME);
-        t.muted = rgb(169, 179, 200); t.side = rgb(10, 17, 32); t.side_text = from(brand::CREME);
-        t.side_muted = rgb(169, 179, 200); t.nav_active = from(brand::NAVY); t.input = from(brand::NAVY_TIEF);
-        t.accent = from(brand::ORANGE); t.accent_text = from(brand::ORANGE); t.on_accent = from(brand::NAVY);
-        t.header = from(brand::ORANGE); t.header_text = from(brand::NAVY); t.success = rgb(46, 204, 113);
-        t.danger = rgb(255, 120, 110); t.preview_bg = from(brand::NAVY_TIEF);
-        return t;
+        t.bg = from(brand::GRUND_D); t.card = from(brand::FLAECHE_D); t.line = from(brand::LINIE_D); t.text = from(brand::TEXT_D);
+        t.muted = from(brand::TEXT2_D); t.side = from(brand::AKTION); t.side_text = from(brand::WHITE);
+        t.side_muted = from(brand::WHITE, .8f); t.nav_active = from(brand::ZART_D); t.input = from(brand::GRUND_D);
+        t.accent = from(brand::AKTION_D); t.accent_text = from(brand::AKTION_D); t.on_accent = from(brand::AUF_AKTION_D);
+        t.header = from(brand::AKTION); t.header_text = from(brand::WHITE); t.success = from(brand::OK_D);
+        t.danger = from(brand::FEHLER_D); t.preview_bg = from(brand::GRUND_D);        return t;
     }();
     return dark ? night : light;
 }

@@ -145,9 +145,9 @@ Alle Bilder zeigen Beispieldaten einer Testinstanz. Die Display-Bilder oben stam
 2. Windows 10/11 x64 verwenden. Ab Version 2.5 wird **keine** Microsoft Edge WebView2 Runtime mehr benötigt; die frühere Version 2.3.0 braucht sie noch.
 3. Display anschließen, EXE starten und den Installer abschließen. Standardziel: `%LOCALAPPDATA%\FuchsLabs\USB-Display`, ohne Administratorrechte.
 4. Bei der ersten Einrichtung öffnet sich ein **eigenes Windowsfenster**. Gewünschte Seiten aktivieren und die Datenquellen einrichten, dann **Speichern & anwenden**.
-5. Später öffnen ein Doppelklick auf das Fuchs-Symbol im Infobereich, dessen Menüpunkt **Einstellungen öffnen** oder ein erneuter Start der installierten App das Einstellungsfenster. Dessen Schließen lässt das Display weiterlaufen; **Beenden** im Infobereich stoppt die App.
+5. Später öffnen ein Doppelklick auf das ScreenBuddy-Symbol im Infobereich, dessen Menüpunkt **Einstellungen öffnen** oder ein erneuter Start der installierten App das Einstellungsfenster. Dessen Schließen lässt das Display weiterlaufen; **Beenden** im Infobereich stoppt die App.
 
-Der Installer kann Einstellungen aus Version 1.x übernehmen und bewahrt den alten Ordner mit dem Zusatz `-1.x-alt` auf. Bei einem Update bleibt eine vorhandene Zielkonfiguration erhalten. Vor jedem Upgrade EXE, `config.toml` und `companion.json` sichern. Die bebilderte Anleitung öffnet sich über **Anleitung öffnen** im Menü des Fuchs-Symbols im Standardbrowser und ist in der EXE eingebettet.
+Der Installer kann Einstellungen aus Version 1.x übernehmen und bewahrt den alten Ordner mit dem Zusatz `-1.x-alt` auf. Bei einem Update bleibt eine vorhandene Zielkonfiguration erhalten. Vor jedem Upgrade EXE, `config.toml` und `companion.json` sichern. Die bebilderte Anleitung öffnet sich über **Anleitung öffnen** im Menü des ScreenBuddy-Symbols im Standardbrowser und ist in der EXE eingebettet.
 
 Für einen HDMI-/USB-C-Touchscreen unter **Anzeige** den vorgesehenen Monitor wählen. Erscheinen Berührungen auf einem anderen Bildschirm, **Touch-Bildschirm zuordnen** öffnen: andere Bildschirme mit Enter überspringen und den vorgesehenen Touchscreen berühren. Danach **Erneut prüfen** wählen. Die USB-Touchverbindung muss bestehen. Details im [Schnellstart](ANLEITUNG.md#hdmiusb-c-und-touch).
 
@@ -236,6 +236,10 @@ Der C++-Build installiert die Abhängigkeiten aus dem festgelegten vcpkg-Manifes
 
 Übersetzungen: `cpp/src/i18n.cpp` für App/Display, native Texte unter `cpp/src/ui_page_*.cpp`. WebView2-Dateien liegen nur noch unter `cpp/third_party/webview2` und werden nicht eingebunden; `/` liefert keine HTML-Einstellungen mehr aus.
 
+## Design
+
+ScreenBuddy folgt der FuchsLabs-Markenrichtlinie „Rute“: Zeichen, Farben, Schrift Commissioner und App-Icon stehen in [`branding/`](branding/) (Quellen als SVG, Generator `branding/tools/build_assets.py`). Die App-Farbe von ScreenBuddy ist Petrol-Türkis `#0092AB`; Hell und Dunkel folgen dem Windows-Design. Die Android-App heißt **ScreenBuddy Companion** (Paket-ID `de.fuchslabs.display` bleibt, damit Updates funktionieren). Details: [docs/BRANDING.md](docs/BRANDING.md).
+
 ## Projektaufbau
 
 | Pfad | Aufgabe |
@@ -245,7 +249,8 @@ Der C++-Build installiert die Abhängigkeiten aus dem festgelegten vcpkg-Manifes
 | `cpp/tests/` | C++-Prüfungen |
 | `cpp/overlay-ports/`, `cpp/vcpkg.json` | Abhängigkeiten und D++-Buildkonfiguration |
 | `cpp/TESTPROTOKOLL.md` | Lokaler Windows-/Displaytest |
-| `android/` | Companion-App für Android |
+| `android/` | Companion-App für Android („ScreenBuddy Companion“) |
+| `branding/` | Markenrichtlinie „Rute“: Logo, Icons, Schrift, Generatoren |
 | `docs/` | Fachdokumentation, siehe [Übersicht](docs/README.md) |
 | `*.py`, `build.bat` im Hauptordner, `anleitung/` | Historischer Python-Stand 1.x und Generator für die aktuelle DE/EN-Anleitung |
 
@@ -295,6 +300,6 @@ Dir gefällt die App? Über einen Kaffee freut sich FuchsLabs: [☕ paypal.me/SH
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE), © 2026 FuchsLabs. Name und Fuchskopf-Logo sind ausgenommen ([TRADEMARKS.md](TRADEMARKS.md)). Für eingebundene Drittkomponenten gelten deren eigene Lizenzen ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+Der Code steht unter der [MIT-Lizenz](LICENSE), © 2026 FuchsLabs. Name und FuchsLabs-Zeichen sind ausgenommen ([TRADEMARKS.md](TRADEMARKS.md)). Für eingebundene Drittkomponenten gelten deren eigene Lizenzen ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 Battlefield, Discord, Steam, Xbox und PlayStation sind Marken ihrer jeweiligen Inhaber. FuchsLabs steht in keiner Verbindung zu ihnen.

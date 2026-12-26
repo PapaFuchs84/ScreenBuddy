@@ -43,7 +43,7 @@ Eingebautes, dunkles Theme im Militär-/Taktik-Stil: Stahlblau mit Signalorange.
 Einstellungen › **Farben & Design**: Hell (FuchsLabs), Dunkel (FuchsLabs), **An Windows anpassen** oder eigene Themes. Die Wahl gilt für USB-Display, Bildschirm und Companion (das Bild entsteht am PC). Die Auswahl wird mit „Speichern & anwenden“ übernommen; Theme-Dateien werden sofort gespeichert.
 
 ## An Windows anpassen
-- Hell/Dunkel nach „Apps: hell/dunkel“ in Windows, Akzentfarbe aus der Windows-Akzentfarbe. Nur der Akzent wird ersetzt; Kopfzeile und Fuchs-Logo bleiben Fuchs-Orange (Profil FuchsLabs). Mit Profil Cupertino, Fluent oder Material kommen die übrigen Farben aus der Profilpalette (hell/dunkel nach Windows), nicht aus der FuchsLabs-Palette.
+- Hell/Dunkel nach „Apps: hell/dunkel“ in Windows, Akzentfarbe aus der Windows-Akzentfarbe. Nur der Akzent wird ersetzt; Kopfzeile und Logo bleiben in der ScreenBuddy-Farbe (Profil FuchsLabs). Mit Profil Cupertino, Fluent oder Material kommen die übrigen Farben aus der Profilpalette (hell/dunkel nach Windows), nicht aus der FuchsLabs-Palette.
 - Änderungen in Windows (WM_SETTINGCHANGE „ImmersiveColorSet“) wirken sofort.
 - Kontrast wird automatisch korrigiert: Text und Nebentext mindestens 4,5:1, Akzent auf Hintergrund 4,5:1 und auf Karten 3:1, Balken 3:1, Statusfarben 3:1 auf Karten.
 - **Kontrastdesign von Windows**: Das Display nutzt die Systemfarben (Hintergrund, Text, Hervorhebung); Kopfzeile und Balken verwenden die Hervorhebungsfarbe.

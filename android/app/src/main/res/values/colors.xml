@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fl_orange">#F77F00</color>
-    <color name="fl_glut">#B05200</color>
-    <color name="fl_creme">#FFF4E6</color>
-    <color name="fl_sand">#FAE4C8</color>
-    <color name="fl_navy">#14213D</color>
-    <color name="fl_navy_deep">#0E1628</color>
-    <color name="fl_nebel">#68605C</color>
-    <color name="ic_launcher_background">#F77F00</color>
+    <!-- FuchsLabs-Richtlinie „Rute“: ScreenBuddy-Farbe (Kachel #0092AB), Rollen hell. Kontrast Text/Hintergrund >= 4.5:1 -->
+    <color name="fl_kachel">#0092AB</color>
+    <color name="fl_schweif">#81DAEE</color>
+    <color name="fl_marke">#FA541C</color>
+    <color name="fl_creme">#F3F5F9</color>
+    <color name="fl_navy_deep">#12151C</color>
+    <color name="ic_launcher_background">#0092AB</color>
 
-    <!-- Semantische Farben, Vice Sunset (Pastell-Dämmerung). Kontrast: Text/Hintergrund >= 4.5:1 -->
-    <color name="ui_bg">#2A2147</color>
-    <color name="ui_surface">#3B2D5F</color>
-    <color name="ui_text">#FFF6FC</color>
-    <color name="ui_text_secondary">#DCCFE8</color>
-    <color name="ui_primary">#E8799F</color>
-    <color name="ui_on_primary">#1A1230</color>
-    <color name="ui_stroke">#A898D0</color>
-    <color name="ui_focus">#F3D9A4</color>
+    <color name="ui_bg">#FFFFFF</color>
+    <color name="ui_surface">#F3F5F9</color>
+    <color name="ui_text">#161A23</color>
+    <color name="ui_text_secondary">#565E6D</color>
+    <color name="ui_primary">#007992</color>
+    <color name="ui_on_primary">#FFFFFF</color>
+    <color name="ui_stroke">#7A8393</color>
+    <color name="ui_focus">#161A23</color>
+    <color name="ui_line">#DFE3EA</color>
+    <color name="ui_ok">#0B7A4E</color>
+    <color name="ui_warn">#8F5A00</color>
+    <color name="ui_error">#C7252B</color>
 </resources>

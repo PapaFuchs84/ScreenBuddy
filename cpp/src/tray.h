@@ -9,7 +9,7 @@
 
 namespace fl {
 
-void* make_hicon(int size);  // Fuchs-Symbol in passender Größe (HICON)
+void* make_hicon(int size);  // ScreenBuddy-Symbol in passender Größe (HICON)
 
 class Tray {
 public:

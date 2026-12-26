@@ -4,6 +4,12 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+- **New "Rute" design (FuchsLabs brand guideline):** new app icon and logo (three displays, mark with a fox tail), colours and Commissioner typeface per guideline, app colour petrol teal `#0092AB`. Applies to the window, web UI, installer, tray icon and Store logos. The earlier themes (Vice, Tactical, Cupertino, Fluent, Material) stay selectable.
+- **The companion is now called "ScreenBuddy Companion"** and follows the same design (header in tile colour, light/dark by system, new info line with version and homepage). Package id unchanged.
+- Guide wording: "ScreenBuddy icon" instead of "fox icon".
+
 ## [2.19.1] - 2026-12-16
 
 **Test status 2.19.1:** release checks (Run-ReleaseChecks.ps1) with a new test for a screen reported late (simulated only). Not tested: real restart with a second monitor, real displays, Companion devices.

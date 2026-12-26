@@ -906,7 +906,7 @@ static void test_render(const fs::path& out) {
             std::string pre = std::string(tag) + "-" + th + "-";
             render::Renderer r(w, h, "Discord-Freunde");
             save_png(out / (pre + "freunde.png"), r.render_friends(render::demo_friends(), 0, true, "", 1792606500));
-            save_png(out / (pre + "welcome.png"), r.welcome("Willkommen!", "Öffne die Einstellungen über das Fuchs-Symbol im "
+            save_png(out / (pre + "welcome.png"), r.welcome("Willkommen!", "Öffne die Einstellungen über das ScreenBuddy-Symbol im "
                                                                            "Infobereich oder im Browser: 127.0.0.1:8765"));
             render::Bf6Renderer b(w, h, "Battlefield 6 · Rangliste");
             save_png(out / (pre + "bf6.png"), b.render(render::demo_players(), 0, 1792606500, 1792606500));
@@ -958,7 +958,7 @@ static void test_render(const fs::path& out) {
     write("setup-update.png", installer::preview_png(true, true, 0, "", 1.5f));
     write("setup-arbeit.png", installer::preview_png(true, true, 1, tr("Dateien werden kopiert …"), 1.0f));
     write("setup-fehler.png", installer::preview_png(false, false, 3,
-        tr("Die laufende App ließ sich nicht beenden. Bitte über das Fuchs-Symbol beenden und erneut versuchen."), 1.0f));
+        tr("Die laufende App ließ sich nicht beenden. Bitte über das ScreenBuddy-Symbol beenden und erneut versuchen."), 1.0f));
     render::set_theme("eigen", {{"header", "#202020"}, {"bg", "#FFFFFF"}});
     render::Renderer r(480, 320, "Eigen");
     save_png(out / "480x320-eigen-freunde.png", r.render_friends(render::demo_friends(), 0, true, "", 1792606500));
@@ -1050,7 +1050,7 @@ static void test_themes() {
     CHECK(th::contrast(pd.text, pd.bg) >= th::MIN_TEXT);
     CHECK(pd.bg.r < 64 && pl.bg.r > 200);
     w.has_accent = false;   // ohne Windows-Akzent: Markenfarbe
-    CHECK(th::windows_palette(w).accent == brand::ORANGE);
+    CHECK(th::windows_palette(w).accent == (w.light ? brand::AKTION : brand::AKTION_D));
     // Kontrastdesign: Systemfarben
     th::WindowsSettings hc;
     hc.high_contrast = true; hc.light = false;
@@ -1188,7 +1188,7 @@ static void test_themes() {
     CHECK_EQ(cfg["display"]["color_bg"].get<std::string>(), std::string(""));
     auto mig = st.load("eigene-farben");
     CHECK(mig && mig->dark && mig->colors.bg == Color(16, 16, 16) && mig->colors.header == Color(0, 170, 0) &&
-          mig->colors.card == brand::NAVY);
+          mig->colors.card == brand::FLAECHE_D);
     CHECK(!th::migrate_config(cfg, st));
     // Vorhandenes Theme gleicher ID wird nie überschrieben; nicht beschreibbare Ablage lässt die Einstellung unverändert
     ojson cfg2 = {{"display", {{"theme", "eigen"}, {"color_base", "hell"}, {"color_bg", "#222222"}}}};
@@ -1440,7 +1440,7 @@ static void test_standard_theme() {
     for(bool en:{false,true}) {auto prompt=theme::default_prompt(en);CHECK(!prompt.default_yes);CHECK(prompt.no==(en?L"No":L"Nein"));CHECK(prompt.title==(en?L"Set the new default?":L"Neuen Standard setzen?"));}
     const auto resolved=theme::resolve(theme::DEFAULT_ID,theme::Store(root/"themes"));
     CHECK(resolved.found && resolved.dark && resolved.style==theme::Style::Material);
-    CHECK(resolved.colors.accent==brand::ORANGE);CHECK(theme::contrast_warnings(resolved.colors).empty());
+    CHECK(resolved.colors.accent==brand::AKTION_D);CHECK(theme::contrast_warnings(resolved.colors).empty());
     for(auto bg:{resolved.colors.bg,resolved.colors.card}) {
         CHECK(theme::contrast(resolved.colors.text,bg)>=4.5);CHECK(theme::contrast(resolved.colors.muted,bg)>=4.5);
         CHECK(theme::contrast(resolved.colors.accent,bg)>=4.5);CHECK(theme::contrast(resolved.bar,bg)>=3);

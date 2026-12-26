@@ -84,17 +84,16 @@ bool Palette::operator==(const Palette& o) const {
 Palette builtin(bool dark) {
     Palette p{};
     if (dark) {
-        p.bg = brand::NAVY_TIEF; p.card = brand::NAVY; p.line = brand::NAVY_LINIE; p.header = brand::ORANGE;
-        p.accent = brand::ORANGE; p.text = brand::CREME; p.muted = {150, 160, 180};
-        p.success = {35, 165, 90}; p.danger = {242, 63, 67};
+        p.bg = brand::GRUND_D; p.card = brand::FLAECHE_D; p.line = brand::LINIE_D; p.header = brand::AKTION;
+        p.accent = brand::AKTION_D; p.text = brand::TEXT_D; p.muted = brand::TEXT2_D;
+        p.success = brand::OK_D; p.danger = brand::FEHLER_D;
     } else {
-        p.bg = brand::CREME; p.card = brand::SAND; p.line = brand::LINE; p.header = brand::ORANGE;
-        p.accent = {160, 75, 0}; p.text = brand::NAVY; p.muted = brand::NEBEL;
-        p.success = {14, 112, 55}; p.danger = {188, 32, 40};
+        p.bg = brand::GRUND; p.card = brand::FLAECHE; p.line = brand::LINIE; p.header = brand::AKTION;
+        p.accent = brand::AKTION; p.text = brand::TEXT; p.muted = brand::TEXT2;
+        p.success = brand::OK; p.danger = brand::FEHLER;
     }
     return p;
 }
-
 // ---------------------------------------------------------------- Kontrast
 static double lum(Color c) {
     double v[3] = {c.r / 255.0, c.g / 255.0, c.b / 255.0};
@@ -214,8 +213,8 @@ Palette windows_palette(const WindowsSettings& w) {
         p.text = {255, 255, 255}; p.muted = {170, 170, 170};
     }
     if (w.has_accent) p.accent = w.accent;
-    else p.accent = w.light ? brand::GLUT : brand::ORANGE;
-    // Kopfzeile und Logo bleiben Fuchs-Orange; nur die Akzentfarbe kommt von Windows
+    else p.accent = w.light ? brand::AKTION : brand::AKTION_D;
+    // Kopfzeile und Logo bleiben in der ScreenBuddy-Farbe; nur die Akzentfarbe kommt von Windows
     return correct_contrast(p);
 }
 
@@ -561,7 +560,7 @@ Resolved resolve(const std::string& key, const Store& store, const WindowsSettin
         r.dark = key == DEFAULT_ID || key == VICE_ID || key == TAKTIK_ID;
         r.base = r.dark ? "dunkel" : "hell";
         r.colors = profile_palette(r.style,r.dark);
-        if (key == DEFAULT_ID) r.colors.header = r.colors.accent = brand::ORANGE;
+        if (key == DEFAULT_ID) { r.colors.header = brand::AKTION; r.colors.accent = brand::AKTION_D; }
         r.colors = correct_contrast(r.colors);
         r.bar = r.colors.header;
         return r;

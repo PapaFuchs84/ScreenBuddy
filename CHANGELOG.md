@@ -4,6 +4,12 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+- **Neues Design „Rute“ (FuchsLabs-Markenrichtlinie):** neues App-Icon und Logo (drei Displays, Zeichen mit Fuchsschweif), Farben und Schrift Commissioner nach Richtlinie, App-Farbe Petrol-Türkis `#0092AB`. Gilt für Fenster, Web-Oberfläche, Installer, Infobereich und Store-Logos. Die früheren Themes (Vice, Taktik, Cupertino, Fluent, Material) bleiben wählbar.
+- **Companion heißt jetzt „ScreenBuddy Companion“** und folgt demselben Design (Kopfzeile in Kachelfarbe, Hell/Dunkel nach System, neue Info-Zeile mit Version und Homepage). Paket-ID unverändert.
+- Anleitungstexte: „ScreenBuddy-Symbol“ statt „Fuchs-Symbol“.
+
 ## [2.19.1] - 2026-12-16
 
 **Prüfstatus 2.19.1:** Release-Prüfungen (Run-ReleaseChecks.ps1) mit neuem Test für den spät gemeldeten Bildschirm (nur simuliert). Nicht geprüft: echter Neustart mit zweitem Monitor, echte Displays, Companion-Geräte.

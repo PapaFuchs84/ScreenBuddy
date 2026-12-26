@@ -253,7 +253,7 @@ class App:
     def _welcome(self) -> Image.Image:
         port = self.cfg["ui"]["port"]
         return self.renderers["discord"].welcome(
-            "Willkommen!", f"Öffne die Einstellungen über das Fuchs-Symbol im Infobereich "
+            "Willkommen!", f"Öffne die Einstellungen über das ScreenBuddy-Symbol im Infobereich "
             f"oder im Browser: 127.0.0.1:{port}")
 
     async def _connect_display(self) -> bool:

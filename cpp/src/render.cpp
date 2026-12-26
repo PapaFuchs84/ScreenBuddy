@@ -53,8 +53,8 @@ struct Preset {
     Color bg, card, header, accent, text, muted;
 };
 const std::map<std::string, Preset> PRESETS = {
-    {"hell", {brand::CREME, brand::SAND, brand::ORANGE, brand::GLUT, brand::NAVY, brand::NEBEL}},
-    {"dunkel", {brand::NAVY_TIEF, brand::NAVY, brand::ORANGE, brand::ORANGE, brand::CREME, {150, 160, 180}}},
+    {"hell", {brand::GRUND, brand::FLAECHE, brand::AKTION, brand::AKTION, brand::TEXT, brand::TEXT2}},
+    {"dunkel", {brand::GRUND_D, brand::FLAECHE_D, brand::AKTION, brand::AKTION_D, brand::TEXT_D, brand::TEXT2_D}},
 };
 
 // Einmal beim Laden: helles Design als Ausgangszustand
@@ -136,15 +136,15 @@ void set_theme(const std::string& name, const std::map<std::string, std::string>
     Theme& t = g_theme;
     t.style = theme::Style::FuchsLabs;
     t.orange = brand::ORANGE;
-    t.head_text = brand::NAVY;
+    t.head_text = brand::WHITE;
     if (name == "dunkel") {
-        t.bg = brand::NAVY_TIEF; t.card = brand::NAVY; t.line = brand::NAVY_LINIE;
-        t.accent = brand::ORANGE; t.text = brand::CREME; t.muted = {150, 160, 180};
+        t.bg = brand::GRUND_D; t.card = brand::FLAECHE_D; t.line = brand::LINIE_D;
+        t.accent = brand::AKTION_D; t.text = brand::TEXT_D; t.muted = brand::TEXT2_D;
         t.status = {{"online", {35, 165, 90}}, {"idle", {240, 178, 50}}, {"dnd", {242, 63, 67}}, {"offline", {128, 132, 142}}};
         t.warn = {240, 178, 50}; t.hot = {242, 63, 67}; t.down = {35, 165, 90};
     } else {
-        t.bg = brand::CREME; t.card = brand::SAND; t.line = brand::LINE;
-        t.accent = brand::GLUT; t.text = brand::NAVY; t.muted = brand::NEBEL;
+        t.bg = brand::GRUND; t.card = brand::FLAECHE; t.line = brand::LINIE;
+        t.accent = brand::AKTION; t.text = brand::TEXT; t.muted = brand::TEXT2;
         t.status = {{"online", {22, 140, 72}}, {"idle", {200, 140, 0}}, {"dnd", {215, 45, 50}}, {"offline", {140, 140, 140}}};
         t.warn = {146, 92, 0}; t.hot = {215, 45, 50}; t.down = {22, 140, 72};
     }

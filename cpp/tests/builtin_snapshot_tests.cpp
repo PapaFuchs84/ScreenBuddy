@@ -173,7 +173,7 @@ std::vector<Case> cases(const std::string& lang) {
         },Hit::Ha,entities.size()});
     }
     out.push_back({"control-welcome",[](int w,int h) {
-        return Renderer(w,h,"").welcome("Willkommen!","Öffne die Einstellungen über das Fuchs-Symbol im Infobereich.");
+        return Renderer(w,h,"").welcome("Willkommen!","Öffne die Einstellungen über das ScreenBuddy-Symbol im Infobereich.");
     }});
     return out;
 }

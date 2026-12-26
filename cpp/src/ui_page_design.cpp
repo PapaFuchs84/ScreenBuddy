@@ -277,10 +277,10 @@ private:
         } else {
             std::wstring accent = w.has_accent ? widen(strprintf("#%02X%02X%02X", w.accent.r, w.accent.g, w.accent.b)) : L"–";
             info_->text = Text(std::wstring(L"Aktuell von Windows: ") + (w.light ? L"Hell" : L"Dunkel") + L" · Akzent " + accent +
-                               L". Das Display folgt Änderungen live. Kopfzeile und Fuchs-Logo bleiben Fuchs-Orange; "
+                               L". Das Display folgt Änderungen live. Kopfzeile und Logo bleiben in der ScreenBuddy-Farbe; "
                                L"Text und Balken werden bei zu geringem Kontrast automatisch angepasst.",
                                std::wstring(L"Currently from Windows: ") + (w.light ? L"light" : L"dark") + L" · accent " + accent +
-                               L". The display follows changes live. Header and fox logo stay fox orange; "
+                               L". The display follows changes live. Header and logo keep the ScreenBuddy colour; "
                                L"text and bars are adjusted automatically when contrast is too low.");
         }
     }

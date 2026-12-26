@@ -1,6 +1,6 @@
 // © 2026 FuchsLabs
 // FuchsLabs USB-Display 2.0: zeigt System, Freunde (Discord/Steam/Xbox), Battlefield-6-Rangliste und Blog-Updates
-// im Wechsel auf dem USB-Display. Einstellungen: Fuchs-Symbol im Infobereich → Einstellungsseite.
+// im Wechsel auf dem USB-Display. Einstellungen: ScreenBuddy-Symbol im Infobereich → Einstellungsseite.
 // Dieselbe EXE ist auch Installer, Updater und Deinstaller.
 #include <windows.h>
 #include <winhttp.h>
