@@ -4,7 +4,7 @@
 
 All notable changes to the app. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.20.0] - 2026-12-26
 
 - **New "Rute" design (FuchsLabs brand guideline):** new app icon and logo (three displays, mark with a fox tail), colours and Commissioner typeface per guideline, app colour petrol teal `#0092AB`. Applies to the window, web UI, installer, tray icon and Store logos. The default theme is "FuchsLabs" (dark).
 - **The companion is now called "ScreenBuddy Companion"** and follows the same design (header in tile colour, light/dark by system, new info line with version and homepage). Package id unchanged.

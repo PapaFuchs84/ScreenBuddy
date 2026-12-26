@@ -4,7 +4,7 @@
 
 Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [2.20.0] - 2026-12-26
 
 - **Neues Design „Rute“ (FuchsLabs-Markenrichtlinie):** neues App-Icon und Logo (drei Displays, Zeichen mit Fuchsschweif), Farben und Schrift Commissioner nach Richtlinie, App-Farbe Petrol-Türkis `#0092AB`. Gilt für Fenster, Web-Oberfläche, Installer, Infobereich und Store-Logos. Standard-Theme ist „FuchsLabs“ (Dunkel).
 - **Companion heißt jetzt „ScreenBuddy Companion“** und folgt demselben Design (Kopfzeile in Kachelfarbe, Hell/Dunkel nach System, neue Info-Zeile mit Version und Homepage). Paket-ID unverändert.

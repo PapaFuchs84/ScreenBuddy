@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.20.0 – 2026-12-26
+
+- Neues Design „Rute“ (Markenfarben, Icon, Commissioner). Theming verschlankt: `theme::resolve(key, overrides)`, Schlüssel `hell`/`dunkel`/`<stil>-hell|dunkel`/`windows`, Farben je Theme und Modus in `display.theme_colors`; Theme-Store, Theme-Editor und `ui.standard_theme_choice` entfernt, Migration alter Schlüssel in `theme::migrate_config`.
+
 ## 2.19.1 – 2026-12-16
 
 - `MonitorDisplay` sucht den Bildschirm bei jedem `connect()` neu, `WM_DISPLAYCHANGE` baut die Ausgabe neu auf; `LocalOutput::size` wird nach dem Verbinden aktualisiert.
