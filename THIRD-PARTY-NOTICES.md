@@ -72,7 +72,7 @@ Das offizielle TMDB-Logo (docs/logo/tmdb.svg) stammt von https://www.themoviedb.
 
 ## Commissioner (Schrift / font)
 
-Copyright The Commissioner Project Authors (https://github.com/kosmynkab/Commissioner), SIL Open Font License 1.1. Eingebettet in die Web-Oberfläche und Android-Ressourcen / embedded in the web UI and Android resources (`branding/schrift.woff2`).
+Copyright The Commissioner Project Authors (https://github.com/kosmynkab/Commissioner), SIL Open Font License 1.1. Eingebettet in die Web-Oberfläche und Android-Ressourcen / embedded in the web UI and Android resources (`branding/schrift.woff2`). Android nutzt statische Instanzen Regular/Bold (`android/app/src/main/res/font`), aus der Variablen Schrift erzeugt / Android uses static Regular/Bold instances generated from the variable font. Lizenztext / licence: [branding/Commissioner-OFL.txt](branding/Commissioner-OFL.txt).
 
 ## Bangers (Schrift / font)
 

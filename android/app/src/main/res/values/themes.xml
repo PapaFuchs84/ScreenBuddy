@@ -8,7 +8,10 @@
         <item name="android:textColorPrimary">@color/ui_text</item>
         <item name="android:textColor">@color/ui_text</item>
         <item name="android:statusBarColor">@color/fl_kachel</item>
-        <item name="android:navigationBarColor">@color/ui_bg</item>    </style>
+        <item name="android:navigationBarColor">@color/ui_bg</item>
+        <item name="android:fontFamily">@font/commissioner</item>
+        <item name="fontFamily">@font/commissioner</item>
+    </style>
     <style name="Theme.FuchsLabs.Display" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/fl_navy_deep</item>
         <item name="android:windowFullscreen">true</item>
