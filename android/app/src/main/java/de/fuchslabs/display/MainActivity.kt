@@ -3,6 +3,7 @@ package de.fuchslabs.display
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
@@ -20,6 +21,8 @@ import de.fuchslabs.display.protocol.PairingUri
 import de.fuchslabs.display.protocol.Protocol
 
 /** Einrichtung: mDNS-Liste, QR-Kopplung, manuelle IP, Launcher-Einstellungen. */
+private const val HOMEPAGE = "https://fuchslabs.duckdns.org/"
+
 class MainActivity : AppCompatActivity() {
     private lateinit var store: Store
     private lateinit var discovery: Discovery
@@ -54,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         store = Store(this)
         val text = getColor(R.color.ui_text); val textSec = getColor(R.color.ui_text_secondary); val onPrimary = getColor(R.color.ui_on_primary); val bg = getColor(R.color.ui_bg)
-        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false }
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES }
         val dp = resources.displayMetrics.density
         fun pad(v: View, p: Int) = v.setPadding((p * dp).toInt(), (p * dp).toInt(), (p * dp).toInt(), (p * dp).toInt())
         fun label(s: Int) = TextView(this).apply { setText(s); setTextColor(text); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding((4 * dp).toInt(), (20 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt()) }
@@ -70,8 +73,6 @@ class MainActivity : AppCompatActivity() {
             this.text = s; setTextColor(text); setBackgroundResource(R.drawable.btn_secondary); isAllCaps = false; textSize = 15f
             minHeight = (48 * dp).toInt(); stateListAnimator = null; setOnClickListener { click() }
         }
-        col.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) },
-            LinearLayout.LayoutParams((72 * dp).toInt(), (72 * dp).toInt()))
         col.addView(TextView(this).apply { setText(R.string.title_connect); textSize = 24f; setTextColor(text); typeface = Typeface.DEFAULT_BOLD; pad(this, 4) })
 
         lastBtn = button(R.string.btn_scan) { store.paired()?.let { startActivity(Intent(this, DisplayActivity::class.java)) } }
@@ -133,18 +134,49 @@ class MainActivity : AppCompatActivity() {
         }
         col.addView(gap(forgetBtn, 20))
 
+        // Info: FuchsLabs, Version, Copyright, Homepage (Richtlinie „Rute“)
+        col.addView(label(R.string.section_about))
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
+        col.addView(TextView(this).apply {
+            this.text = getString(R.string.about_text, getString(R.string.app_name), version)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fuchslabs, 0, 0, 0)
+            compoundDrawablePadding = (12 * dp).toInt()
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setTextColor(textSec)
+            textSize = 14f
+            pad(this, 4)
+        })
+        col.addView(TextView(this).apply {
+            this.text = HOMEPAGE; setTextColor(getColor(R.color.ui_primary)); textSize = 14f; pad(this, 4); minHeight = (48 * dp).toInt(); gravity = Gravity.CENTER_VERTICAL; isFocusable = true
+            setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(HOMEPAGE))) } catch (_: Exception) {} }
+        })
+
         val scroll = ScrollView(this).apply { setBackgroundColor(bg); isFillViewport = true; addView(col) }
+        // App-Kopf: 60 dp in Kachelfarbe, davor das Zeichen der App, weißer Titel
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(getColor(R.color.fl_kachel))
+            setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+            addView(ImageView(this@MainActivity).apply { setImageResource(R.drawable.ic_launcher_fg); contentDescription = null }, LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt()))
+            addView(TextView(this@MainActivity).apply { setText(R.string.app_name); textSize = 20f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; setPadding((10 * dp).toInt(), 0, 0, 0) })
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(header, LinearLayout.LayoutParams(-1, (60 * dp).toInt()))
+            addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
         // Android 15/16 enforce edge-to-edge. Keep setup controls clear of bars and cutouts.
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val safe = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or
                 androidx.core.view.WindowInsetsCompat.Type.displayCutout() or
                 androidx.core.view.WindowInsetsCompat.Type.ime())
-            view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            header.layoutParams = (header.layoutParams as LinearLayout.LayoutParams).apply { height = (60 * dp).toInt() + safe.top }
+            header.setPadding((16 * dp).toInt() + safe.left, safe.top, (16 * dp).toInt() + safe.right, 0)
+            scroll.setPadding(safe.left, 0, safe.right, safe.bottom)
             insets
         }
-        setContentView(scroll)
-        androidx.core.view.ViewCompat.requestApplyInsets(scroll)
+        setContentView(root)
+        androidx.core.view.ViewCompat.requestApplyInsets(root)
         discovery = Discovery(this) { found = it; refresh() }
     }
 

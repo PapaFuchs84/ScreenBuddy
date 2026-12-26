@@ -22,7 +22,7 @@ Page names remain the same across themes; the design determines how you reach th
 3. The installed theme is selected automatically. **Save & apply** keeps the selection and restarts ScreenBuddy.
 4. Check the selection and preview after restart. Theme files are saved immediately; **Discard** resets a pending selection without uninstalling the file.
 
-Themes are on Colors & design; plugins remain in Plugin store. **App → Plugin store → Use the plugin store** still controls requests for both signed catalogs. Enable it there and save if disabled. A store theme can contain colors only; it does not necessarily enable the similarly named design profile. **Design system** in the theme editor determines the layout. Light/Dark at the top affects the window; the color scheme on Colors & design affects display output. **Windows** can replace the palette with system colors.
+Plugins are in the plugin store; themes are under Design. **App → Plugin store → Use the plugin store** controls requests for the signed plugin catalog. Enable it there and save if disabled. Each theme brings its own layout (e.g. Cupertino, Fluent, Material). Light/Dark at the top affects the window; the theme under Design affects display output. **Match Windows** takes the palette from Windows system colors. The "Adjust colors" card sets custom colors per theme and mode.
 
 ## Images
 

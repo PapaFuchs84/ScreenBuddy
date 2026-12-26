@@ -824,7 +824,7 @@ static void editor_snapshot_tests(const fs::path& root,const fs::path& baseline,
     CHECK(contrast_of(th.on_accent,th.accent)>=4.5);
     // Alle Themes (auch dunkel und eigene): Kachelzustand (muted auf Karte), Vorschautext auf Vorschaufläche, Rahmen/Fokus/Ungültig.
     for(auto& tc:snapshot::theme_cases()) {
-        Kit other; other.dark=tc.name=="dunkel"; ojson dp={{"theme",tc.name}}; if(!tc.inline_theme.is_null()) dp["theme_inline"]=tc.inline_theme;
+        Kit other; other.dark=tc.name=="dunkel"; ojson dp=tc.display;
         other.use_design(dp);
         if(tc.name=="windows") { theme::WindowsSettings w; w.has_accent=true; other.use_windows(true,&w); } else other.use_windows(false);
         const auto& o=other.theme();
@@ -1526,7 +1526,7 @@ int main(int argc,char** argv) {
     Kit kit;
     for(auto& tc:snapshot::theme_cases()) {
         if(tc.name=="dunkel" || tc.name=="custom") continue;
-        kit.dark=false; ojson dp={{"theme",tc.name}}; if(!tc.inline_theme.is_null()) dp["theme_inline"]=tc.inline_theme;
+        kit.dark=false; ojson dp=tc.display;
         kit.use_design(dp);
         if(tc.name=="windows") { theme::WindowsSettings w; w.has_accent=true; kit.use_windows(true,&w); }
         else kit.use_windows(false);

@@ -49,14 +49,6 @@ std::string num(std::optional<double> v, int decimals = 0, const std::string& un
 const std::map<std::string, std::string> STATUS_LABEL = {
     {"online", "Online"}, {"idle", "Abwesend"}, {"dnd", "Bitte nicht stören"}, {"offline", "Offline"}};
 
-struct Preset {
-    Color bg, card, header, accent, text, muted;
-};
-const std::map<std::string, Preset> PRESETS = {
-    {"hell", {brand::CREME, brand::SAND, brand::ORANGE, brand::GLUT, brand::NAVY, brand::NEBEL}},
-    {"dunkel", {brand::NAVY_TIEF, brand::NAVY, brand::ORANGE, brand::ORANGE, brand::CREME, {150, 160, 180}}},
-};
-
 // Einmal beim Laden: helles Design als Ausgangszustand
 struct InitTheme {
     InitTheme() { set_theme("hell"); }
@@ -136,15 +128,15 @@ void set_theme(const std::string& name, const std::map<std::string, std::string>
     Theme& t = g_theme;
     t.style = theme::Style::FuchsLabs;
     t.orange = brand::ORANGE;
-    t.head_text = brand::NAVY;
+    t.head_text = brand::WHITE;
     if (name == "dunkel") {
-        t.bg = brand::NAVY_TIEF; t.card = brand::NAVY; t.line = brand::NAVY_LINIE;
-        t.accent = brand::ORANGE; t.text = brand::CREME; t.muted = {150, 160, 180};
+        t.bg = brand::GRUND_D; t.card = brand::FLAECHE_D; t.line = brand::LINIE_D;
+        t.accent = brand::AKTION_D; t.text = brand::TEXT_D; t.muted = brand::TEXT2_D;
         t.status = {{"online", {35, 165, 90}}, {"idle", {240, 178, 50}}, {"dnd", {242, 63, 67}}, {"offline", {128, 132, 142}}};
         t.warn = {240, 178, 50}; t.hot = {242, 63, 67}; t.down = {35, 165, 90};
     } else {
-        t.bg = brand::CREME; t.card = brand::SAND; t.line = brand::LINE;
-        t.accent = brand::GLUT; t.text = brand::NAVY; t.muted = brand::NEBEL;
+        t.bg = brand::GRUND; t.card = brand::FLAECHE; t.line = brand::LINIE;
+        t.accent = brand::AKTION; t.text = brand::TEXT; t.muted = brand::TEXT2;
         t.status = {{"online", {22, 140, 72}}, {"idle", {200, 140, 0}}, {"dnd", {215, 45, 50}}, {"offline", {140, 140, 140}}};
         t.warn = {146, 92, 0}; t.hot = {215, 45, 50}; t.down = {22, 140, 72};
     }
@@ -180,33 +172,9 @@ void set_resolved(const theme::Resolved& r) {
 }
 
 void apply_theme(const ojson& dp) {
-    auto str = [&](const char* k, const char* def) {
-        return dp.contains(k) && dp[k].is_string() ? dp[k].get<std::string>() : std::string(def);
-    };
-    if (dp.contains("theme_inline") && dp["theme_inline"].is_object()) {   // ungespeicherte Vorschau des Theme-Editors
-        std::string err;
-        if (auto t = theme::parse(dp["theme_inline"], err)) { set_resolved(theme::resolve_custom(*t)); return; }
-    }
-    const std::string key = str("theme", "hell");
-    if (key == theme::DEFAULT_ID || key == "cupertino" || key == "fluent" || key == theme::VICE_ID || key == theme::TAKTIK_ID || key == "windows" || key.rfind("custom:", 0) == 0) {
-        set_resolved(theme::resolve(key, theme::Store()));
-    } else if (key == "eigen") {
-        std::map<std::string, std::string> custom;
-        for (const char* k : {"bg", "card", "header", "accent", "text", "muted"}) custom[k] = str((std::string("color_") + k).c_str(), "");
-        set_theme(str("color_base", "hell"), custom);
-    } else {
-        set_theme(key);
-    }
+    const std::string wanted = dp.contains("theme") && dp["theme"].is_string() ? dp["theme"].get<std::string>() : std::string("hell");
+    set_resolved(theme::resolve(wanted, dp.contains("theme_colors") ? dp["theme_colors"] : ojson()));
 }
-
-ojson presets_json() {
-    ojson out = ojson::object();
-    for (auto& [name, p] : PRESETS)
-        out[name] = {{"bg", hex_color(p.bg)}, {"card", hex_color(p.card)}, {"header", hex_color(p.header)},
-                     {"accent", hex_color(p.accent)}, {"text", hex_color(p.text)}, {"muted", hex_color(p.muted)}};
-    return out;
-}
-
 std::string clean_text(const std::string& text) {
     std::u32string out;
     for (char32_t o : to_u32(text)) {

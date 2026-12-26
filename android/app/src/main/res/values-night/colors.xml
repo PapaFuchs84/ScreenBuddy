@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dunkel: Kontrast Text/Hintergrund >= 4.5:1 -->
-    <color name="ui_bg">#0E1628</color>
-    <color name="ui_surface">#1A2540</color>
-    <color name="ui_text">#FFF4E6</color>
-    <color name="ui_text_secondary">#C2BAB4</color>
-    <color name="ui_primary">#F77F00</color>
-    <color name="ui_on_primary">#0E1628</color>
-    <color name="ui_stroke">#8C97B0</color>
-    <color name="ui_focus">#FFF4E6</color>
+    <!-- Dunkel: Rollen der Richtlinie „Rute“, Kontrast Text/Hintergrund >= 4.5:1 -->
+    <color name="ui_bg">#12151C</color>
+    <color name="ui_surface">#1C212B</color>
+    <color name="ui_text">#F3F5F9</color>
+    <color name="ui_text_secondary">#ABB3C2</color>
+    <color name="ui_primary">#41CBE5</color>
+    <color name="ui_on_primary">#001F26</color>
+    <color name="ui_stroke">#858E9F</color>
+    <color name="ui_focus">#F3F5F9</color>
+    <color name="ui_line">#313846</color>
+    <color name="ui_ok">#5FD49C</color>
+    <color name="ui_warn">#FFC04D</color>
+    <color name="ui_error">#FF9292</color>
 </resources>

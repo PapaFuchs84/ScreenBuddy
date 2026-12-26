@@ -1,8 +1,8 @@
-# ScreenBuddy 2.15.0 Store screenshots
+# ScreenBuddy 2.19.1 Store screenshots
 
-- **de-game-mode.png** — Deutsch: Game-Mode-Einstellungen und Beispielansicht im Vice-Sunset-Farbschema. Synthetische Beispieldaten; keine Hardware- oder Kontenmessung.
-- **de-editor.png** — Deutsch: nativer Ansichts-Editor mit synthetischem Game-Mode-Layout, gerendert im Vice-Sunset-Farbschema.
-- **en-game-mode.png** — English: Game Mode settings and sample view in the Vice Sunset palette. Synthetic sample data; no hardware or account measurements.
-- **en-editor.png** — English: native custom-view editor with a synthetic Game Mode layout rendered in the Vice Sunset palette.
+- **de-game-mode.png** — Deutsch: Game-Mode-Einstellungen mit Ziel-Displays und FPS-Messung im dunklen FuchsLabs-Standarddesign. Die Ansicht zeigt synthetische Beispieldaten.
+- **de-editor.png** — Deutsch: nativer Ansichts-Editor mit synthetischem Game-Mode-Layout, gerendert im dunklen FuchsLabs-Standarddesign.
+- **en-game-mode.png** — English: Game Mode settings with target displays and FPS measurement in the default FuchsLabs dark theme. The view uses synthetic sample data.
+- **en-editor.png** — English: native custom-view editor with a synthetic Game Mode layout rendered in the default FuchsLabs dark theme.
 
-Capture source: native Page/TreeCanvas renderer in l-layout-ui-tests --export-store-listing; 1600 × 1200; synthetic sample data; no desktop capture, device evidence, or test suites run. See manifest.json for hashes and build provenance.
+The native Page/TreeCanvas renderer produced these 1600 × 1200 images with `fl-layout-ui-tests --export-store-listing` using synthetic data. See `manifest.json` for hashes and build provenance.

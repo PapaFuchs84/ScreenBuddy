@@ -195,16 +195,16 @@ html[data-theme=dunkel] .sres{--text:#fff4e6;--muted:#a9b4cb;--card:#14213d;--ca
 <div class="zoom" id="zoom"></div>
 
 <script>
-/* ScreenBuddy 2.10.0 captures from a test instance with sample data (screenshots are not retouched), English UI. Display demos use synthetic data. */
+/* Native test renders and earlier sample captures. */
  const IMG = {
    s_uebersicht: '{{img:s_uebersicht}}', s_anzeige: '{{img:s_anzeige}}', s_sperrzone: '{{img:s_sperrzone}}', s_seiten: '{{img:s_seiten}}',
    s_design: '{{img:s_design}}', s_ki: '{{img:s_ki}}', s_game: '{{img:s_game}}', s_game_erk: '{{img:s_game_erk}}', s_spotify: '{{img:s_spotify}}',
    s_ansichten: '{{img:s_ansichten}}', s_ansicht_game: '{{img:s_ansicht_game}}', s_zonen: '{{img:s_zonen}}', s_freunde: '{{img:s_freunde}}',
    s_discord: '{{img:s_discord}}', s_bf6: '{{img:s_bf6}}', s_blogs: '{{img:s_blogs}}', s_streaming: '{{img:s_streaming}}', s_ha: '{{img:s_ha}}',
-   s_erweit: '{{img:s_erweit}}', s_app: '{{img:s_app}}', gif_game: '{{img:gif_game}}',
+   s_erweit: '{{img:s_erweit}}', s_app: '{{img:s_app}}', s_cockpit: '{{img:s_cockpit}}', gif_game: '{{img:gif_game}}',
    page_system: '{{img:page_system}}', page_blogs: '{{img:page_blogs}}', ha_display: '{{img:ha_display}}', icon: '{{img:icon}}'};
  function shot(name, rings = [], cap = '') {
-   return `<figure><span class="real">📷 ScreenBuddy 2.10.0 · test instance with sample data</span><div class="shot" data-zoom><img src="${IMG[name]}" alt="${cap}"></div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+   return `<figure><span class="real">${['s_game','s_game_erk','s_ansicht_game','s_ansichten','s_zonen','ha_display'].includes(name) ? 'ScreenBuddy · FuchsLabs dark · sample data' : name === 's_cockpit' ? 'ScreenBuddy 2.11 · Battlefield 6' : 'ScreenBuddy 2.10 · earlier design'}</span><div class="shot" data-zoom><img src="${IMG[name]}" alt="${cap}"></div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
  }
  const help = (items, title = 'Not working? Click here') =>
   `<details class="help"><summary>${title}</summary><div class="in"><dl>${items.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></div></details>`;
@@ -236,10 +236,10 @@ const STEPS = [
   <figure><div class="shot" data-zoom><img src="${IMG.page_blogs}" alt="News"></div><figcaption>New articles from your favourite websites</figcaption></figure>
 </div>
 <p>You always do just <b>one small step</b>. The top right shows how far you've got. When you're done, press ${b('Next →')} at the bottom.</p>
-<p><b>New look in 2.10.0:</b> The default design is now <b>dark Material with an orange accent</b>. Fresh installs start with it. If you already had ScreenBuddy, it asks you <b>once</b> “Set new default?”. The answer is <b>No</b> unless you pick Yes, so nothing changes by surprise. Cupertino, Fluent, Light, Dark, Windows and your own themes stay available under <b>View › Colors &amp; design</b>.</p>
+<p>ScreenBuddy starts with <b>FuchsLabs</b> in <b>Dark</b> mode. Choose a different look under <b>View › Colors &amp; design</b>.</p>
 <div class="box tip"><p><b>Lost in this guide?</b> Use the <b>search field</b> at the top. Type a word like “token” or “touch” and jump straight to the right step. Press <span class="key">/</span> to get to the field quickly.</p></div>
 <div class="box tip"><p>If something doesn't work, every step has a <b>“Not working?”</b> button at the bottom. It tells you what you can do.</p></div>
-<div class="box warn"><p>The app itself can be switched between <b>German and English</b>. In ScreenBuddy 2.10 or newer, choose <b>EN</b> at the top; in earlier 2.3.0, select <b>English</b> under <b>“Sprache · Language”</b> and save. The screenshots in this guide show the English labels.</p></div>`},
+<div class="box warn"><p>The app itself can be switched between <b>German and English</b>. In ScreenBuddy 2.10 or newer, choose <b>EN</b> at the top; in earlier 2.3.0, select <b>English</b> under <b>“Sprache · Language”</b> and save. The zone editor and cockpit examples show German labels.</p></div>`},
 
 {t: 'What do you want to see?', html: () => `
 <p class="kicker">Choose</p><h1>What should your display show?</h1>
@@ -264,7 +264,7 @@ ${sel.bf6 ? '<li><b>The EA names</b> of you and your Battlefield friends.</li>' 
 {t: 'Get the program', html: () => `
 <p class="kicker">Download</p><h1>Download the program</h1>
 <p class="lead">ScreenBuddy is <b>one single file</b>. There is nothing to unpack.</p>
-<div class="box tip"><p><b>ScreenBuddy 2.10 or newer:</b> Download <span class="key">ScreenBuddy.exe</span> from the latest release. The menu pictures in this guide are screenshots captured with a 2.10.0 build from a test instance with sample data. They are not retouched, so they show example values. Display demos use synthetic data. Earlier 2.3.0 uses different menus and its own bundled guide. Tip: rest the mouse on a status dot in the list for a moment and a hint tells you whether the page is set up and on (green) or not set up or off (grey).</p></div>
+<div class="box tip"><p><b>ScreenBuddy 2.10 or newer:</b> Download <span class="key">ScreenBuddy.exe</span> from the latest release. The illustrations use sample data. Some screenshots show earlier versions and may differ in color and layout. Earlier 2.3.0 uses different menus and its own bundled guide. Tip: rest the mouse on a status dot in the list for a moment and a hint tells you whether the page is set up and on (green) or not set up or off (grey).</p></div>
 <ol class="do">
 <li>Open this page: <a href="https://github.com/PapaFuchs84/ScreenBuddy/releases/latest" target="_blank" rel="noopener">Latest release on GitHub</a>. Or use the file from whoever sent you this guide.</li>
 <li>Download <span class="key">ScreenBuddy.exe</span> from the latest release and verify its SHA-256 using the supplied checksum file.</li>
@@ -299,7 +299,7 @@ ${help([['I can\'t find the file.', 'Look in the <b>Downloads</b> folder. You ca
 <div class="tb">ScreenBuddy – Installation<span>— ☐ ✕</span></div>
 <div class="files" style="display:block;padding:16px;text-align:left">
 <p style="margin:0 0 8px"><b>Installation · ScreenBuddy</b></p>
-<p style="margin:0 0 8px">☑ Start with Windows (only the fox icon in the notification area)<br>☑ Start menu entry</p>
+<p style="margin:0 0 8px">☑ Start with Windows (only the ScreenBuddy icon in the notification area)<br>☑ Start menu entry</p>
 <p style="margin:0;text-align:right"><span class="btnname hlbtn">Install</span></p></div></div></figure>
 <div class="box tip"><p><b>Did you have version 1.x?</b> Then one more tick box appears: <b>“Retire the old 1.x version”</b>. Leave it on: your settings and credentials are carried over. The old folder gets the suffix <span class="key">-1.x-alt</span> and stays as a backup.</p></div>
 <h2>A blue window might pop up now</h2>
@@ -313,7 +313,7 @@ ${help([['I can\'t find the file.', 'Look in the <b>Downloads</b> folder. You ca
 ${help([['Nothing happens.', 'Wait 10 seconds. The program needs a moment the first time. Then look for the orange icon at the bottom right next to the clock.'],
   ['It says “Windows protected your PC” and there is no “Run anyway”.', 'Then your PC is set up strictly. Ask the grown-up who looks after the PC.'],
   ['My antivirus complains.', 'The program is new and not known yet. Ask whoever gave you the program whether everything is OK, and then allow it.'],
-  ['It says the running app could not be closed.', 'Quit the old app via the fox icon at the bottom right (right-click, <b>Quit</b>) and start the installation again.']])}`,
+  ['It says the running app could not be closed.', 'Quit the old app via the ScreenBuddy icon at the bottom right (right-click, <b>Quit</b>) and start the installation again.']])}`,
  init: () => {
   const ss = document.getElementById('ss'), more = document.getElementById('ssmore');
   more.onclick = () => {
@@ -348,19 +348,19 @@ ${help([['It says “The display\'s vendor app is running”.', `Click ${g('Stop
 <p>In this guide we write paths like <b>Pages › Spotify</b>: first the entry in the left bar, then the tab.</p>
 <div class="box tip"><p><b>Good to know:</b> The old “Arrange pages” entry is gone. You choose the <b>order</b> under <b>View › Pages &amp; order</b>. You arrange <b>tiles</b> in the editor under <b>Pages › Custom views</b>.</p></div>
 <h2>The new default look</h2>
-<p>Fresh installs use <b>dark Material with an orange accent</b>. If you already had ScreenBuddy, it asks once “Set new default?” and the preselected answer is <b>No</b>. Cupertino, Fluent, Light, Dark, Windows and your own themes stay selectable under <b>View › Colors &amp; design</b>.</p>
-<h2>Install a theme</h2>
-<ol class="do"><li>Open <b>View › Colors &amp; design</b>.</li><li>In <b>Themes from the store</b>, click <b>Refresh store</b>, select a theme and click <b>Install theme</b>.</li><li>The theme is selected automatically. ${b('Save &amp; apply')} keeps it after a restart.</li></ol>
-${shot('s_design', [], 'View › Colors &amp; design with the theme choice and the themes from the store.')}
-<p>The shared switch for store requests stays under <b>Extensions › Plugin store</b>. Store color themes and design systems are separate things. Light/Dark at the top changes the window; the color scheme changes the display output.</p>`},
+<p>The default theme is <b>FuchsLabs</b> in <b>Dark</b> mode. Under <b>View › Colors &amp; design</b>, choose a theme and switch between light and dark.</p>
+<h2>Adjust colors</h2>
+<p>Choose a color swatch or enter a value in <b>#RRGGBB</b> format. ScreenBuddy remembers your colors separately for each theme and mode.</p>
+${shot('s_design', [], 'View › Colors &amp; design in an earlier version.')}
+<p>Use <b>Reset to theme</b> to restore the original colors.</p>`},
 
 {t: 'Start with Windows', html: () => `
 <p class="kicker">Turn on</p><h1>The display should always come on by itself</h1>
 <p class="lead">So you don't have to start the program yourself every time:</p>
-<ol class="do"><li>Open <b>App › Updates &amp; startup</b> and turn on the <b>“Start with Windows”</b> switch. It turns orange. (If you ticked this during installation, it's already on.)</li></ol>
-<div class="box tip"><p><b>New in 2.2.0 – new version:</b> At most once a day the program checks GitHub for a newer version. If there is one, a balloon appears at the fox icon and <b>App › Updates &amp; startup</b> shows “New version available” with a link to the download page. Nothing is ever installed by itself. Use <b>Check for updates now</b> to ask yourself; the <b>“Automatically check for updates”</b> switch turns the check off.</p></div>
+<ol class="do"><li>Open <b>App › Updates &amp; startup</b> and turn on the <b>“Start with Windows”</b> switch. (If you ticked this during installation, it's already on.)</li></ol>
+<div class="box tip"><p><b>New in 2.2.0 – new version:</b> At most once a day the program checks GitHub for a newer version. If there is one, a balloon appears at the ScreenBuddy icon and <b>App › Updates &amp; startup</b> shows “New version available” with a link to the download page. Nothing is ever installed by itself. Use <b>Check for updates now</b> to ask yourself; the <b>“Automatically check for updates”</b> switch turns the check off.</p></div>
 <div class="box tip"><p>The <b>Overview</b> page has the ${b('Guide (German)')} and ${b('Guide (English)')} buttons. They bring you back to this guide at any time.</p></div>
-<div class="box tip"><p>From now on the program starts by itself when you sign in to Windows. It then only shows the small fox icon at the bottom right; the settings don't open on their own. You can turn it off on the same page.</p></div>`},
+<div class="box tip"><p>From now on the program starts by itself when you sign in to Windows. It then only shows the small ScreenBuddy icon at the bottom right; the settings don't open on their own. You can turn it off on the same page.</p></div>`},
 
 {t: 'Choose pages', html: () => `
 <p class="kicker">Choose</p><h1>Which pages does the display show?</h1>
@@ -424,8 +424,8 @@ ${help([['I typed a number but the border looks smaller.', 'Each edge can be at 
 
 {t: 'Colors and design', html: () => `
 <p class="kicker">Look</p><h1>How should it look?</h1>
-<p class="lead">New installs start with <b>dark Material in orange</b>. If you like that, just press ${b('Next →')}. You can change it at any time.</p>
-<ol class="do"><li>Open <b>View › Colors &amp; design</b>.</li><li>Choose a design: Material, Cupertino, Fluent, <b>Light</b> or <b>Dark</b> in the FuchsLabs style. Or choose <b>"Windows"</b>: the display then takes light or dark and the accent color from Windows and follows when you change it in Windows.</li><li>Your own colors: create a <b>theme</b>, change the colors in the editor and check the preview. The editor warns when text would be hard to read and can fix the contrast. <b>Import</b> and <b>Export</b> swap themes as a file. Three examples (in the style of Apple, Google and Microsoft interfaces) are in the <b>cpp/examples/themes</b> folder of the GitHub project. You can also find ready-made themes right here in the <b>"Themes from the store"</b> card: select one and click <b>Install theme</b> (colors only, checked and signed). The theme is then already selected.</li><li>Click ${b('Save &amp; apply')}.</li></ol>
+<p class="lead">If you like the default dark FuchsLabs theme, click ${b('Next →')}. You can change it at any time.</p>
+<ol class="do"><li>Open <b>View › Colors &amp; design</b>.</li><li>Choose <b>FuchsLabs</b>, Material, Cupertino, Fluent, Vice Sunset or Taktik-HUD and select <b>Light</b> or <b>Dark</b>. To follow Windows, select <b>Match Windows</b>.</li><li>Under <b>Adjust colors</b>, choose a swatch or enter a hex value. Use <b>Fix contrast</b> if text is hard to read.</li><li>Click ${b('Save &amp; apply')}.</li></ol>
 ${shot('s_design', [], 'View › Colors &amp; design.')}
 <div class="box tip"><p>In the page list, a <b>green dot</b> shows that a data source is set up and switched on. <b>Grey</b> means not set up yet or off. A legend sits at the bottom of the list.</p></div>`},
 
@@ -607,7 +607,7 @@ ${help([['Home Assistant is not reachable.', 'Check the address and that your PC
 <p class="kicker">Optional · Plugins</p><h1>Get extra plugins from the store</h1>
 <p class="lead">The plugin store offers reviewed extra pages for your display, for example clock, weather, a Pomodoro board or a game night. You do not need it to use ScreenBuddy.</p>
 <ol class="do">
-<li>In the settings, open <b>Extensions › Plugin store</b>. The tab next to it, <b>Extensions › Plugins</b>, lists what you have installed. Install themes (color designs) under <b>View › Colors &amp; design</b>.</li>
+<li>In the settings, open <b>Extensions › Plugin store</b>. The tab next to it, <b>Extensions › Plugins</b>, lists what you have installed.</li>
 <li>The switch <b>Use the plugin store</b> is on by default. When it is off, the program fetches nothing from the store; other data sources keep running. The change only takes effect after <b>Save &amp; apply</b>.</li>
 <li>Search with the <b>Search</b> field or choose a category.</li>
 <li>Click a plugin. Under <b>Details</b> you see author, version, licence and status.</li>
@@ -653,7 +653,7 @@ ${help([['A value says “n/a”.', 'There is no measurement for it yet, or you 
 <li>No mouse? Use the keyboard. <span class="key">F6</span> switches the area, <span class="key">Space</span> picks up a tile, <span class="key">Enter</span> drops it, <span class="key">Esc</span> cancels.</li>
 <li>Check the preview and click ${b('Apply')}.</li>
 </ol>
-${shot('s_zonen', [], 'The zone editor with the tile palette on one side and the grid in the display shape.')}
+${shot('s_zonen', [], 'The zone editor with the tile palette on one side and the grid in the display shape. This example uses German labels.')}
 <div class="box tip"><p>Plugins with the newer manifest (schema 2) can use zones too. A plugin tile can offer a tap link to a website. That only works with HTTPS links and only if you allowed links for that plugin. It is <b>off by default</b>.</p></div>
 ${help([['A tile is missing on my display.', 'It probably did not fit in this density level. Try another density or give it a bigger zone.'],
   ['My plugin cannot be arranged.', 'Only plugins with manifest v2 can be arranged. Older plugins show a hint that the arrangement needs manifest v2.'],
@@ -718,7 +718,7 @@ ${help([['Game-Mode never starts.', 'Check that it is turned on and that a custo
 {t: 'Save', html: () => `
 <p class="kicker">Very important</p><h1>Don't forget to save!</h1>
 <p class="lead">When you've changed something, a bar appears at the bottom of the settings page.</p>
-<p>It is the orange ${b('Save &amp; apply')} button. It is in the bar at the bottom of the settings window.</p>
+<p>It is the ${b('Save &amp; apply')} button. It is in the bar at the bottom of the settings window.</p>
 <ol class="do">
 <li>Press ${b('Save &amp; apply')}.</li>
 <li>Wait about <b>10 seconds</b>. The display restarts briefly.</li>

@@ -17,11 +17,6 @@ namespace fl::theme {
 
 namespace fs = std::filesystem;
 
-DefaultPrompt default_prompt(bool english) {
-    return english ? DefaultPrompt{L"Set the new default?",L"Use dark Material with orange accents? Your current theme stays selected unless you choose Yes.",L"Yes",L"No"}
-                   : DefaultPrompt{L"Neuen Standard setzen?",L"Dunkles Material mit Orange-Akzenten verwenden? Dein bisheriges Theme bleibt ausgewählt, bis du Ja wählst.",L"Ja",L"Nein"};
-}
-
 Design design(Style style) {
     switch (style) {
     case Style::Cupertino: return {style, 12, 10, 16, true, false, false};
@@ -39,8 +34,12 @@ Palette profile_palette(Style style, bool dark) {
     if (style == Style::Fluent) return dark
         ? Palette{{32,32,32},{44,44,44},{80,80,80},{96,205,255},{96,205,255},{255,255,255},{194,194,194},{108,203,95},{255,153,164}}
         : Palette{{243,243,243},{255,255,255},{138,138,138},{0,95,184},{0,95,184},{26,26,26},{97,97,97},{16,124,16},{196,43,28}};
-    if (style == Style::Vice) return Palette{{42,33,71},{59,45,95},{122,104,168},{240,164,124},{232,121,159},{255,246,252},{220,207,232},{143,220,174},{255,143,163}};
-    if (style == Style::Taktik) return Palette{{16,24,30},{25,36,44},{68,89,106},{255,145,66},{255,145,66},{238,243,244},{169,188,196},{143,214,127},{255,117,102}};
+    if (style == Style::Vice) return dark
+        ? Palette{{42,33,71},{59,45,95},{122,104,168},{240,164,124},{232,121,159},{255,246,252},{220,207,232},{143,220,174},{255,143,163}}
+        : Palette{{255,244,249},{255,255,255},{174,140,190},{176,52,104},{150,40,98},{42,33,71},{104,84,130},{30,120,70},{190,30,60}};
+    if (style == Style::Taktik) return dark
+        ? Palette{{16,24,30},{25,36,44},{68,89,106},{255,145,66},{255,145,66},{238,243,244},{169,188,196},{143,214,127},{255,117,102}}
+        : Palette{{236,240,242},{255,255,255},{120,140,152},{178,80,14},{178,80,14},{16,24,30},{70,90,102},{40,110,40},{180,40,30}};
     if (style == Style::Material) return dark
         ? Palette{{20,18,24},{33,31,38},{73,69,79},{208,188,255},{208,188,255},{230,225,229},{202,196,208},{129,199,132},{242,184,181}}
         : Palette{{254,247,255},{243,237,247},{139,135,144},{103,80,164},{103,80,164},{29,27,32},{73,69,79},{45,122,49},{179,38,30}};
@@ -84,17 +83,16 @@ bool Palette::operator==(const Palette& o) const {
 Palette builtin(bool dark) {
     Palette p{};
     if (dark) {
-        p.bg = brand::NAVY_TIEF; p.card = brand::NAVY; p.line = brand::NAVY_LINIE; p.header = brand::ORANGE;
-        p.accent = brand::ORANGE; p.text = brand::CREME; p.muted = {150, 160, 180};
-        p.success = {35, 165, 90}; p.danger = {242, 63, 67};
+        p.bg = brand::GRUND_D; p.card = brand::FLAECHE_D; p.line = brand::LINIE_D; p.header = brand::AKTION;
+        p.accent = brand::AKTION_D; p.text = brand::TEXT_D; p.muted = brand::TEXT2_D;
+        p.success = brand::OK_D; p.danger = brand::FEHLER_D;
     } else {
-        p.bg = brand::CREME; p.card = brand::SAND; p.line = brand::LINE; p.header = brand::ORANGE;
-        p.accent = {160, 75, 0}; p.text = brand::NAVY; p.muted = brand::NEBEL;
-        p.success = {14, 112, 55}; p.danger = {188, 32, 40};
+        p.bg = brand::GRUND; p.card = brand::FLAECHE; p.line = brand::LINIE; p.header = brand::AKTION;
+        p.accent = brand::AKTION; p.text = brand::TEXT; p.muted = brand::TEXT2;
+        p.success = brand::OK; p.danger = brand::FEHLER;
     }
     return p;
 }
-
 // ---------------------------------------------------------------- Kontrast
 static double lum(Color c) {
     double v[3] = {c.r / 255.0, c.g / 255.0, c.b / 255.0};
@@ -214,69 +212,52 @@ Palette windows_palette(const WindowsSettings& w) {
         p.text = {255, 255, 255}; p.muted = {170, 170, 170};
     }
     if (w.has_accent) p.accent = w.accent;
-    else p.accent = w.light ? brand::GLUT : brand::ORANGE;
-    // Kopfzeile und Logo bleiben Fuchs-Orange; nur die Akzentfarbe kommt von Windows
+    else p.accent = w.light ? brand::AKTION : brand::AKTION_D;
+    // Kopfzeile und Logo bleiben in der ScreenBuddy-Farbe; nur die Akzentfarbe kommt von Windows
     return correct_contrast(p);
 }
 
-// ---------------------------------------------------------------- Prüfung
-static bool utf8_ok(const std::string& s, size_t& chars) {
-    chars = 0;
-    for (size_t i = 0; i < s.size();) {
-        unsigned char c = (unsigned char)s[i];
-        size_t n = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : (c >> 3) == 30 ? 4 : 0;
-        if (!n || i + n > s.size()) return false;
-        uint32_t cp = n == 1 ? c : c & (0xFF >> (n + 1));
-        for (size_t k = 1; k < n; ++k) {
-            unsigned char cc = (unsigned char)s[i + k];
-            if ((cc & 0xC0) != 0x80) return false;
-            cp = (cp << 6) | (cc & 0x3F);
-        }
-        if ((n == 2 && cp < 0x80) || (n == 3 && cp < 0x800) || (n == 4 && cp < 0x10000) || cp > 0x10FFFF ||
-            (cp >= 0xD800 && cp <= 0xDFFF))
-            return false;
-        if (cp < 0x20 || cp == 0x7F || (cp >= 0x80 && cp < 0xA0) || (cp >= 0x202A && cp <= 0x202E) ||
-            (cp >= 0x2066 && cp <= 0x2069) || cp == 0x200B || cp == 0xFEFF || cp == 0x2028 || cp == 0x2029)
-            return false;
-        // Zeichen, die in HTML/Pfaden/Meldungen Ärger machen könnten
-        if (cp == '<' || cp == '>' || cp == '"' || cp == '\\' || cp == '/' || cp == '&' || cp == '`') return false;
-        i += n;
-        ++chars;
-    }
-    return true;
+// ---------------------------------------------------------------- Auflösen
+namespace {
+struct Entry { const char* key; Style style; bool dark; };
+constexpr Entry ENTRIES[] = {
+    {"hell", Style::FuchsLabs, false},     {"dunkel", Style::FuchsLabs, true},
+    {"material-hell", Style::Material, false}, {"material-dunkel", Style::Material, true},
+    {"cupertino-hell", Style::Cupertino, false}, {"cupertino-dunkel", Style::Cupertino, true},
+    {"fluent-hell", Style::Fluent, false}, {"fluent-dunkel", Style::Fluent, true},
+    {"vice-hell", Style::Vice, false},     {"vice-dunkel", Style::Vice, true},
+    {"taktik-hell", Style::Taktik, false}, {"taktik-dunkel", Style::Taktik, true},
+};
+const Entry* find_entry(const std::string& key) {
+    for (const auto& e : ENTRIES) if (key == e.key) return &e;
+    return nullptr;
 }
+}  // namespace
 
-bool valid_name(const std::string& name) {
-    size_t chars = 0;
-    if (name.empty() || name.size() > MAX_NAME * 4 || !utf8_ok(name, chars)) return false;
-    if (chars == 0 || chars > MAX_NAME) return false;
-    return name == trim(name);
+std::string theme_key(Style style, bool dark) {
+    for (const auto& e : ENTRIES) if (e.style == style && e.dark == dark) return e.key;
+    return DEFAULT_ID;
 }
-
-static const std::set<std::string> RESERVED = {"hell", "dunkel", "windows", "eigen", "custom", "con", "prn", "aux", "nul"};
-bool valid_id(const std::string& id) {
-    if (id.empty() || id.size() > MAX_NAME || RESERVED.count(id)) return false;
-    if (id.front() == '-' || id.back() == '-') return false;
-    for (char c : id) if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) return false;
-    return true;
-}
-
-std::string slugify(const std::string& name) {
-    std::string out;
-    for (unsigned char c : name) {
-        char l = (char)std::tolower(c);
-        if ((l >= 'a' && l <= 'z') || (l >= '0' && l <= '9')) out += l;
-        else if (!out.empty() && out.back() != '-') out += '-';
-    }
-    while (!out.empty() && out.back() == '-') out.pop_back();
-    if (out.size() > MAX_NAME) out.resize(MAX_NAME);
-    while (!out.empty() && out.back() == '-') out.pop_back();
-    if (out.empty()) out = "theme";
-    if (RESERVED.count(out)) out += "-theme";
+std::vector<std::string> all_keys() {
+    std::vector<std::string> out;
+    for (const auto& e : ENTRIES) out.push_back(e.key);
+    out.push_back(WINDOWS_ID);
     return out;
 }
+std::string normalize_key(const std::string& k) {
+    if (k == WINDOWS_ID || find_entry(k)) return k;
+    if (k == "material-orange") return "material-dunkel";
+    if (k == "material") return "material-dunkel";
+    if (k == "cupertino" || k == "fluent") return k + "-hell";
+    if (k == VICE_ID) return "vice-dunkel";
+    if (k == TAKTIK_ID) return "taktik-dunkel";
+    return "";
+}
+bool valid_theme_key(const std::string& k) { return !normalize_key(k).empty(); }
+Style key_style(const std::string& key) { const Entry* e = find_entry(key); return e ? e->style : Style::FuchsLabs; }
+bool key_dark(const std::string& key) { const Entry* e = find_entry(key); return e && e->dark; }
 
-static bool strict_hex(const std::string& s, Color& out) {
+bool parse_hex(const std::string& s, Color& out) {
     if (s.size() != 7 || s[0] != '#') return false;
     uint8_t v[3];
     for (int i = 0; i < 3; ++i) {
@@ -292,302 +273,123 @@ static bool strict_hex(const std::string& s, Color& out) {
     out = {v[0], v[1], v[2]};
     return true;
 }
+std::string to_hex(Color c) { return strprintf("#%02X%02X%02X", c.r, c.g, c.b); }
 
-std::optional<Custom> parse(const ojson& j, std::string& err) {
-    err.clear();
-    auto fail = [&](std::string m) -> std::optional<Custom> { err = std::move(m); return std::nullopt; };
-    if (!j.is_object()) return fail("kein JSON-Objekt");
-    static const std::set<std::string> top = {"version", "name", "base", "dark", "colors", "style"};
-    for (auto& [k, v] : j.items()) if (!top.count(k)) return fail("unbekannter Schlüssel: " + k.substr(0, 40));
-    for (const char* k : {"version", "name", "base", "dark", "colors"}) if (!j.contains(k)) return fail(std::string("fehlt: ") + k);
-    if (!j["version"].is_number_integer() || j["version"].get<long long>() != FORMAT_VERSION) return fail("version muss 1 sein");
-    if (!j["name"].is_string() || !valid_name(j["name"].get<std::string>())) return fail("ungültiger Name (1–40 Zeichen, keine Sonderzeichen < > \" \\ / & `)");
-    if (!j["base"].is_string() || (j["base"] != "hell" && j["base"] != "dunkel")) return fail("base muss \"hell\" oder \"dunkel\" sein");
-    if (!j["dark"].is_boolean()) return fail("dark muss true/false sein");
-    if (!j["colors"].is_object()) return fail("colors fehlt");
-    Custom t;
-    if (j.contains("style")) {
-        if (!j["style"].is_string()) return fail("style muss ein Designprofil sein");
-        auto style = parse_style(j["style"].get<std::string>());
-        if (!style) return fail("unbekanntes Designprofil");
-        t.style = *style;
+ojson sanitize_overrides(const ojson& in) {
+    ojson out = ojson::object();
+    if (!in.is_object()) return out;
+    for (const auto& [key, colors] : in.items()) {
+        if (!valid_theme_key(key) || normalize_key(key) != key || !colors.is_object()) continue;
+        ojson one = ojson::object();
+        for (const char* ck : COLOR_KEYS) {
+            if (!colors.contains(ck) || !colors[ck].is_string()) continue;
+            Color c;
+            if (parse_hex(colors[ck].get<std::string>(), c)) one[ck] = to_hex(c);
+        }
+        if (!one.empty()) out[key] = one;
     }
-    t.name = j["name"].get<std::string>();
-    // Upgrade only the three exact starter-theme names; explicit style always wins.
-    if (!j.contains("style")) {
-        if (t.name == "Cupertino-Stil") t.style = Style::Cupertino;
-        else if (t.name == "Fluent-Stil") t.style = Style::Fluent;
-        else if (t.name == "Material-Stil") t.style = Style::Material;
-        else if (t.name == "Vice-Sunset") t.style = Style::Vice;
-    }
-    t.base = j["base"].get<std::string>();
-    t.dark = j["dark"].get<bool>();
-    const ojson& c = j["colors"];
-    for (auto& [k, v] : c.items()) {
-        bool known = false;
-        for (const char* ck : COLOR_KEYS) if (k == ck) known = true;
-        if (!known) return fail("unbekannte Farbe: " + k.substr(0, 40));
-    }
-    for (const char* k : COLOR_KEYS) {
-        if (!c.contains(k)) return fail(std::string("Farbe fehlt: ") + k);
-        Color col;
-        if (!c[k].is_string() || !strict_hex(c[k].get<std::string>(), col))
-            return fail(std::string("Farbe ") + k + " muss #RRGGBB sein");
-        *t.colors.slot(k) = col;
-    }
-    t.id = slugify(t.name);
-    return t;
-}
-
-ojson to_json(const Custom& t) {
-    ojson c = ojson::object();
-    for (const char* k : COLOR_KEYS) {
-        Color col = *t.colors.slot(k);
-        c[k] = strprintf("#%02X%02X%02X", col.r, col.g, col.b);
-    }
-    ojson result = {{"version", FORMAT_VERSION}, {"name", t.name}, {"base", t.base}, {"dark", t.dark}, {"colors", c}};
-    if (t.style != Style::FuchsLabs || t.name == "Cupertino-Stil" || t.name == "Fluent-Stil" || t.name == "Material-Stil" || t.name == "Vice-Sunset")
-        result["style"] = style_name(t.style);
-    return result;
-}
-
-std::optional<Custom> migrate_legacy(const ojson& d, const std::string& name) {
-    if (!d.is_object()) return std::nullopt;
-    auto s = [&](const char* k) { return d.contains(k) && d[k].is_string() ? d[k].get<std::string>() : std::string(); };
-    const bool dark = s("color_base") == "dunkel";
-    Custom t;
-    t.name = name;
-    t.base = dark ? "dunkel" : "hell";
-    t.dark = dark;
-    t.colors = builtin(dark);
-    bool any_bg_muted = false;
-    for (const char* k : {"bg", "card", "header", "accent", "text", "muted"}) {
-        std::string v = s((std::string("color_") + k).c_str());
-        Color col;
-        if (v.empty() || !strict_hex(v, col)) continue;
-        *t.colors.slot(k) = col;
-        if (std::string(k) == "bg" || std::string(k) == "muted") any_bg_muted = true;
-    }
-    if (any_bg_muted) t.colors.line = mixc(t.colors.bg, t.colors.muted, 0.2);
-    t.id = slugify(name);
-    return t;
-}
-
-// ---------------------------------------------------------------- Ablage
-fs::path themes_dir() { return install_dir() / L"themes"; }
-
-Store::Store(fs::path dir) : dir_(std::move(dir)) {}
-
-static std::optional<std::string> read_small(const fs::path& f, std::string& err) {
-    std::error_code ec;
-    auto sz = fs::file_size(f, ec);
-    if (ec) { err = "Datei nicht lesbar"; return std::nullopt; }
-    if (sz > MAX_FILE_BYTES) { err = "Datei zu groß (max. 8 KB)"; return std::nullopt; }
-    std::ifstream in(f, std::ios::binary);
-    if (!in) { err = "Datei nicht lesbar"; return std::nullopt; }
-    std::string s((size_t)sz, '\0');
-    in.read(s.data(), (std::streamsize)sz);
-    if ((size_t)in.gcount() != sz) { err = "Datei nicht lesbar"; return std::nullopt; }
-    return s;
-}
-
-static std::optional<Custom> parse_text(const std::string& text, std::string& err) {
-    if (text.size() > MAX_FILE_BYTES) { err = "Text zu groß (max. 8 KB)"; return std::nullopt; }
-    std::string body = text;
-    if (body.compare(0, 3, "\xEF\xBB\xBF") == 0) body.erase(0, 3);
-    ojson j = ojson::parse(body, nullptr, false);
-    if (j.is_discarded()) { err = "kein gültiges JSON"; return std::nullopt; }
-    return parse(j, err);
-}
-
-std::vector<Custom> Store::list(std::vector<std::string>* problems) const {
-    std::vector<Custom> out;
-    std::error_code ec;
-    if (!fs::is_directory(dir_, ec)) return out;
-    for (auto& e : fs::directory_iterator(dir_, ec)) {
-        if (out.size() >= MAX_THEMES) break;
-        if (!e.is_regular_file(ec) || e.path().extension() != L".json") continue;
-        std::string id = u8(e.path().stem());
-        std::string err;
-        if (!valid_id(id)) { if (problems) problems->push_back(id + ": ungültiger Dateiname"); continue; }
-        auto text = read_small(e.path(), err);
-        auto t = text ? parse_text(*text, err) : std::nullopt;
-        if (!t) { if (problems) problems->push_back(id + ": " + err); continue; }
-        t->id = id;
-        out.push_back(std::move(*t));
-    }
-    std::sort(out.begin(), out.end(), [](const Custom& a, const Custom& b) { return casefold(a.name) < casefold(b.name); });
     return out;
 }
 
-std::optional<Custom> Store::load(const std::string& id, std::string* err) const {
-    std::string e;
-    if (!valid_id(id)) { if (err) *err = "ungültige Theme-ID"; return std::nullopt; }
-    auto text = read_small(dir_ / widen(id + ".json"), e);
-    auto t = text ? parse_text(*text, e) : std::nullopt;
-    if (!t) { if (err) *err = e; return std::nullopt; }
-    t->id = id;
-    return t;
-}
-
-std::string Store::unique_id(const std::string& base) const {
-    std::error_code ec;
-    std::string id = base;
-    for (int n = 2; fs::exists(dir_ / widen(id + ".json"), ec) && n < 1000; ++n) {
-        std::string suffix = "-" + std::to_string(n);
-        id = base.substr(0, MAX_NAME - suffix.size()) + suffix;
+static void apply_overrides(Palette& p, const ojson& overrides, const std::string& key) {
+    if (!overrides.is_object() || !overrides.contains(key) || !overrides[key].is_object()) return;
+    for (const char* ck : COLOR_KEYS) {
+        Color c;
+        if (overrides[key].contains(ck) && overrides[key][ck].is_string() && parse_hex(overrides[key][ck].get<std::string>(), c))
+            *p.slot(ck) = c;
     }
-    return id;
 }
 
-bool Store::save(Custom& t, std::string& err) const {
-    err.clear();
-    if (!valid_name(t.name)) { err = "ungültiger Name"; return false; }
-    if (t.base != "hell" && t.base != "dunkel") { err = "base ungültig"; return false; }
-    std::error_code ec;
-    fs::create_directories(dir_, ec);
-    if (t.id.empty()) {
-        if (list().size() >= MAX_THEMES) { err = "zu viele Themes (max. 64)"; return false; }
-        t.id = unique_id(slugify(t.name));
-    }
-    if (!valid_id(t.id)) { err = "ungültige Theme-ID"; return false; }
-    const fs::path file = dir_ / widen(t.id + ".json"), tmp = dir_ / widen(t.id + ".json.tmp");
-    {
-        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-        if (!out) { err = "Schreiben nicht möglich"; return false; }
-        out << to_json(t).dump(2) << "\n";
-        if (!out.good()) { err = "Schreiben nicht möglich"; return false; }
-    }
-    fs::rename(tmp, file, ec);
-    if (ec) { fs::remove(tmp, ec); err = "Schreiben nicht möglich"; return false; }
-    return true;
-}
-
-bool Store::remove(const std::string& id, std::string& err) const {
-    err.clear();
-    if (!valid_id(id)) { err = "ungültige Theme-ID"; return false; }
-    std::error_code ec;
-    if (!fs::remove(dir_ / widen(id + ".json"), ec) || ec) { err = "Theme nicht gefunden"; return false; }
-    return true;
-}
-
-std::optional<Custom> Store::duplicate(const std::string& id, std::string& err) const {
-    auto t = load(id, &err);
-    if (!t) return std::nullopt;
-    const std::string suffix = " (Kopie)";
-    // Name kürzen, ohne UTF-8 zu zerreißen (valid_name zählt Zeichen)
-    std::string name = t->name;
-    while (!valid_name(name + suffix) && !name.empty()) {
-        size_t cut = name.size() - 1;
-        while (cut > 0 && ((unsigned char)name[cut] & 0xC0) == 0x80) --cut;
-        name.resize(cut);
-    }
-    t->name = name + suffix;
-    t->id.clear();
-    if (!save(*t, err)) return std::nullopt;
-    return t;
-}
-
-bool Store::rename(const std::string& id, const std::string& new_name, std::string& err) const {
-    auto t = load(id, &err);
-    if (!t) return false;
-    if (!valid_name(new_name)) { err = "ungültiger Name"; return false; }
-    t->name = new_name;   // Dateiname (ID) bleibt, damit Auswahlen gültig bleiben
-    return save(*t, err);
-}
-
-std::optional<Custom> Store::import_text(const std::string& text, std::string& err) const {
-    auto t = parse_text(text, err);
-    if (!t) return std::nullopt;
-    t->id.clear();
-    if (!save(*t, err)) return std::nullopt;
-    return t;
-}
-
-std::optional<Custom> Store::import_file(const fs::path& file, std::string& err) const {
-    if (file.extension() != L".json") { err = "nur .json-Dateien"; return std::nullopt; }
-    auto text = read_small(file, err);
-    if (!text) return std::nullopt;
-    return import_text(*text, err);
-}
-
-bool Store::export_file(const std::string& id, const fs::path& file, std::string& err) const {
-    auto t = load(id, &err);
-    if (!t) return false;
-    std::ofstream out(file, std::ios::binary | std::ios::trunc);
-    if (!out) { err = "Schreiben nicht möglich"; return false; }
-    out << to_json(*t).dump(2) << "\n";
-    if (!out.good()) { err = "Schreiben nicht möglich"; return false; }
-    return true;
-}
-
-bool migrate_config(ojson& cfg, const Store& store) {
-    if (!cfg.contains("display") || !cfg["display"].is_object()) return false;
-    ojson& d = cfg["display"];
-    if (!d.contains("theme") || d["theme"] != "eigen") return false;
-    auto custom = migrate_legacy(d, "Eigene Farben");
-    std::string err;
-    if (!custom) return false;
-    custom->id.clear();   // freie ID vergeben, nie ein vorhandenes Theme überschreiben
-    // Ablage nicht beschreibbar: Konfiguration unverändert lassen ("eigen" bleibt gültig), nächster Start versucht es erneut
-    if (!store.save(*custom, err)) return false;
-    d["theme"] = std::string(CUSTOM_PREFIX) + custom->id;
-    for (const char* k : {"color_bg", "color_card", "color_header", "color_accent", "color_text", "color_muted"}) d[k] = "";
-    d["color_base"] = "hell";
-    return true;
-}
-
-// ---------------------------------------------------------------- Auflösen
-bool valid_theme_key(const std::string& k) {
-    if (k == DEFAULT_ID || k == "cupertino" || k == "fluent" || k == VICE_ID || k == TAKTIK_ID) return true;
-    if (k == "hell" || k == "dunkel" || k == WINDOWS_ID) return true;
-    return k.rfind(CUSTOM_PREFIX, 0) == 0 && valid_id(k.substr(std::strlen(CUSTOM_PREFIX)));
-}
-
-Resolved resolve_custom(const Custom& t) {
+Resolved resolve(const std::string& wanted, const ojson& overrides, const WindowsSettings* ws) {
     Resolved r;
-    r.style = t.style;
-    r.colors = t.colors;
-    r.bar = t.colors.header;
-    r.dark = t.dark;
-    r.base = t.base;
-    return r;
-}
-
-Resolved resolve(const std::string& key, const Store& store, const WindowsSettings* ws) {
-    Resolved r;
-    if (key == DEFAULT_ID || key == "cupertino" || key == "fluent" || key == VICE_ID || key == TAKTIK_ID) {
-        r.style = key == DEFAULT_ID ? Style::Material : key == VICE_ID ? Style::Vice : key == TAKTIK_ID ? Style::Taktik : key == "cupertino" ? Style::Cupertino : Style::Fluent;
-        r.dark = key == DEFAULT_ID || key == VICE_ID || key == TAKTIK_ID;
-        r.base = r.dark ? "dunkel" : "hell";
-        r.colors = profile_palette(r.style,r.dark);
-        if (key == DEFAULT_ID) r.colors.header = r.colors.accent = brand::ORANGE;
-        r.colors = correct_contrast(r.colors);
-        r.bar = r.colors.header;
-        return r;
-    }
-    if (key == "dunkel" || key == "hell") {
-        r.dark = key == "dunkel";
-        r.base = key;
-        r.colors = builtin(r.dark);
-        r.bar = r.colors.header;
-        return r;
-    }
+    std::string key = normalize_key(wanted);
     if (key == WINDOWS_ID) {
         WindowsSettings w = ws ? *ws : read_windows_settings();
         r.windows = true;
         r.dark = !w.light;
         r.base = r.dark ? "dunkel" : "hell";
         r.colors = windows_palette(w);
+        apply_overrides(r.colors, overrides, key);
         // Balken in der Akzentfarbe, gegen Hintergrund und Karte mindestens 3:1
         r.bar = push(w.high_contrast ? r.colors.header : r.colors.accent, {{r.colors.bg, MIN_BAR}, {r.colors.card, MIN_BAR}});
         return r;
     }
-    if (key.rfind(CUSTOM_PREFIX, 0) == 0)
-        if (auto t = store.load(key.substr(std::strlen(CUSTOM_PREFIX)))) return resolve_custom(*t);
-    r = resolve("hell", store, ws);
-    r.found = false;
+    const Entry* e = find_entry(key);
+    if (!e) {
+        r = resolve(DEFAULT_ID, overrides, ws);
+        r.found = false;
+        return r;
+    }
+    r.style = e->style;
+    r.dark = e->dark;
+    r.base = r.dark ? "dunkel" : "hell";
+    r.colors = e->style == Style::FuchsLabs ? builtin(r.dark) : correct_contrast(profile_palette(e->style, r.dark));
+    apply_overrides(r.colors, overrides, key);
+    r.bar = r.colors.header;
     return r;
+}
+
+// ---------------------------------------------------------------- Migration alter Einstellungen
+// Aus den früheren eigenen Theme-Dateien (themes/<id>.json) nur lesen, nie ändern oder löschen.
+static bool read_old_custom(const std::string& id, std::string& key, ojson& colors) {
+    if (id.empty() || id.size() > 40) return false;
+    for (char c : id) if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) return false;
+    std::error_code ec;
+    const fs::path file = install_dir() / L"themes" / widen(id + ".json");
+    if (!fs::is_regular_file(file, ec) || fs::file_size(file, ec) > 8192) return false;
+    std::ifstream in(file, std::ios::binary);
+    std::string text((std::istreambuf_iterator<char>(in)), {});
+    ojson j = ojson::parse(text, nullptr, false);
+    if (!j.is_object() || !j.contains("colors") || !j["colors"].is_object()) return false;
+    const bool dark = j.value("base", std::string("hell")) == "dunkel";
+    Style style = Style::FuchsLabs;
+    if (j.contains("style") && j["style"].is_string()) {
+        if (auto s = parse_style(j["style"].get<std::string>())) style = *s;
+    } else if (j.contains("name") && j["name"].is_string()) {
+        const std::string n = j["name"].get<std::string>();
+        style = n == "Cupertino-Stil" ? Style::Cupertino : n == "Fluent-Stil" ? Style::Fluent : n == "Material-Stil" ? Style::Material : n == "Vice-Sunset" ? Style::Vice : Style::FuchsLabs;
+    }
+    key = theme_key(style, dark);
+    const Palette base = style == Style::FuchsLabs ? builtin(dark) : correct_contrast(profile_palette(style, dark));
+    colors = ojson::object();
+    for (const char* ck : COLOR_KEYS) {
+        Color c;
+        if (j["colors"].contains(ck) && j["colors"][ck].is_string() && parse_hex(j["colors"][ck].get<std::string>(), c) && !(c == *base.slot(ck)))
+            colors[ck] = to_hex(c);
+    }
+    return true;
+}
+
+bool migrate_config(ojson& cfg) {
+    if (!cfg.contains("display") || !cfg["display"].is_object()) return false;
+    ojson& d = cfg["display"];
+    bool changed = false;
+    ojson overrides = sanitize_overrides(d.contains("theme_colors") ? d["theme_colors"] : ojson::object());
+    const std::string old = d.contains("theme") && d["theme"].is_string() ? d["theme"].get<std::string>() : std::string();
+    std::string key = normalize_key(old);
+    if (old == "eigen") {
+        // Frühere „Eigene Farben“: Vorlage hell/dunkel plus die eingetragenen Farben
+        key = d.value("color_base", std::string("hell")) == "dunkel" ? "dunkel" : "hell";
+        ojson one = ojson::object();
+        auto get = [&](const char* k) { Color c; std::string v = d.value(std::string("color_") + k, std::string()); return parse_hex(v, c) ? std::optional<Color>(c) : std::nullopt; };
+        for (const char* ck : {"bg", "card", "header", "accent", "text", "muted"})
+            if (auto c = get(ck)) one[ck] = to_hex(*c);
+        if (get("bg") || get("muted")) {
+            const Palette base = builtin(key == "dunkel");
+            one["line"] = to_hex(mixc(get("bg").value_or(base.bg), get("muted").value_or(base.muted), 0.2));
+        }
+        if (!one.empty() && !overrides.contains(key)) overrides[key] = one;
+    } else if (old.rfind("custom:", 0) == 0) {
+        ojson colors;
+        if (read_old_custom(old.substr(7), key, colors)) { if (!colors.empty() && !overrides.contains(key)) overrides[key] = colors; }
+        else key = DEFAULT_ID;
+    } else if (key.empty()) {
+        key = DEFAULT_ID;
+    }
+    overrides = sanitize_overrides(overrides);   // feste Reihenfolge, damit ein zweiter Lauf nichts mehr ändert
+    if (!old.empty() ? old != key : !d.contains("theme")) { d["theme"] = key; changed = true; }
+    if (!d.contains("theme_colors") || d["theme_colors"] != overrides) { d["theme_colors"] = overrides; changed = true; }
+    return changed;
 }
 
 }  // namespace fl::theme

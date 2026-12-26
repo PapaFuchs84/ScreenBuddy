@@ -33,7 +33,7 @@ The sample manifests and tutorials are in [examples/plugins](examples/plugins/RE
 
 1. Download the EXE from the [latest release](https://github.com/PapaFuchs84/ScreenBuddy/releases/latest) (2.7.0: `ScreenBuddy.exe`), then start it from Downloads or another folder. The EXE is unsigned; verify it using the supplied `SHA256SUMS.txt`.
 2. Choose the options in the installer. The default location is `%LOCALAPPDATA%\FuchsLabs\USB-Display`; no administrator rights are required.
-3. On first start, settings open in their own Windows window. Open them later from the fox icon in the notification area. Configure the display and optional Discord, Steam, Xbox, Battlefield 6, and RSS data there.
+3. On first start, settings open in their own Windows window. Open them later from the ScreenBuddy icon in the notification area. Configure the display and optional Discord, Steam, Xbox, Battlefield 6, and RSS data there.
 
 The installer can import the Version 1.x `config.toml`. Secrets use Windows DPAPI with the same application entropy as Version 1.x. The old folder is renamed with `-1.x-alt` so it can be restored. The app can be removed from Windows Apps & Features; the uninstall prompt offers a separate choice to remove settings and saved credentials.
 
@@ -50,7 +50,7 @@ Discord uses D++ with the Members and Presence intents enabled. Enable both priv
 
 **Touch on the system page:** With touch active (screen output only), tapping the **RAM** card opens Task Manager, **Drive** opens “Programs and Features” (`appwiz.cpl`), and **Network** opens the speed test <https://www.speedtest.net/de> in the default browser. The CPU and GPU cards do not react. Windows opens the windows, usually on the main screen.
 
-**Update notice:** At most once a day (at the earliest 45 seconds after start) the app queries the public GitHub releases, without a key or account. If a newer published version exists, a balloon appears at the fox icon (clicking it opens the settings) and **Settings → Updates & startup** shows “New version available: …”. **Open release page** leads to the download page, **Check for updates now** queries outside the schedule (at most every 5 minutes). Nothing is ever downloaded or installed; to update you download the new EXE yourself and start it. Turn it off under **Settings → Updates & startup → Automatically check for updates** or with `update_check = false` in `[ui]`. Only an ordinary request with the program name and version in the user agent is sent; as with any request, GitHub sees your IP address. The time of the last check is stored in `update-check.json` next to `config.toml`.
+**Update notice:** At most once a day (at the earliest 45 seconds after start) the app queries the public GitHub releases, without a key or account. If a newer published version exists, a balloon appears at the ScreenBuddy icon (clicking it opens the settings) and **Settings → Updates & startup** shows “New version available: …”. **Open release page** leads to the download page, **Check for updates now** queries outside the schedule (at most every 5 minutes). Nothing is ever downloaded or installed; to update you download the new EXE yourself and start it. Turn it off under **Settings → Updates & startup → Automatically check for updates** or with `update_check = false` in `[ui]`. Only an ordinary request with the program name and version in the user agent is sent; as with any request, GitHub sees your IP address. The time of the last check is stored in `update-check.json` next to `config.toml`.
 
 ## Touch targets and playtime (from 2.0.8)
 

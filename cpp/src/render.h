@@ -40,7 +40,6 @@ std::mutex& mutex();                      // Zeichnen und Design wechseln nur un
 std::string hex_color(Color c);
 std::optional<Color> parse_color(const std::string& s);
 double contrast(Color a, Color b);
-ojson presets_json();                     // Farben der Vorlagen für die Einstellungsseite
 
 std::string clean_text(const std::string& text);  // entfernt Emoji/Symbole, die als Kästchen erschienen
 std::string fmt_rate(std::optional<double> bytes_per_s, const std::string& unit);

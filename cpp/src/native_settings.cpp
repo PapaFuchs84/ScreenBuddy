@@ -539,7 +539,7 @@ struct NativeSettings::Impl : ui::Host {
     }
     void build_frame() {
         auto logo = own<ui::ImageView>();
-        logo->image = fox_image(56, false);
+        logo->image = fox_image(56, true);
         logo->framed = false;
         logo->name = ui::Text(L"ScreenBuddy");
         const std::string settings_theme = initial_.at("ui").value("settings_theme", "auto");
@@ -794,7 +794,7 @@ struct NativeSettings::Impl : ui::Host {
         c.fill({0, HeaderH, NavW, h - FooterH}, th.side);
         if (preview_visible) {
             c.fill({w - PreviewW, HeaderH, w, h - FooterH}, th.side);
-            c.line({w - PreviewW, HeaderH}, {w - PreviewW, h - FooterH}, th.dark ? th.line : ui::from(brand::GLUT, .35f));
+            c.line({w - PreviewW, HeaderH}, {w - PreviewW, h - FooterH}, th.dark ? th.line : ui::from(brand::AKTION, .35f));
         }
         if (NavW > 0) {   // Legende der Punkte in der Navigation
             const float ly = h - FooterH - 20;
@@ -813,7 +813,6 @@ struct NativeSettings::Impl : ui::Host {
             auto surface = th.card; surface.a = .88f;
             c.fill(toolbar,surface,16); c.frame(toolbar,th.line,16,.75f);
         }
-        if (logo_->visible) c.circle({35, fluent() ? 26.f : HeaderH / 2}, 18, ui::from(brand::NAVY));
         c.fill({0, h - FooterH, w, h}, th.bg);
         c.line({0, h - FooterH}, {w, h - FooterH}, th.line);
         // Kopfzeile
@@ -827,17 +826,17 @@ struct NativeSettings::Impl : ui::Host {
         c.text(L"ScreenBuddy", {62, 0, 220, HeaderH}, ui::Font::Brand, th.header_text);
         float bw = c.text_width(L"ScreenBuddy", ui::Font::Brand);
         c.text(L"v" + widen(VERSION), {62 + bw + 8, 2, 62 + bw + 160, HeaderH}, ui::Font::Body,
-               kit->design.style == fl::theme::Style::FuchsLabs ? ui::from(brand::NAVY, .7f) : th.muted);
+               kit->design.style == fl::theme::Style::FuchsLabs ? ui::from(brand::WHITE, .85f) : th.muted);
         std::wstring pill = output_name(kit->english) + L" " + (status_.display_ok ? (kit->english ? L"connected" : L"verbunden")
                                                                                  : (kit->english ? L"not connected" : L"nicht verbunden"));
         if (!status_.valid) pill = kit->english ? L"Status loading …" : L"Status wird geladen …";
         float pw = c.text_width(pill, ui::Font::Label) + 34;
         float right = lang->rc.left - 10;
         D2D1_RECT_F p{right - pw, (HeaderH - 28) / 2, right, (HeaderH + 28) / 2};
-        c.fill(p, status_.display_ok ? ui::from(brand::NAVY) : ui::from(brand::NAVY, .13f), 14);
+        c.fill(p, status_.display_ok ? ui::from(brand::WHITE, .22f) : ui::from(brand::WHITE, .12f), 14);
         c.circle({p.left + 14, (p.top + p.bottom) / 2}, 4, status_.display_ok ? ui::rgb(46, 204, 113) : ui::rgb(178, 34, 34));
         c.text(pill, {p.left + 24, p.top, p.right - 8, p.bottom}, ui::Font::Label,
-               status_.display_ok ? ui::from(brand::CREME) : kit->design.style == fl::theme::Style::FuchsLabs ? ui::from(brand::NAVY) : th.text);
+               kit->design.style == fl::theme::Style::FuchsLabs ? ui::from(brand::WHITE) : th.text);
         }
         // Gruppenüberschriften
         static const wchar_t* group_de[] = {L"ANSICHT", L"SEITEN", L"APP"};

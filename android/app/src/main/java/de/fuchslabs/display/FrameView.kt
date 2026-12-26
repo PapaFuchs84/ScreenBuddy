@@ -39,7 +39,7 @@ class FrameView(ctx: Context) : View(ctx) {
     // Bilineares Filtering statt Nearest-Neighbor beim (seltenen) Skalieren; Normalfall: Bild hat Zielaufloesung (1:1).
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { isFilterBitmap = true; isDither = true }
     private val bleedPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { isFilterBitmap = true }
-    private var bgColor = Color.parseColor("#0E1628")
+    private var bgColor = Color.parseColor("#12151C")
     private val density = resources.displayMetrics.density
     private val swipeMinDistance = density * 64
     private val swipeMinVelocity = density * 400 // dp/s -> px/s
@@ -67,7 +67,7 @@ class FrameView(ctx: Context) : View(ctx) {
     val contentHeight: Int get() = (height - insT - insB).coerceAtLeast(0)
 
     init {
-        setBackgroundColor(Color.parseColor("#0E1628"))
+        setBackgroundColor(Color.parseColor("#12151C"))
         // Fokussierbar, damit eine Fernbedienung (D-Pad) Key-Events an diese View statt ins Leere schickt.
         isFocusable = true
         isFocusableInTouchMode = true

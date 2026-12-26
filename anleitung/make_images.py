@@ -1,8 +1,7 @@
 """Build embedded DE/EN guides from anonymous native ScreenBuddy captures.
 
 Usage: python anleitung/make_images.py anleitung/bilder [en]
-The English guide currently uses the same German-labelled native captures and
-says so explicitly. Never synthesize English labels or use private screenshots.
+Use localized UI renders and synthetic data for both languages.
 """
 import base64
 import io
@@ -38,7 +37,7 @@ native = {
     'fluent_light':'fluent-light', 'fluent_dark':'fluent-dark',
     'material_light':'material-light', 'material_dark':'material-dark',
 }
-# Neue Aufnahmen 2.10 (Standard-Design Material-Orange dunkel), je Sprache; Schluessel -> Datei in docs/screenshots/2.10/<de|en>/
+# Aufnahmen aus 2.10 und neue Rute-Beispiele, je Sprache; Schluessel -> Datei in docs/screenshots/2.10/<de|en>/
 NEW = {
     's_uebersicht': '01-uebersicht', 's_anzeige': '02-anzeige', 's_sperrzone': '03-sperrzone',
     's_seiten': '04-seiten-reihenfolge', 's_design': '05-design', 's_ki': '06-ki-status',

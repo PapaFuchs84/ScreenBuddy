@@ -1,6 +1,6 @@
 // © 2026 FuchsLabs
 // FuchsLabs USB-Display 2.0: zeigt System, Freunde (Discord/Steam/Xbox), Battlefield-6-Rangliste und Blog-Updates
-// im Wechsel auf dem USB-Display. Einstellungen: Fuchs-Symbol im Infobereich → Einstellungsseite.
+// im Wechsel auf dem USB-Display. Einstellungen: ScreenBuddy-Symbol im Infobereich → Einstellungsseite.
 // Dieselbe EXE ist auch Installer, Updater und Deinstaller.
 #include <windows.h>
 #include <winhttp.h>
@@ -257,9 +257,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         MessageBoxW(nullptr, msg.c_str(), L"ScreenBuddy", MB_ICONERROR);
         return 1;
     }
-    if (!test_instance() && theme::migrate_config(cfg, theme::Store())) {   // altes "Eigene Farben" → Theme
-        try { config::save(cfg_path, cfg); } catch (const std::exception& e) { LOGW("app", "Theme-Migration: %s", e.what()); }
-    }
     if (first_run) cfg["ui"]["language"] = (GetUserDefaultUILanguage() & 0x3FF) == 0x07 ? "de" : "en";
     i18n::set_lang(cfg["ui"].value("language", "de"));
     int port = cfg["ui"].value("port", 8765);
@@ -283,20 +280,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         }
     }
 
-    // Einmalige Entscheidung bei Bestandskonfigurationen; Schließen/Esc ist keine Antwort.
-    if(!test_instance() && !args.demo && !args.preview && cfg["ui"].value("enabled",true) && config::standard_theme_pending(cfg)) {
-        const auto prompt=theme::default_prompt(cfg["ui"].value("language","de")=="en");
-        const TASKDIALOG_BUTTON buttons[]={{IDYES,prompt.yes.c_str()},{IDNO,prompt.no.c_str()}};
-        TASKDIALOGCONFIG dialog{};dialog.cbSize=sizeof dialog;
-        dialog.dwFlags=TDF_ALLOW_DIALOG_CANCELLATION|TDF_SIZE_TO_CONTENT;
-        dialog.pszWindowTitle=L"ScreenBuddy";dialog.pszMainInstruction=prompt.title.c_str();dialog.pszContent=prompt.body.c_str();
-        dialog.cButtons=2;dialog.pButtons=buttons;dialog.nDefaultButton=prompt.default_yes?IDYES:IDNO;
-        int answer=IDCANCEL;
-        if(SUCCEEDED(TaskDialogIndirect(&dialog,&answer,nullptr,nullptr))) {
-            try {config::save_standard_theme_answer(cfg_path,cfg,answer==IDYES?std::optional(true):answer==IDNO?std::optional(false):std::nullopt);}
-            catch(const std::exception&) {LOGW("app","Theme-Entscheidung konnte nicht gespeichert werden; bisheriges Theme bleibt aktiv");}
-        }
-    }
     if (args.preview) fs::create_directories(*args.preview, ec);
     std::vector<std::unique_ptr<Output>> outs;
     if (!args.no_lcd) outs = build_outputs(cfg, port, cfg_path);

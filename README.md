@@ -18,7 +18,7 @@ KI-Nutzung: Getrennte bestätigte Konto-Opt-ins sind standardmäßig aus. Claude
 
 **Dein Zusatzbildschirm zeigt, was dich interessiert: Systemwerte, Freunde, Spielstände und Neuigkeiten.**
 
-![Version](https://img.shields.io/badge/version-2.19.1-F77F00)
+![Version](https://img.shields.io/badge/version-2.20.0-F77F00)
 ![Plattform](https://img.shields.io/badge/plattform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Testphase-F77F00)
@@ -108,7 +108,7 @@ Dazu kommen:
 - **Ersteinrichtung ohne Vorkenntnisse**: erkennt das Display, beendet auf Wunsch die Hersteller-App, Autostart ohne Administratorrechte. Den Autostart der Hersteller-App deaktiviert nur die Standalone-Ausgabe; in der Store-Ausgabe verwaltest du ihn außerhalb der App (Windows-Aufgabenplanung)
 - **Plugin-Store** (ab 2.6.0, abschaltbar): signierter Store mit Prüfung vor der Installation; Plugins bleiben aus, bis du sie aktivierst. Mehr: [Plugin-Store und Plugins](docs/FUNKTIONEN.md#plugin-store-und-plugins-ab-260)
 - **Android-Companion** (ab 2.3.0, mehrere Geräte ab 2.7.0): Handy oder Tablet als weitere Anzeige, Kopplung per QR-Code oder PIN. Mehr: [Companion](docs/FUNKTIONEN.md#android-companion-app-ab-230-mehrere-geräte-ab-270)
-- **Design**: FuchsLabs-CI in Hell oder Dunkel, **An Windows anpassen** (Hell/Dunkel und Akzentfarbe, live) oder **eigene Themes** (JSON, Editor mit Kontrastwarnung, Import/Export), siehe [docs/THEMES.md](docs/THEMES.md)
+- **Design**: sechs Themes (FuchsLabs, Material, Cupertino, Fluent, Vice Sunset, Taktik-HUD) jeweils in Hell oder Dunkel, **An Windows anpassen** (live), Farben je Theme und Modus individuell anpassbar (Kontrastwarnung), siehe [docs/THEMES.md](docs/THEMES.md)
 - **Jede Auflösung**: Seiten werden scharf auf die echte Größe gerendert; breite Leisten zeigen mehrere Seiten nebeneinander
 - **HDMI/USB-C-Bildschirme** als randloses Vollbild über der Taskleiste, optional mit **Touch** (wischen oder tippen zum Blättern, Tipp auf Beiträge, Freunde, Spieler und Systemkarten öffnet passende Ziele); Prüfung und Einrichtung der Windows-Touch-Zuordnung unter **Anzeige**. Details: [Touch und Update-Hinweis](docs/FUNKTIONEN.md#systemseite-per-touch-und-update-hinweis-ab-220), [Touch-Ziele](docs/FUNKTIONEN.md#touch-ziele-und-spielstunden-ab-208)
 - **Home Assistant** mit Sensoren und Schaltern: [Einrichtung und Sicherheitshinweise](docs/FUNKTIONEN.md#home-assistant-ab-210)
@@ -145,9 +145,9 @@ Alle Bilder zeigen Beispieldaten einer Testinstanz. Die Display-Bilder oben stam
 2. Windows 10/11 x64 verwenden. Ab Version 2.5 wird **keine** Microsoft Edge WebView2 Runtime mehr benötigt; die frühere Version 2.3.0 braucht sie noch.
 3. Display anschließen, EXE starten und den Installer abschließen. Standardziel: `%LOCALAPPDATA%\FuchsLabs\USB-Display`, ohne Administratorrechte.
 4. Bei der ersten Einrichtung öffnet sich ein **eigenes Windowsfenster**. Gewünschte Seiten aktivieren und die Datenquellen einrichten, dann **Speichern & anwenden**.
-5. Später öffnen ein Doppelklick auf das Fuchs-Symbol im Infobereich, dessen Menüpunkt **Einstellungen öffnen** oder ein erneuter Start der installierten App das Einstellungsfenster. Dessen Schließen lässt das Display weiterlaufen; **Beenden** im Infobereich stoppt die App.
+5. Später öffnen ein Doppelklick auf das ScreenBuddy-Symbol im Infobereich, dessen Menüpunkt **Einstellungen öffnen** oder ein erneuter Start der installierten App das Einstellungsfenster. Dessen Schließen lässt das Display weiterlaufen; **Beenden** im Infobereich stoppt die App.
 
-Der Installer kann Einstellungen aus Version 1.x übernehmen und bewahrt den alten Ordner mit dem Zusatz `-1.x-alt` auf. Bei einem Update bleibt eine vorhandene Zielkonfiguration erhalten. Vor jedem Upgrade EXE, `config.toml` und `companion.json` sichern. Die bebilderte Anleitung öffnet sich über **Anleitung öffnen** im Menü des Fuchs-Symbols im Standardbrowser und ist in der EXE eingebettet.
+Der Installer kann Einstellungen aus Version 1.x übernehmen und bewahrt den alten Ordner mit dem Zusatz `-1.x-alt` auf. Bei einem Update bleibt eine vorhandene Zielkonfiguration erhalten. Vor jedem Upgrade EXE, `config.toml` und `companion.json` sichern. Die bebilderte Anleitung öffnet sich über **Anleitung öffnen** im Menü des ScreenBuddy-Symbols im Standardbrowser und ist in der EXE eingebettet.
 
 Für einen HDMI-/USB-C-Touchscreen unter **Anzeige** den vorgesehenen Monitor wählen. Erscheinen Berührungen auf einem anderen Bildschirm, **Touch-Bildschirm zuordnen** öffnen: andere Bildschirme mit Enter überspringen und den vorgesehenen Touchscreen berühren. Danach **Erneut prüfen** wählen. Die USB-Touchverbindung muss bestehen. Details im [Schnellstart](ANLEITUNG.md#hdmiusb-c-und-touch).
 
@@ -175,7 +175,7 @@ orientation = "landscape"  # auch reverse_landscape, portrait, reverse_portrait
 brightness = 90
 page_seconds = 15
 pages = ["system", "friends", "discord", "bf6", "rss", "streaming", "homeassistant", "spotify"]   # Reihenfolge
-theme = "hell"             # "hell", "dunkel", "windows" oder "custom:<id>"
+theme = "dunkel"           # "dunkel" (FuchsLabs), "hell", "material-dunkel", "cupertino-hell", ... oder "windows"
 touch = true               # nur bei output = "monitor"
 
 [bf6]
@@ -236,6 +236,10 @@ Der C++-Build installiert die Abhängigkeiten aus dem festgelegten vcpkg-Manifes
 
 Übersetzungen: `cpp/src/i18n.cpp` für App/Display, native Texte unter `cpp/src/ui_page_*.cpp`. WebView2-Dateien liegen nur noch unter `cpp/third_party/webview2` und werden nicht eingebunden; `/` liefert keine HTML-Einstellungen mehr aus.
 
+## Design
+
+ScreenBuddy folgt der FuchsLabs-Markenrichtlinie „Rute“: Zeichen, Farben, Schrift Commissioner und App-Icon stehen in [`branding/`](branding/) (Quellen als SVG, Generator `branding/tools/build_assets.py`). Die App-Farbe von ScreenBuddy ist Petrol-Türkis `#0092AB`; Hell und Dunkel folgen dem Windows-Design. Die Android-App heißt **ScreenBuddy Companion** (Paket-ID `de.fuchslabs.display` bleibt, damit Updates funktionieren). Details: [docs/BRANDING.md](docs/BRANDING.md).
+
 ## Projektaufbau
 
 | Pfad | Aufgabe |
@@ -245,7 +249,8 @@ Der C++-Build installiert die Abhängigkeiten aus dem festgelegten vcpkg-Manifes
 | `cpp/tests/` | C++-Prüfungen |
 | `cpp/overlay-ports/`, `cpp/vcpkg.json` | Abhängigkeiten und D++-Buildkonfiguration |
 | `cpp/TESTPROTOKOLL.md` | Lokaler Windows-/Displaytest |
-| `android/` | Companion-App für Android |
+| `android/` | Companion-App für Android („ScreenBuddy Companion“) |
+| `branding/` | Markenrichtlinie „Rute“: Logo, Icons, Schrift, Generatoren |
 | `docs/` | Fachdokumentation, siehe [Übersicht](docs/README.md) |
 | `*.py`, `build.bat` im Hauptordner, `anleitung/` | Historischer Python-Stand 1.x und Generator für die aktuelle DE/EN-Anleitung |
 
@@ -295,6 +300,6 @@ Dir gefällt die App? Über einen Kaffee freut sich FuchsLabs: [☕ paypal.me/SH
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE), © 2026 FuchsLabs. Name und Fuchskopf-Logo sind ausgenommen ([TRADEMARKS.md](TRADEMARKS.md)). Für eingebundene Drittkomponenten gelten deren eigene Lizenzen ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+Der Code steht unter der [MIT-Lizenz](LICENSE), © 2026 FuchsLabs. Name und FuchsLabs-Zeichen sind ausgenommen ([TRADEMARKS.md](TRADEMARKS.md)). Für eingebundene Drittkomponenten gelten deren eigene Lizenzen ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 Battlefield, Discord, Steam, Xbox und PlayStation sind Marken ihrer jeweiligen Inhaber. FuchsLabs steht in keiner Verbindung zu ihnen.

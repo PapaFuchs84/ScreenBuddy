@@ -173,7 +173,7 @@ std::vector<Case> cases(const std::string& lang) {
         },Hit::Ha,entities.size()});
     }
     out.push_back({"control-welcome",[](int w,int h) {
-        return Renderer(w,h,"").welcome("Willkommen!","Öffne die Einstellungen über das Fuchs-Symbol im Infobereich.");
+        return Renderer(w,h,"").welcome("Willkommen!","Öffne die Einstellungen über das ScreenBuddy-Symbol im Infobereich.");
     }});
     return out;
 }
@@ -192,7 +192,7 @@ static int rss_layout_snapshots(bool record,const fs::path& output) {
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             RssRenderer r(size.w,size.h,"RSS");
             auto posts=samples::posts(lang);
             for(size_t i=0;i<posts.size();++i) posts[i].link="https://example.org/post/"+std::to_string(i);
@@ -293,7 +293,7 @@ static int stream_layout_snapshots(bool record,const fs::path& output) {
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             StreamRenderer r(size.w,size.h,"Streaming");
             auto items=samples::stream();
             auto logos=samples::stream_logos();
@@ -396,7 +396,7 @@ static int bf6_layout_snapshots(bool record,const fs::path& output) {
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             Bf6Renderer r(size.w,size.h,"BF6");
             auto players=sort_players(samples::players());
             std::reverse(players.begin(),players.end()); // Eingang absichtlich unsortiert.
@@ -499,7 +499,7 @@ static int friends_layout_snapshots(bool record,const fs::path& output,const std
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             Renderer r(size.w,size.h,key=="discord"?"Discord":"Freunde");
             auto players=samples::friends();
             for(size_t i=0;i<players.size();++i) {
@@ -608,7 +608,7 @@ static int system_layout_snapshots(bool record,const fs::path& output) {
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             SysRenderer r(size.w,size.h,"System","MB/s");auto snap=samples::system();
             const std::string prefix=lang+"."+tc.name+"."+size.name;
             require(hash_image(r.render(snap,clock_value))==hash_image(r.render_arranged(snap,defaults,clock_value).image),prefix+" standard");
@@ -674,7 +674,7 @@ static int system_layout_snapshots(bool record,const fs::path& output) {
     else {for(const auto& [k,v]:actual) require(expected.contains(k) && expected[k]==v,k+" hash");require(actual.size()==expected.size(),"complete matrix");}
     i18n::set_lang("de");
     for(const auto& tc:theme_cases()) {
-        if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+        apply_theme(tc.display);
         auto preview=defaults;preview.model.layout["rows"]={3,2,2};preview.portrait->layout["rows"]={3,2,2};
         write_png(output/("p7-system-"+tc.name+"-preview.png"),SysRenderer(480,320,"System","MB/s").render_arranged(samples::system(),preview,clock_value).image);
     }
@@ -696,7 +696,7 @@ static int spotify_layout_snapshots(bool record,const fs::path& output) {
         i18n::set_lang(lang);
         for(const auto& tc:theme_cases()) for(const auto& size:sizes()) {
             if(lang=="en" && (tc.name!="dunkel" || std::string(size.name)!="landscape")) continue;
-            if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});else apply_theme({{"theme_inline",tc.inline_theme}});
+            apply_theme(tc.display);
             SpotifyRenderer r(size.w,size.h,"Spotify");
             const std::string prefix=lang+"."+tc.name+"."+size.name;
             auto one=defaults;one.portrait->layout["rows"]={2,1,1};
@@ -804,7 +804,7 @@ static int material_orange_snapshots(bool record,const fs::path& output) {
     for(const auto& lang:{std::string("de"),std::string("en")}) {
         i18n::set_lang(lang);
         for(const auto& size:matrix) {
-            std::lock_guard lock(render::mutex());apply_theme({{"theme",theme::DEFAULT_ID}});
+            std::lock_guard lock(render::mutex());apply_theme({{"theme","material-dunkel"}});
             for(const auto& c:cases(lang)) {
                 const auto key=lang+".material-orange."+size.name+"."+c.name;
                 auto image=c.draw(size.w,size.h);actual[key]=hash_image(image);actual[key+".touch"]=hit_hash(c,size.w,size.h);
@@ -863,8 +863,7 @@ int main(int argc,char** argv) {
                     if(lang=="en" && std::string(size.name)!="landscape" && std::string(size.name)!="portrait") continue;
                     std::lock_guard lock(render::mutex());
                     // Auch die künstlichen Logos entstehen erst nach dem festen Theme.
-                    if(tc.inline_theme.is_null()) apply_theme({{"theme",tc.name}});
-                    else apply_theme({{"theme_inline",tc.inline_theme}});
+                    apply_theme(tc.display);
                     for(const auto& c : cases(lang)) {
                         std::string key=lang+"."+tc.name+"."+size.name+"."+c.name;
                         if(png_pass) {
@@ -897,7 +896,7 @@ int main(int argc,char** argv) {
         sweep(false);
         for(const auto& [path,image] : deferred) write_png(path,image);
         if(mode=="update" || mode=="export") sweep(true);
-        if(images!=4221 || actual.size()!=8442) throw std::runtime_error("Unvollständige P5-0-Matrix (erwartet 4221 Bilder + Trefferkarten).");
+        if(images!=5229 || actual.size()!=10458) throw std::runtime_error("Unvollständige P5-0-Matrix (erwartet 5229 Bilder + Trefferkarten, gefunden "+std::to_string(images)+" / "+std::to_string(actual.size())+").");
         if(mode=="update" || mode=="export") {
             std::ofstream file(root/"hashes.txt",std::ios::binary);
             file<<"# P5-0 FNV-1a 64: Größe+ARGB; .touch: 4px-Raster, erste Metadatenzeile rows_per_page/pages(n). TZ=UTC0 clock=1792606500 mono=1000. Rechnergebundene DirectWrite-Baseline.\n";

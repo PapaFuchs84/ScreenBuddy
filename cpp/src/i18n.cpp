@@ -190,7 +190,7 @@ static const std::unordered_map<std::string, std::string>& en() {
         {"Installation", "Setup"},
         {"Die App wird für dein Benutzerkonto installiert (keine Administratorrechte nötig):",
          "The app is installed for your user account (no administrator rights needed):"},
-        {"Mit Windows starten (nur das Fuchs-Symbol im Infobereich)", "Start with Windows (just the fox icon in the tray)"},
+        {"Mit Windows starten (nur das ScreenBuddy-Symbol im Infobereich)", "Start with Windows (just the ScreenBuddy icon in the tray)"},
         {"Eintrag im Startmenü", "Start menu entry"},
         {"Alte Version 1.x stilllegen (Einstellungen werden übernommen)", "Retire old version 1.x (settings are kept)"},
         {"Abbrechen", "Cancel"},
@@ -206,8 +206,8 @@ static const std::unordered_map<std::string, std::string>& en() {
         {"Installationsordner konnte nicht angelegt werden", "Could not create the installation folder"},
         {"Vorhandene Einstellungen konnten nicht übernommen werden", "Could not migrate the existing settings"},
         {"Einstellungen konnten vor der Installation nicht gesichert werden", "Could not back up the settings before installation"},
-        {"Die laufende App ließ sich nicht beenden. Bitte über das Fuchs-Symbol beenden und erneut versuchen.",
-         "Could not close the running app. Please quit it via the fox icon and try again."},
+        {"Die laufende App ließ sich nicht beenden. Bitte über das ScreenBuddy-Symbol beenden und erneut versuchen.",
+         "Could not close the running app. Please quit it via the ScreenBuddy icon and try again."},
         {"ScreenBuddy entfernen?", "Remove ScreenBuddy?"},
         {"Die App wird beendet und vom PC entfernt.", "The app will be closed and removed from this PC."},
         {"Auch Einstellungen und Zugangsdaten löschen", "Also delete settings and access keys"},
@@ -247,8 +247,8 @@ static const std::vector<std::pair<std::regex, std::string>>& patterns() {
             {R"(^Companion-Port (\d+) ist belegt$)", "Companion port $1 is in use"},
             {R"(^Zu viele Fehlversuche – Kopplung in (\d+) Min\. wieder möglich$)", "Too many failed attempts – pairing possible again in $1 min"},
             {R"(^(.+) – Bildschirm in den Einstellungen prüfen$)", "$1 – check the screen in the settings"},
-            {R"(^Öffne die Einstellungen über das Fuchs-Symbol im Infobereich\. Lokale Adresse: (.+)$)",
-             "Open settings via the fox icon in the notification area. Local address: $1"},
+            {R"(^Öffne die Einstellungen über das ScreenBuddy-Symbol im Infobereich\. Lokale Adresse: (.+)$)",
+             "Open settings via the ScreenBuddy icon in the notification area. Local address: $1"},
         };
         std::vector<std::pair<std::regex, std::string>> out;
         for (auto& [rx, rep] : raw) out.emplace_back(std::regex(rx), rep);

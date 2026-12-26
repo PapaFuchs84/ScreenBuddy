@@ -11,7 +11,7 @@
 
 #include <atomic>
 #include <algorithm>
-#include <cmath>
+#include <cctype>`r`n#include <cmath>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -465,51 +465,114 @@ void paste(Image& dst, const Image& src, int x, int y) {
     }
 }
 
-// ---------- Fuchs ----------
+// ---------- FuchsLabs-Zeichen und ScreenBuddy-Kachel (Richtlinie „Rute“) ----------
 namespace {
-using Pts = std::vector<PointF>;
-// Fuchskopf im 64er-Raster
-const Pts HEAD = {{9, 7}, {25, 19}, {39, 19}, {55, 7}, {55, 31}, {32, 57}, {9, 31}};
-const Pts EARS[] = {{{13, 14}, {22, 21}, {13, 26}}, {{51, 14}, {42, 21}, {51, 26}}};
-const Pts CHEEKS[] = {{{9, 31}, {27, 38}, {32, 57}}, {{55, 31}, {37, 38}, {32, 57}}};
-const Pts INK[] = {{{28, 51}, {36, 51}, {32, 57}},                 // Nase
-                   {{21, 30}, {25, 27}, {29, 30}, {25, 32}},       // Augen
-                   {{35, 30}, {39, 27}, {43, 30}, {39, 32}}};
+#include "brand_marks.inc"
 
-void fill_poly(ID2D1RenderTarget* rt, const Pts& pts, float ox, float oy, float k, Color c) {
+// Minimaler SVG-Pfadleser: M L H V C A z (absolut) sowie h (relativ), mehr braucht brand_marks.inc nicht.
+struct PathReader {
+    const char* p;
+    bool num(float& v) {
+        while (*p == ' ' || *p == ',') ++p;
+        char* end = nullptr;
+        v = std::strtof(p, &end);
+        if (end == p) return false;
+        p = end;
+        return true;
+    }
+};
+
+ComPtr<ID2D1PathGeometry> build_path(const char* d, float ox, float oy, float k, bool filled) {
     ComPtr<ID2D1PathGeometry> g;
     g_d2d->CreatePathGeometry(&g);
     ComPtr<ID2D1GeometrySink> sink;
     g->Open(&sink);
-    sink->BeginFigure(D2D1::Point2F(ox + pts[0].x * k, oy + pts[0].y * k), D2D1_FIGURE_BEGIN_FILLED);
-    for (size_t i = 1; i < pts.size(); ++i) sink->AddLine(D2D1::Point2F(ox + pts[i].x * k, oy + pts[i].y * k));
-    sink->EndFigure(D2D1_FIGURE_END_CLOSED);
+    PathReader r{d};
+    float cx = 0, cy = 0;
+    bool open = false;
+    auto P = [&](float x, float y) { return D2D1::Point2F(ox + x * k, oy + y * k); };
+    char cmd = 0;
+    while (true) {
+        while (*r.p == ' ' || *r.p == ',') ++r.p;
+        if (!*r.p) break;
+        if (std::isalpha((unsigned char)*r.p)) cmd = *r.p++;
+        float a, b, c, e, f, h2;
+        switch (cmd) {
+        case 'M':
+            if (open) sink->EndFigure(D2D1_FIGURE_END_OPEN);
+            r.num(cx); r.num(cy);
+            sink->BeginFigure(P(cx, cy), filled ? D2D1_FIGURE_BEGIN_FILLED : D2D1_FIGURE_BEGIN_HOLLOW);
+            open = true; cmd = 'L'; break;
+        case 'L': r.num(cx); r.num(cy); sink->AddLine(P(cx, cy)); break;
+        case 'H': r.num(cx); sink->AddLine(P(cx, cy)); break;
+        case 'h': r.num(a); cx += a; sink->AddLine(P(cx, cy)); break;
+        case 'V': r.num(cy); sink->AddLine(P(cx, cy)); break;
+        case 'C':
+            r.num(a); r.num(b); r.num(c); r.num(e); r.num(f); r.num(h2);
+            sink->AddBezier(D2D1::BezierSegment(P(a, b), P(c, e), P(f, h2)));
+            cx = f; cy = h2; break;
+        case 'A': {
+            float rx, ry, rot, large, sweep, x, y;
+            r.num(rx); r.num(ry); r.num(rot); r.num(large); r.num(sweep); r.num(x); r.num(y);
+            sink->AddArc(D2D1::ArcSegment(P(x, y), D2D1::SizeF(rx * k, ry * k), rot,
+                                          sweep != 0 ? D2D1_SWEEP_DIRECTION_CLOCKWISE : D2D1_SWEEP_DIRECTION_COUNTER_CLOCKWISE,
+                                          large != 0 ? D2D1_ARC_SIZE_LARGE : D2D1_ARC_SIZE_SMALL));
+            cx = x; cy = y; break;
+        }
+        case 'z': case 'Z':
+            if (open) { sink->EndFigure(D2D1_FIGURE_END_CLOSED); open = false; }
+            ++r.p; break;
+        default: ++r.p; break;
+        }
+    }
+    if (open) sink->EndFigure(D2D1_FIGURE_END_OPEN);
     sink->Close();
-    ComPtr<ID2D1SolidColorBrush> br;
-    rt->CreateSolidColorBrush(col(c), &br);
-    rt->FillGeometry(g.Get(), br.Get());
+    return g;
 }
 
+Color unpack(unsigned v) { return Color{(uint8_t)(v >> 16), (uint8_t)(v >> 8), (uint8_t)v}; }
+
+// gs/gx/gy: Gruppentransformation der SVG-Vorlage (scale/translate), k: Pixel je SVG-Einheit.
+template <size_t N>
+void draw_ops(ID2D1RenderTarget* rt, const MarkOp (&ops)[N], float ox, float oy, float k, float gs, float gx, float gy,
+              const Color* recolor = nullptr) {
+    ComPtr<ID2D1StrokeStyle> round_style, butt_style;
+    D2D1_STROKE_STYLE_PROPERTIES sp = D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND);
+    g_d2d->CreateStrokeStyle(sp, nullptr, 0, &round_style);
+    sp.startCap = sp.endCap = sp.dashCap = D2D1_CAP_STYLE_FLAT;
+    g_d2d->CreateStrokeStyle(sp, nullptr, 0, &butt_style);
+    for (const MarkOp& op : ops) {
+        auto g = build_path(op.d, ox + gx * k, oy + gy * k, k * gs, op.fill != 0);
+        if (op.fill) {
+            ComPtr<ID2D1SolidColorBrush> br;
+            rt->CreateSolidColorBrush(col(recolor ? *recolor : unpack(op.fill)), &br);
+            rt->FillGeometry(g.Get(), br.Get());
+        }
+        if (op.stroke && op.sw > 0) {
+            ComPtr<ID2D1SolidColorBrush> br;
+            rt->CreateSolidColorBrush(col(unpack(op.stroke)), &br);
+            rt->DrawGeometry(g.Get(), br.Get(), op.sw * k * gs, op.round_cap ? round_style.Get() : butt_style.Get());
+        }
+    }
+}
+
+// badge = ScreenBuddy-Kachel (App-Icon), sonst nur das FuchsLabs-Zeichen in der Markenfarbe.
 void draw_fox(ID2D1RenderTarget* rt, float x, float y, int size, bool badge) {
-    float pad = 0;
     float s = (float)size;
     rt->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
     if (badge) {
         ComPtr<ID2D1SolidColorBrush> br;
-        rt->CreateSolidColorBrush(col(brand::ORANGE), &br);
+        rt->CreateSolidColorBrush(col(brand::KACHEL), &br);
         float r = s * 0.22f;
         rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x, y, x + s, y + s), r, r), br.Get());
-        pad = size >= 24 ? 0.08f : 0.03f;
+        draw_ops(rt, SCREENBUDDY_OPS, x, y, s / 100.f, 0.66f, 18.5f, 16.5f);
+    } else {
+        // viewBox des Zeichens: 8 -2 94 102
+        float k = s / 102.f;
+        draw_ops(rt, ZEICHEN_OPS, x + (s - 94 * k) / 2 - 8 * k, y + 2 * k, k, 1.f, 0.f, 0.f);
     }
-    float k = s * (1 - 2 * pad) / 64, o = s * pad;
-    fill_poly(rt, HEAD, x + o, y + o, k, brand::CREME);
-    if (size >= 24)
-        for (auto& e : EARS) fill_poly(rt, e, x + o, y + o, k, brand::GLUT);
-    for (auto& c : CHEEKS) fill_poly(rt, c, x + o, y + o, k, brand::PFIRSICH);
-    for (auto& p : INK) fill_poly(rt, p, x + o, y + o, k, brand::NAVY);
 }
 }  // namespace
-
 // ---------- Leinwand ----------
 struct Canvas::Impl {
     int w, h;

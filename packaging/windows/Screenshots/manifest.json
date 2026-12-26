@@ -1,58 +1,58 @@
 {
-  "appVersion": "2.15.0",
-  "packageVersion": "2.15.0.0",
+  "appVersion": "2.19.1",
+  "packageVersion": null,
   "packageIdentity": "not packaged; screenshots are native synthetic renders",
   "deploymentMode": "unpackaged capture-only mode; no Store identity",
-  "captureDate": "2026-11-22",
-  "sourceRevision": "d846b19b2a38c1df0371e07c629e3888a7919ad1",
-  "mergedRevision": "a23e8b039172e3506ab338e916220b623d0f9fd0",
-  "capture": "fl-layout-ui-tests --export-store-listing; native Page/TreeCanvas renderer; temporary fixture theme set to vice-sunset and restored after capture; no window/desktop capture",
-  "captureBinarySha256": "a5222d673bf9a75979f8a92a9cae72cfab5d75010814f077dc1f01a6d52c464a",
-  "releaseBinarySha256": "605a4f57dbb36ace1c207b00b6e944781a50ad26735523b057280f78d7ddb383",
+  "captureDate": "2026-12-26",
+  "sourceRevision": "52c97cb95bddcde3e9158d08721fd8e498c636fd",
+  "mergedRevision": null,
+  "capture": "fl-layout-ui-tests --export-store-listing with the default FuchsLabs dark theme (Rute), using the native Page/TreeCanvas renderer without opening a window.",
+  "captureBinarySha256": "0c8aca0e472744b992728ba05a3c59b6ee0dc019dbd2b856e299a8e091704877",
+  "releaseBinarySha256": null,
   "sampleDataOnly": true,
   "hardwareEvidence": false,
   "testSuitesRun": false,
-  "note": "Capture-only export mode; no test assertions or suites executed. Captures are 1600x1200 native UI renders with synthetic data, not an official Store package or device evidence.",
+  "note": "Local capture-only export with synthetic data. No test suites ran as part of this export. No Store package or release was created.",
   "images": [
     {
       "file": "de-game-mode.png",
       "width": 1600,
       "height": 1200,
-      "sha256": "2f5af342775c48cdc3a581a523ff7054ecc1e5227dbd68dfa059a06099819f90",
+      "sha256": "e93af15d2765907a9045a92f060f59dae0ff152b36dc45aa62bd46b70dc0efee",
       "language": "de",
       "sampleDataOnly": true,
       "hardwareEvidence": false,
-      "caption": "Deutsch: Game-Mode-Einstellungen und Beispielansicht im Vice-Sunset-Farbschema. Synthetische Beispieldaten; keine Hardware- oder Kontenmessung."
+      "caption": "Deutsch: Game-Mode-Einstellungen mit Ziel-Displays und FPS-Messung im dunklen FuchsLabs-Standarddesign. Die Ansicht zeigt synthetische Beispieldaten."
     },
     {
       "file": "de-editor.png",
       "width": 1600,
       "height": 1200,
-      "sha256": "18ee3b0a097c04165856f1e038cc6ac621794da8c2d0d999f79fda3f8df1a20c",
+      "sha256": "26743c8f75e8799cc9a6e7589f875dba835f40249eaecfd73047d7a9a8526c35",
       "language": "de",
       "sampleDataOnly": true,
       "hardwareEvidence": false,
-      "caption": "Deutsch: nativer Ansichts-Editor mit synthetischem Game-Mode-Layout, gerendert im Vice-Sunset-Farbschema."
+      "caption": "Deutsch: nativer Ansichts-Editor mit synthetischem Game-Mode-Layout, gerendert im dunklen FuchsLabs-Standarddesign."
     },
     {
       "file": "en-game-mode.png",
       "width": 1600,
       "height": 1200,
-      "sha256": "259aed66006b4dcd7de02b0325cc0ee8f3ab81e652e35fb4f916f03d3b7b4750",
+      "sha256": "abc4fad5be84f4de3167b87d10539e72d2c31d33a0f61e81d562ec442c6eaf4d",
       "language": "en",
       "sampleDataOnly": true,
       "hardwareEvidence": false,
-      "caption": "English: Game Mode settings and sample view in the Vice Sunset palette. Synthetic sample data; no hardware or account measurements."
+      "caption": "English: Game Mode settings with target displays and FPS measurement in the default FuchsLabs dark theme. The view uses synthetic sample data."
     },
     {
       "file": "en-editor.png",
       "width": 1600,
       "height": 1200,
-      "sha256": "d2169b50bd25958c9c22cb1fac32387c98c59a95bcf34d6b25960a0b587f9bc2",
+      "sha256": "bc868af93abf40061fa8ed283b2edc86efa32c1ea5c39712725bccffb0260099",
       "language": "en",
       "sampleDataOnly": true,
       "hardwareEvidence": false,
-      "caption": "English: native custom-view editor with a synthetic Game Mode layout rendered in the Vice Sunset palette."
+      "caption": "English: native custom-view editor with a synthetic Game Mode layout rendered in the default FuchsLabs dark theme."
     }
   ]
 }

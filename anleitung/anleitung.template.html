@@ -192,14 +192,14 @@ html[data-theme=dunkel] .sres mark{background:#b05200;color:#fff4e6}
 <div class="sres" id="sres" role="listbox" aria-label="Suchergebnisse"></div>
 
 <script>
-/* Aufnahmen ScreenBuddy 2.10.0 (Testinstanz mit Beispieldaten, nicht nachträglich retuschiert; im GIF ist ein Netzwerkname im Hintergrund überdeckt). */
+/* Native Testbilder und ältere Beispielaufnahmen. */
  const IMG = {
    icon: '{{img:icon}}', page_system: '{{img:page_system}}', page_blogs: '{{img:page_blogs}}', ha_display: '{{img:ha_display}}',
    s_uebersicht: '{{img:s_uebersicht}}', s_anzeige: '{{img:s_anzeige}}', s_sperrzone: '{{img:s_sperrzone}}', s_seiten: '{{img:s_seiten}}',
    s_design: '{{img:s_design}}', s_ki: '{{img:s_ki}}', s_game: '{{img:s_game}}', s_game_erk: '{{img:s_game_erk}}', s_spotify: '{{img:s_spotify}}',
    s_ansichten: '{{img:s_ansichten}}', s_ansicht_game: '{{img:s_ansicht_game}}', s_zonen: '{{img:s_zonen}}', s_freunde: '{{img:s_freunde}}',
    s_discord: '{{img:s_discord}}', s_bf6: '{{img:s_bf6}}', s_blogs: '{{img:s_blogs}}', s_streaming: '{{img:s_streaming}}', s_ha: '{{img:s_ha}}',
-   s_erweit: '{{img:s_erweit}}', s_app: '{{img:s_app}}', gif_game: '{{img:gif_game}}'};
+   s_erweit: '{{img:s_erweit}}', s_app: '{{img:s_app}}', s_cockpit: '{{img:s_cockpit}}', gif_game: '{{img:gif_game}}'};
  const ALT = {
    s_uebersicht: 'Einstellungsfenster, Seite Übersicht mit der Leiste links und dem Displaystatus', s_anzeige: 'Einstellungen, Ansicht, Reiter Anzeige',
    s_sperrzone: 'Einstellungen mit den Sperrzonen-Rändern', s_seiten: 'Einstellungen, Ansicht, Reiter Seiten und Reihenfolge mit Häkchen und Pfeilen',
@@ -209,9 +209,9 @@ html[data-theme=dunkel] .sres mark{background:#b05200;color:#fff4e6}
    s_zonen: 'Zonen-Editor mit der Kachelpalette', s_freunde: 'Einstellungen, Seiten, Reiter Freunde', s_discord: 'Einstellungen, Seiten, Reiter Discord',
    s_bf6: 'Einstellungen, Seiten, Reiter Battlefield 6', s_blogs: 'Einstellungen, Seiten, Reiter Blogs (RSS)', s_streaming: 'Einstellungen, Seiten, Reiter Streaming-Neustarts',
    s_ha: 'Einstellungen, Seiten, Reiter Home Assistant', s_erweit: 'Einstellungen, Bereich Erweiterungen mit den Plugins', s_app: 'Einstellungen, Bereich App, Reiter Companion',
-   gif_game: 'Animation: Game-Mode-Intro mit Logo und Spielname, danach die Game-Ansicht mit Kacheln'};
- const REAL = '📷 ScreenBuddy 2.10.0 · Testinstanz mit Beispieldaten';
- function shot(name, rings = [], cap = '', label = REAL) {
+   s_cockpit: 'Cockpit mit FPS, GPU, CPU und Frametime', gif_game: 'Animation: Game-Mode-Intro mit Logo und Spielname, danach die Game-Ansicht mit Kacheln'};
+ const REAL = 'ScreenBuddy 2.10 · früheres Design';
+ function shot(name, rings = [], cap = '', label = ['s_game','s_game_erk','s_ansicht_game','s_ansichten','s_zonen','ha_display'].includes(name) ? 'ScreenBuddy · FuchsLabs dunkel · Beispieldaten' : REAL) {
    return `<figure><span class="real">${label}</span><div class="shot" data-zoom><img src="${IMG[name]}" alt="${ALT[name] || ''}"></div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
  }
  const help = (items, title = 'Klappt nicht? Hier klicken') =>
@@ -244,7 +244,7 @@ const STEPS = [
   <figure><div class="shot" data-zoom><img src="${IMG.page_blogs}" alt="Neuigkeiten"></div><figcaption>Neue Artikel von deinen Lieblingsseiten</figcaption></figure>
 </div>
 <p>Du machst immer nur <b>einen kleinen Schritt</b>. Oben rechts steht, wie weit du schon bist. Wenn du fertig bist, drückst du unten auf ${b('Weiter →')}.</p>
-<p><b>Neu in 2.10.0:</b> Das neue Standard-Design ist <b>dunkles Material mit Orange-Akzent</b>. Neuinstallationen starten damit. Hattest du ScreenBuddy schon, fragt es dich einmal: <b>„Neuen Standard setzen?“</b> (Voreinstellung: Nein, also bleibt alles wie es ist). Cupertino, Fluent, Hell, Dunkel, Windows und eigene Themes kannst du weiter wählen, und zwar unter <b>Ansicht › Farben &amp; Design</b>.</p>
+<p>ScreenBuddy startet mit dem Theme <b>FuchsLabs</b> im Modus <b>Dunkel</b>. Unter <b>Ansicht › Farben &amp; Design</b> kannst du das Aussehen ändern.</p>
 <div class="box tip"><p><b>Du suchst etwas?</b> Tipp oben ins Suchfeld oder drück <span class="key">/</span> (oder <span class="key">Strg</span> + <span class="key">K</span>). Die Suche findet auch Schritte, die du gerade ausgeblendet hast.</p></div>
 <div class="box tip"><p>Wenn etwas nicht klappt, gibt es bei jedem Schritt unten einen Knopf <b>„Klappt nicht?“</b>. Dort steht, was du tun kannst.</p></div>`},
 
@@ -271,7 +271,7 @@ ${sel.bf6 ? '<li><b>Die EA-Namen</b> von dir und deinen Battlefield-Freunden.</l
 {t: 'Programm holen', html: () => `
 <p class="kicker">Herunterladen</p><h1>Lade das Programm herunter</h1>
 <p class="lead">ScreenBuddy ist <b>eine einzige Datei</b>. Du musst nichts auspacken.</p>
-<div class="box tip"><p><b>ScreenBuddy ab 2.10:</b> Lade <span class="key">ScreenBuddy.exe</span> aus dem neuesten Release herunter. Die Bilder in dieser Anleitung stammen aus einer Testinstanz von 2.10.0 mit Beispieldaten und sind nicht nachträglich bearbeitet. Die frühere Version 2.3.0 hat andere Menüs; nutze dafür ihre eigene eingebettete Anleitung.</p></div>
+<div class="box tip"><p><b>ScreenBuddy ab 2.10:</b> Lade <span class="key">ScreenBuddy.exe</span> aus dem neuesten Release herunter. Die Bilder zeigen Beispieldaten. Einige Aufnahmen stammen aus früheren Versionen und können in Farbe und Aufbau abweichen. Die frühere Version 2.3.0 hat andere Menüs; nutze dafür ihre eigene eingebettete Anleitung.</p></div>
 <ol class="do">
 <li>Öffne diese Seite: <a href="https://github.com/PapaFuchs84/ScreenBuddy/releases/latest" target="_blank" rel="noopener">Aktueller Release auf GitHub</a>. Oder nimm die Datei, die dir der geschickt hat, von dem du diese Anleitung hast.</li>
 <li>Lade <span class="key">ScreenBuddy.exe</span> aus dem neuesten Release herunter und prüfe die SHA-256-Prüfsumme mit der beiliegenden Prüfsummendatei.</li>
@@ -306,7 +306,7 @@ ${help([['Ich finde die Datei nicht.', 'Schau im Ordner <b>Downloads</b>. Den fi
 <div class="tb">ScreenBuddy 2.10 – Installation<span>— ☐ ✕</span></div>
 <div class="files" style="display:block;padding:16px;text-align:left">
 <p style="margin:0 0 8px"><b>Installation · ScreenBuddy 2.10</b></p>
-<p style="margin:0 0 8px">☑ Mit Windows starten (nur das Fuchs-Symbol im Infobereich)<br>☑ Eintrag im Startmenü</p>
+<p style="margin:0 0 8px">☑ Mit Windows starten (nur das ScreenBuddy-Symbol im Infobereich)<br>☑ Eintrag im Startmenü</p>
 <p style="margin:0;text-align:right"><span class="btnname hlbtn">Installieren</span></p></div></div></figure>
 <div class="box tip"><p><b>Hattest du schon Version 1.x?</b> Dann erscheint noch ein Häkchen <b>„Alte Version 1.x stilllegen“</b>. Lass es an: Deine Einstellungen und Zugangsdaten werden übernommen. Der alte Ordner bekommt den Zusatz <span class="key">-1.x-alt</span> und bleibt als Sicherung.</p></div>
 <h2>Vielleicht kommt jetzt ein blaues Fenster</h2>
@@ -320,7 +320,7 @@ ${help([['Ich finde die Datei nicht.', 'Schau im Ordner <b>Downloads</b>. Den fi
 ${help([['Es passiert gar nichts.', 'Warte 10 Sekunden. Das Programm braucht beim ersten Mal kurz. Dann schau unten rechts neben der Uhr nach dem orangen Zeichen.'],
   ['Da steht „Windows hat Ihren PC geschützt“ und kein „Trotzdem ausführen“.', 'Dann ist dein PC streng eingestellt. Frag einen Erwachsenen, der den PC verwaltet.'],
   ['Mein Virenschutz meldet sich.', 'Das Programm ist neu und noch nicht bekannt. Frag den, der dir das Programm gegeben hat, ob alles stimmt, und erlaube es dann.'],
-  ['Da steht „Die laufende App ließ sich nicht beenden“.', 'Beende die alte App über das Fuchs-Symbol unten rechts (Rechtsklick, <b>Beenden</b>) und starte die Installation noch einmal.']])}`,
+  ['Da steht „Die laufende App ließ sich nicht beenden“.', 'Beende die alte App über das ScreenBuddy-Symbol unten rechts (Rechtsklick, <b>Beenden</b>) und starte die Installation noch einmal.']])}`,
  init: () => {
   const ss = document.getElementById('ss'), more = document.getElementById('ssmore');
   more.onclick = () => {
@@ -353,17 +353,17 @@ ${help([['Da steht „Die Hersteller-App des Displays läuft“.', `Klicke daneb
 <li><b>App:</b> <b>Companion</b> sowie <b>Updates &amp; Autostart</b>.</li>
 </ul>
 <div class="box tip"><p>Den Menüpunkt <b>„Seite anordnen“</b> gibt es nicht mehr. Die <b>Reihenfolge</b> der Seiten stellst du unter <b>Ansicht › Seiten &amp; Reihenfolge</b> ein. Die <b>Anordnung der Kacheln</b> machst du im Editor unter <b>Seiten › Eigene Ansichten</b>.</p></div>
-<div class="box tip"><p>Andere Designs (Cupertino, Fluent, Windows …) zeigen dieselben Bereiche vielleicht an anderer Stelle, zum Beispiel als Seitenliste. Die Namen bleiben gleich.</p></div>
-<p>Oben rechts im Fenster schaltest du mit <b>Hell, Dunkel</b> und <b>Windows</b> nur das Aussehen des Einstellungsfensters um. Das Design der Display-Ausgabe wählst du unter <b>Ansicht › Farben &amp; Design</b>.</p>`},
+<div class="box tip"><p>Unter <b>Ansicht › Farben &amp; Design</b> kannst du für jedes Theme eigene Farben für den hellen und den dunklen Modus festlegen.</p></div>
+<p>Mit <b>Auf Theme zurücksetzen</b> stellst du die ursprünglichen Farben wieder her.</p>`},
 
 {t: 'Mit Windows starten', html: () => `
 <p class="kicker">Einschalten</p><h1>Das Display soll immer von selbst angehen</h1>
 <p class="lead">Damit du das Programm nicht jedes Mal selbst starten musst:</p>
-<ol class="do"><li>Öffne links <b>App</b> und den Reiter <b>Updates &amp; Autostart</b>. Schalte <b>„Mit Windows starten“</b> ein. Er wird dann orange. (Hast du das beim Installieren schon angehakt, ist er schon an.)</li></ol>
+<ol class="do"><li>Öffne links <b>App</b> und den Reiter <b>Updates &amp; Autostart</b>. Schalte <b>„Mit Windows starten“</b> ein. (Hast du das beim Installieren schon angehakt, ist er schon an.)</li></ol>
 ${shot('s_app', [], 'Der Bereich „App“ hat zwei Reiter: „Companion“ (hier zu sehen) und „Updates &amp; Autostart“.')}
 <div class="box tip"><p>Auf der Seite <b>Übersicht</b> gibt es die Knöpfe ${b('Anleitung (DE)')} und ${b('Anleitung (EN)')}. Damit kommst du jederzeit zurück zu dieser Anleitung.</p></div>
-<div class="box tip"><p><b>Neu in 2.2.0 – neue Version:</b> Das Programm schaut höchstens einmal am Tag bei GitHub nach, ob es eine neuere Version gibt. Dann erscheint eine Sprechblase am Fuchs-Symbol, und unter <b>App › Updates &amp; Autostart</b> steht „Neue Version verfügbar“ mit einem Link zur Download-Seite. Es wird nie etwas von allein installiert. Mit <b>Jetzt nach Updates suchen</b> fragst du selbst nach; der Schalter <b>„Automatisch nach Updates suchen“</b> schaltet das Nachschauen aus.</p></div>
-<div class="box tip"><p>Ab jetzt startet das Programm von selbst, wenn du dich bei Windows anmeldest. Es zeigt dann nur das kleine Fuchs-Symbol unten rechts, die Einstellungen gehen nicht von allein auf. Ausschalten kannst du es auf derselben Seite.</p></div>`},
+<div class="box tip"><p><b>Neu in 2.2.0 – neue Version:</b> Das Programm schaut höchstens einmal am Tag bei GitHub nach, ob es eine neuere Version gibt. Dann erscheint eine Sprechblase am ScreenBuddy-Symbol, und unter <b>App › Updates &amp; Autostart</b> steht „Neue Version verfügbar“ mit einem Link zur Download-Seite. Es wird nie etwas von allein installiert. Mit <b>Jetzt nach Updates suchen</b> fragst du selbst nach; der Schalter <b>„Automatisch nach Updates suchen“</b> schaltet das Nachschauen aus.</p></div>
+<div class="box tip"><p>Ab jetzt startet das Programm von selbst, wenn du dich bei Windows anmeldest. Es zeigt dann nur das kleine ScreenBuddy-Symbol unten rechts, die Einstellungen gehen nicht von allein auf. Ausschalten kannst du es auf derselben Seite.</p></div>`},
 
 {t: 'Seiten aussuchen', html: () => `
 <p class="kicker">Aussuchen</p><h1>Welche Seiten zeigt das Display?</h1>
@@ -426,11 +426,11 @@ ${shot('s_sperrzone', [], 'Die Ränder oben, rechts, unten und links stellst du 
 <div class="box tip"><p>Pro Rand darf die Sperrzone höchstens ein Drittel der kleineren Bildkante groß sein. Bleiben weniger als 160 × 120 Pixel übrig, ignoriert ScreenBuddy die Sperrzone. <b>Android-TV</b> läuft immer im Querformat.</p></div>`},
 
 {t: 'Farben und Design', html: () => `
-<p class="kicker">Neu in 2.10.0</p><h1>Wie soll es aussehen?</h1>
+<p class="kicker">Farben und Design</p><h1>Wie soll es aussehen?</h1>
 <p class="lead">Wenn dir die Farben gefallen, drück einfach auf ${b('Weiter →')}. Du kannst sie aber jederzeit ändern.</p>
-<div class="box tip"><p><b>Neues Standard-Design:</b> dunkles Material mit Orange-Akzent. Neuinstallationen starten damit. Wenn du ScreenBuddy schon hattest, fragt es einmal „Neuen Standard setzen?“. Die Voreinstellung ist <b>Nein</b>.</p></div>
-<ol class="do"><li>Klicke links auf <b>Ansicht</b> und oben auf <b>„Farben &amp; Design“</b>.</li><li>Wähle ein Design. Es gibt <b>Material Orange (dunkel)</b>, <b>Cupertino</b>, <b>Fluent</b>, <b>Hell</b>, <b>Dunkel</b> und <b>Windows</b>. Bei „Windows“ übernimmt das Display Hell oder Dunkel und die Akzentfarbe von Windows und ändert sich mit, wenn du in Windows etwas umstellst.</li><li>Eigene Farben: Lege ein <b>Theme</b> an, ändere die Farben im Editor und schau dir die Vorschau an. Der Editor warnt, wenn Text schlecht lesbar wäre, und kann den Kontrast korrigieren. Mit <b>Import</b> und <b>Export</b> tauschst du Themes als Datei.</li><li>Fertige Themes anderer: Karte <b>„Themes aus dem Store“</b> aktualisieren, Theme auswählen und <b>Theme installieren</b> klicken (nur Farben, geprüft und signiert). Es ist danach schon ausgewählt.</li><li>Klicke auf ${b('Speichern & anwenden')}.</li></ol>
-${shot('s_design', [], 'Farben &amp; Design im neuen Standard-Design.')}`},
+<div class="box tip"><p>Standardmäßig startet ScreenBuddy mit <b>FuchsLabs</b> im Modus <b>Dunkel</b>.</p></div>
+<ol class="do"><li>Öffne <b>Ansicht › Farben &amp; Design</b>.</li><li>Wähle <b>FuchsLabs</b>, Material, Cupertino, Fluent, Vice Sunset oder Taktik-HUD und den Modus <b>Hell</b> oder <b>Dunkel</b>. Mit <b>An Windows anpassen</b> folgst du den Windows-Einstellungen.</li><li>Klicke unter <b>Farben anpassen</b> auf ein Farbfeld oder gib einen Hexwert ein. Bei schlecht lesbarem Text hilft <b>Kontrast korrigieren</b>.</li><li>Klicke auf ${b('Speichern & anwenden')}.</li></ol>
+${shot('s_design', [], 'Farben &amp; Design in einer früheren Version.')}`},
 
 {need: 'discord', t: 'Discord 1: Bot anlegen', html: () => `
 <p class="kicker">Discord · Teil 1 von 3</p><h1>Mach dir einen kleinen Discord-Helfer</h1>
@@ -691,7 +691,7 @@ ${help([['Es erscheint nichts.', 'Die Karte erscheint erst, wenn mindestens eine
 <p class="lead">Im Plugin-Store findest du geprüfte Zusatzseiten für dein Display, zum Beispiel Uhr, Wetter, Pomodoro-Tafel oder Spieleabend. Du brauchst den Store nicht, um ScreenBuddy zu nutzen.</p>
 ${shot('s_erweit', [], 'Erweiterungen: Plugins und Plugin-Store.')}
 <ol class="do">
-<li>Öffne links den Bereich ${b('Erweiterungen')} und dort ${b('Plugin-Store')}. Daneben liegt ${b('Plugins')}. Themes (Farbdesigns) installierst du unter ${b('Ansicht › Farben & Design')}.</li>
+<li>Öffne links den Bereich ${b('Erweiterungen')} und dort ${b('Plugin-Store')}. Daneben liegt ${b('Plugins')}.</li>
 <li>Der Schalter ${b('Plugin-Store verwenden')} ist standardmäßig an. Ist er aus, ruft das Programm nichts aus dem Store ab; andere Datenquellen laufen weiter. Die Änderung gilt erst nach ${b('Speichern & anwenden')}.</li>
 <li>Suche mit dem Feld ${b('Suche')} oder wähle eine Kategorie.</li>
 <li>Klicke ein Plugin an. Unter ${b('Details')} siehst du Autor, Version, Lizenz und Status.</li>

@@ -182,7 +182,7 @@ Result install(const Options& o, const std::function<void(const std::string&)>& 
     progress(tr("Laufende App wird beendet …"));
     int port = fs::exists(cfg, ec) ? config_port(cfg) : config_port(old_cfg);
     if (!stop_running_app(port)) {
-        r.error = tr("Die laufende App ließ sich nicht beenden. Bitte über das Fuchs-Symbol beenden und erneut versuchen.");
+        r.error = tr("Die laufende App ließ sich nicht beenden. Bitte über das ScreenBuddy-Symbol beenden und erneut versuchen.");
         return r;
     }
     progress(tr("Dateien werden kopiert …"));
@@ -314,9 +314,9 @@ Image paint(Ui& ui) {
     auto F = [&](float size, bool bold = false) { return Font{std::round(size * ui.s), bold}; };
     ui.hits.clear();
     d.rectangle(0, 0, W, 79, brand::ORANGE);
-    d.fox(24, 14, (int)std::lround(52 * ui.s), false);
-    d.text(90, 32, "ScreenBuddy", F(24, true), brand::NAVY, "lm");
-    d.text(90, 58, tr(ui.update ? "Update auf Version " : "Installation · Version ") + VERSION, F(13), brand::NAVY, "lm");
+    d.fox(24, 14, (int)std::lround(52 * ui.s), true);
+    d.text(90, 32, "ScreenBuddy", F(24, true), brand::WHITE, "lm");
+    d.text(90, 58, tr(ui.update ? "Update auf Version " : "Installation · Version ") + VERSION, F(13), brand::WHITE, "lm");
     float y = 104;
     auto line = [&](const std::string& t, Color c = brand::NAVY, float size = 13, bool bold = false) {
         d.text(24, y, t, F(size, bold), c, "lm");
@@ -328,14 +328,14 @@ Image paint(Ui& ui) {
         y += 6;
         auto check = [&](int id, bool on, const std::string& label) {
             float x = 24;
-            d.rounded_rectangle(x, y - 9, x + 18, y + 9, 4, ui.hover == id ? brand::GLUT : brand::NAVY);
-            d.rounded_rectangle(x + 2, y - 7, x + 16, y + 7, 3, on ? brand::ORANGE : brand::CREME);
-            if (on) d.line({{x + 5, y}, {x + 8, y + 4}, {x + 14, y - 4}}, brand::NAVY, 2);
+            d.rounded_rectangle(x, y - 9, x + 18, y + 9, 4, ui.hover == id ? brand::AUF_ZART : brand::RAND);
+            d.rounded_rectangle(x + 2, y - 7, x + 16, y + 7, 3, on ? brand::AKTION : brand::GRUND);
+            if (on) d.line({{x + 5, y}, {x + 8, y + 4}, {x + 14, y - 4}}, brand::WHITE, 2);
             d.text(x + 28, y, label, F(13), brand::NAVY, "lm");
             ui.hits.push_back({x - 4, y - 12, x + 32 + d.textlength(label, F(13)), y + 12, id});
             y += 28;
         };
-        check(ID_AUTOSTART, ui.opt.autostart, tr("Mit Windows starten (nur das Fuchs-Symbol im Infobereich)"));
+        check(ID_AUTOSTART, ui.opt.autostart, tr("Mit Windows starten (nur das ScreenBuddy-Symbol im Infobereich)"));
         check(ID_SHORTCUT, ui.opt.shortcut, tr("Eintrag im Startmenü"));
         if (ui.legacy)
             check(ID_RETIRE, ui.opt.retire_old, tr("Alte Version 1.x stilllegen (Einstellungen werden übernommen)"));
@@ -360,10 +360,10 @@ Image paint(Ui& ui) {
         float y0 = H - 58, y1 = H - 22;
         bool hov = ui.hover == id;
         if (primary) {
-            d.rounded_rectangle(x0, y0, x1, y1, 8, hov ? brand::GLUT : brand::ORANGE);
-            d.text((x0 + x1) / 2, (y0 + y1) / 2, label, F(15, true), hov ? brand::CREME : brand::NAVY, "mm");
+            d.rounded_rectangle(x0, y0, x1, y1, 8, hov ? brand::AUF_ZART : brand::AKTION);
+            d.text((x0 + x1) / 2, (y0 + y1) / 2, label, F(15, true), brand::WHITE, "mm");
         } else {
-            d.rounded_rectangle(x0, y0, x1, y1, 8, hov ? brand::GLUT : brand::NAVY);
+            d.rounded_rectangle(x0, y0, x1, y1, 8, hov ? brand::AUF_ZART : brand::RAND);
             d.rounded_rectangle(x0 + 2, y0 + 2, x1 - 2, y1 - 2, 6, brand::CREME);
             d.text((x0 + x1) / 2, (y0 + y1) / 2, label, F(15, true), brand::NAVY, "mm");
         }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FuchsLabs Display</string>
+    <string name="app_name">ScreenBuddy Companion</string>
     <string name="title_connect">Mit dem PC verbinden</string>
     <string name="status_idle">Nicht verbunden</string>
     <string name="status_connecting">Verbinde…</string>
@@ -52,4 +52,6 @@
     <string name="notif_standby">Wartet auf ScreenBuddy am PC</string>
     <string name="notif_channel_standby">Bereitschaft</string>
     <string name="notif_channel_alert">Anzeige-Start</string>
+    <string name="section_about">Info</string>
+    <string name="about_text">%1$s %2$s\n© 2026 FuchsLabs</string>
 </resources>

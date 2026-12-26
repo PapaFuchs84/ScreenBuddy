@@ -18,7 +18,7 @@ AI usage: separate confirmed real-account opt-ins default to off. Claude and Cod
 
 **Your second screen shows what matters to you: system stats, friends, game rankings and news.**
 
-![Version](https://img.shields.io/badge/version-2.19.1-F77F00)
+![Version](https://img.shields.io/badge/version-2.20.0-F77F00)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-14213D)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![Status](https://img.shields.io/badge/status-testing-F77F00)
@@ -108,7 +108,7 @@ Plus:
 - **First-run setup without prior knowledge**: detects the display, closes the vendor app if you want, autostart without admin rights. Only the standalone edition disables the vendor app's autostart; in the Store edition you manage it outside the app (Windows Task Scheduler)
 - **Plugin store** (from 2.6.0, can be switched off): signed store with checks before installation; plugins stay off until you enable them. More: [Plugin store and plugins](docs/FEATURES.en.md#plugin-store-and-plugins-from-260)
 - **Android Companion** (from 2.3.0, several devices from 2.7.0): phone or tablet as an additional display, pairing via QR code or PIN. More: [Companion](docs/FEATURES.en.md#android-companion-app-from-230-multiple-devices-from-270)
-- **Design**: FuchsLabs style in light or dark, **match Windows** (light/dark and accent colour, live) or **custom themes** (JSON, editor with contrast warning, import/export), see [docs/THEMES.md](docs/THEMES.md)
+- **Design**: six themes (FuchsLabs, Material, Cupertino, Fluent, Vice Sunset, Tactical HUD) each in light or dark, **match Windows** (live), colors adjustable per theme and mode (contrast warning), see [docs/THEMES.md](docs/THEMES.md)
 - **Any resolution**: pages are rendered sharply at the real size; wide bars show several pages side by side
 - **HDMI/USB-C screens** as borderless fullscreen above the taskbar, optionally with **touch** (swipe or tap to change pages; taps on posts, friends, players and system cards open matching targets); Windows touch assignment checks and setup under **Display**. Details: [touch and update notice](docs/FEATURES.en.md#system-page-touch-and-update-notice-from-220), [touch targets](docs/FEATURES.en.md#touch-targets-and-playtime-from-208)
 - **Home Assistant** with sensors and switches: [setup and security notes](docs/FEATURES.en.md#home-assistant-from-210)
@@ -147,7 +147,7 @@ All pictures show sample data from a test instance. The display pictures above a
 4. On first setup, settings open in their own Windows window. Choose **EN** with the **DE | EN** switch at the top right of the settings window, then **Save & apply**.
 5. Configure pages and data sources. Reopen settings by double-clicking the fox tray icon, via its **Open settings** menu entry, or by starting the installed app again. Closing the settings window leaves the display running; use **Quit** in the tray to stop it.
 
-The installer can import Version 1.x settings and retains the old folder with a `-1.x-alt` suffix. Updates keep an existing destination configuration. Back up the EXE, `config.toml` and `companion.json` before every upgrade. The illustrated guide opens in your default browser via **Open guide** in the fox icon menu and is embedded in the EXE.
+The installer can import Version 1.x settings and retains the old folder with a `-1.x-alt` suffix. Updates keep an existing destination configuration. Back up the EXE, `config.toml` and `companion.json` before every upgrade. The illustrated guide opens in your default browser via **Open guide** in the ScreenBuddy icon menu and is embedded in the EXE.
 
 For an HDMI/USB-C touchscreen, choose the intended monitor under **Display**. If taps appear on another screen, select **Assign touchscreen**, press Enter to skip other screens, and touch the intended touchscreen. Then select **Check again**. A USB touch connection is required. See [HDMI/USB-C and touch](cpp/README.md#hdmiusb-c-and-touch).
 
@@ -175,7 +175,7 @@ orientation = "landscape"  # also reverse_landscape, portrait, reverse_portrait
 brightness = 90
 page_seconds = 15
 pages = ["system", "friends", "discord", "bf6", "rss", "streaming", "homeassistant", "spotify"]   # order
-theme = "hell"             # "hell" (light), "dunkel" (dark), "windows" or "custom:<id>"
+theme = "dunkel"           # "dunkel" (FuchsLabs), "hell", "material-dunkel", "cupertino-hell", ... or "windows"
 touch = true               # only with output = "monitor"
 
 [bf6]
@@ -239,6 +239,10 @@ The C++ build installs dependencies from the pinned vcpkg manifest/overlay, buil
 
 App translations are in `cpp/src/i18n.cpp`, native page text under `cpp/src/ui_page_*.cpp`. WebView2 files remain only under `cpp/third_party/webview2` and are not linked; `/` no longer serves HTML settings.
 
+## Design
+
+ScreenBuddy follows the FuchsLabs brand guideline "Rute": mark, colours, Commissioner typeface and app icon live in [`branding/`](branding/) (SVG sources, generator `branding/tools/build_assets.py`). ScreenBuddy's app colour is petrol teal `#0092AB`; light and dark follow the Windows setting. The Android app is called **ScreenBuddy Companion** (package id `de.fuchslabs.display` stays so updates keep working). Details: [docs/BRANDING.md](docs/BRANDING.md).
+
 ## Project layout
 
 | Path | Purpose |
@@ -248,7 +252,8 @@ App translations are in `cpp/src/i18n.cpp`, native page text under `cpp/src/ui_p
 | `cpp/tests/` | C++ checks |
 | `cpp/overlay-ports/`, `cpp/vcpkg.json` | Dependency versions and D++ build settings |
 | `cpp/TESTPROTOKOLL.md` | Local Windows/display validation record |
-| `android/` | Android Companion app |
+| `android/` | Android companion app ("ScreenBuddy Companion") |
+| `branding/` | Brand guideline "Rute": logo, icons, typeface, generators |
 | `docs/` | Technical documentation, see the [overview](docs/README.md) (German) |
 | Root `*.py`, root `build.bat`, `anleitung/` | Historical Python 1.x sources and generation of the current DE/EN guide |
 
