@@ -2,13 +2,15 @@
 
 ## Status
 
+**Screenshots · Rute** — Die vier Bilder in `Screenshots/` zeigen FuchsLabs im dunklen Modus (1600 × 1200, Beispieldaten). / The four images in `Screenshots/` show the dark FuchsLabs theme (1600 × 1200, sample data).
+
 ### 2.16.0 (aktuell / current)
 
 Package `ScreenBuddy-2.16.0.0-x64.msix`, prepared on 5 December 2026. The “what's new” texts below target 2.16.0; description and features gain the football page and the Taktik-HUD theme. Screenshots unchanged. / Paket `ScreenBuddy-2.16.0.0-x64.msix`, vorbereitet am 05.12.2026. Die Texte „Neues in dieser Version“ gelten für 2.16.0; Beschreibung und Funktionen nennen jetzt die Fußball-Seite und das Theme Taktik-HUD. Bilder unverändert.
 
 ### 2.15.0 (vorherige Version / previous version)
 
-Package `ScreenBuddy-2.15.0.0-x64.msix`, official identity verified in Partner Center, version 2.15.0.0. Prepared on 22 November 2026. Upload, certification and publication are pending; do not report complete until confirmed in Partner Center. The “what's new” texts below target 2.15.0. Description, features and keywords remain unchanged from 2.12.0 except for the Vice Sunset theme in Design. Four new 1600 × 1200 Vice Sunset captures with captions and provenance are in `Screenshots/`. / Paket `ScreenBuddy-2.15.0.0-x64.msix`, offizielle Identität im Partner Center geprüft, Version 2.15.0.0. Vorbereitet am 22.11.2026. Upload, Zertifizierung und Veröffentlichung stehen aus und gelten erst nach Bestätigung im Partner Center als abgeschlossen. Die Texte „Neues in dieser Version“ gelten für 2.15.0. Beschreibung, Funktionen und Stichwörter bleiben gegenüber 2.12.0 unverändert, mit Ausnahme des Vice-Sunset-Themes unter Design. Vier neue 1600 × 1200 Vice-Sunset-Aufnahmen samt Bildunterschriften und Herkunftsnachweis liegen unter `Screenshots/`.
+Package `ScreenBuddy-2.15.0.0-x64.msix`, official identity verified in Partner Center, version 2.15.0.0. Prepared on 22 November 2026. Upload, certification and publication are pending; do not report complete until confirmed in Partner Center. The “what's new” texts below target 2.15.0. Description, features and keywords remain unchanged from 2.12.0 except for the Vice Sunset theme in Design. Four new 1600 × 1200 Vice Sunset captures with captions and provenance were prepared for this version. / Paket `ScreenBuddy-2.15.0.0-x64.msix`, offizielle Identität im Partner Center geprüft, Version 2.15.0.0. Vorbereitet am 22.11.2026. Upload, Zertifizierung und Veröffentlichung stehen aus und gelten erst nach Bestätigung im Partner Center als abgeschlossen. Die Texte „Neues in dieser Version“ gelten für 2.15.0. Beschreibung, Funktionen und Stichwörter bleiben gegenüber 2.12.0 unverändert, mit Ausnahme des Vice-Sunset-Themes unter Design. Vier neue 1600 × 1200 Vice-Sunset-Aufnahmen samt Bildunterschriften und Herkunftsnachweis wurden für diese Version erstellt.
 
 ### 2.14.0 (vorherige Version / previous version)
 
@@ -82,7 +84,7 @@ MUSIK, SMART HOME UND KI
 EIGENE ANSICHTEN, PLUGINS UND DESIGN
 • Eigene Ansichten: Im nativen Editor kombinierst du Einzelkacheln für System, Listen, Spotify, Home Assistant und KI im Raster zu eigenen Seiten – je Display, mit Rückgängig/Wiederholen und einem Touch-Ziel je Kachel.
 • Plugins: zusätzliche Seiten aus deklarativen Plugins mit Zonen-Layout; der integrierte, signierte Plugin-Katalog ist abschaltbar, und installierte Plugins bleiben aus, bis du sie aktivierst.
-• Design: Hell oder Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material-, Vice-Sunset- und Taktik-HUD-Profile.
+• Design: Sechs Themes in Hell und Dunkel mit anpassbaren Farben. Standard ist FuchsLabs im dunklen Modus.
 • Neu: globale Animationsrate von 5 bis 60 Bildern pro Sekunde (Standard 30) unter Einstellungen → Anzeige → Animationen. Sie gilt für sichtbare Animationen wie Hardware-HUD, KI-Status, Spotify und Seitenübergänge. Der Wert ist ein Ziel, keine Garantie; das serielle USB-Display überträgt bauartbedingt deutlich langsamer.
 
 KOSTENLOSE ANDROID-COMPANION-APP
@@ -95,7 +97,7 @@ DATENSCHUTZ UND SICHERHEIT
 • Keine Telemetrie, kein ScreenBuddy-Konto, normaler Betrieb ohne Administratorrechte.
 • Zugangsdaten werden mit Windows-DPAPI verschlüsselt gespeichert.
 • Die lokale Einstellungsschnittstelle ist nur auf diesem PC erreichbar; der Companion-Dienst ist standardmäßig aus.
-• Netzwerkzugriffe entstehen durch Integrationen, die du selbst einrichtest, und durch den abschaltbaren Plugin-/Theme-Katalog; Updates liefert der Microsoft Store.
+• Netzwerkzugriffe entstehen durch Integrationen, die du selbst einrichtest, und durch den abschaltbaren Plugin-Katalog; Updates liefert der Microsoft Store.
 
 GUT ZU WISSEN
 • Viele Seiten benötigen ein eigenes Konto oder einen eigenen kostenlosen API-Schlüssel beim jeweiligen Dienst (z. B. Discord-Bot, Steam, OpenXBL, TMDB, Spotify, Home Assistant). Hilfen dazu stehen direkt neben den Eingabefeldern und in der eingebauten, bebilderten Anleitung.
@@ -119,7 +121,7 @@ GUT ZU WISSEN
 12. KI-Status für Claude Code und Codex über lokale Hooks
 13. Eigene Ansichten: Kacheln im nativen Editor zu eigenen Seiten kombinieren, je Display
 14. Plugins mit Zonen-Layout und signiertem, abschaltbarem Plugin-Katalog
-15. Designs: Hell, Dunkel, an Windows anpassen, eigene Themes sowie Cupertino-, Fluent-, Material-, Vice-Sunset- und Taktik-HUD-Profile
+15. Designs: Sechs Themes in Hell und Dunkel mit anpassbaren Farben. Standard ist FuchsLabs im dunklen Modus.
 16. Touch-Unterstützung auf Monitoren: wischen, tippen und passende Ziele öffnen
 17. Kostenlose Android-Companion-App für Handy, Tablet und Android-TV, auch mehrere Geräte gleichzeitig
 18. Native Windows-Einstellungen in Deutsch und Englisch mit Live-Vorschau und bebilderter Anleitung
@@ -223,7 +225,7 @@ MUSIC, SMART HOME AND AI
 CUSTOM VIEWS, PLUGINS AND DESIGN
 • Custom views: in the native editor you combine single tiles for system, lists, Spotify, Home Assistant and AI on a grid into your own pages – per display, with undo/redo and a touch target per tile.
 • Plugins: additional pages from declarative plugins with a zone layout; the integrated, signed plugin catalogue can be switched off, and installed plugins stay off until you enable them.
-• Design: light or dark, match Windows, custom themes and Cupertino, Fluent, Material, Vice Sunset or Taktik-HUD profiles.
+• Design: Six themes with light and dark modes and adjustable colors. The default is FuchsLabs in dark mode.
 • New: global animation rate from 5 to 60 frames per second (default 30) under Settings → Display → Animations. It applies to visible animations such as the Hardware HUD, AI status, Spotify and page transitions. The value is a target, not a guarantee; the serial USB display transfers considerably more slowly by design.
 
 FREE ANDROID COMPANION APP
@@ -236,7 +238,7 @@ PRIVACY AND SECURITY
 • No telemetry, no ScreenBuddy account, normal operation without administrator rights.
 • Credentials are stored encrypted with Windows DPAPI.
 • The local settings interface is reachable only on this PC; the Companion service is off by default.
-• Network access comes from the integrations you set up yourself and from the plugin/theme catalogue, which can be switched off; updates are delivered by the Microsoft Store.
+• Network access comes from the integrations you set up yourself and from the plugin catalogue, which can be switched off; updates are delivered by the Microsoft Store.
 
 GOOD TO KNOW
 • Many pages need your own account or your own free API key with the respective service (for example a Discord bot, Steam, OpenXBL, TMDB, Spotify, Home Assistant). Help is shown right next to the input fields and in the built-in illustrated guide.
@@ -260,7 +262,7 @@ GOOD TO KNOW
 12. AI status for Claude Code and Codex through local hooks
 13. Custom views: combine tiles into your own pages in the native editor, per display
 14. Plugins with zone layout and a signed plugin catalogue that can be switched off
-15. Designs: light, dark, match Windows, custom themes, plus Cupertino, Fluent, Material, Vice Sunset and Taktik-HUD profiles
+15. Designs: Six themes with light and dark modes and adjustable colors. The default is FuchsLabs in dark mode.
 16. Touch support on monitors: swipe, tap and open matching targets
 17. Free Android Companion app for phone, tablet and Android TV, including several devices at once
 18. Native Windows settings in English and German with live preview and an illustrated guide

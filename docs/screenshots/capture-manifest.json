@@ -3,7 +3,7 @@
   "app_sha256": "51e783ebf4a66bbfda9bf8c36baf118ba6d4c9e45985bd081e50834199ce19d3",
   "renderer_sha256": "d14a466da0802dee03c690ddb09f2b12b1684958e75fc373e56934236fad872b",
   "hardware_evidence": false,
-  "note": "Current renderer demo exports plus the guide-referenced native menu captures; native captures were anonymized after release testing. No physical USB-panel photograph.",
+  "note": "Historical release captures and local Rute test renders. The original build metadata applies only to the historical images. No physical USB-panel photograph.",
   "images": [
     {
       "path": "docs/screenshots/display-bf6-dunkel.png",
@@ -27,28 +27,33 @@
     },
     {
       "path": "anleitung/bilder/ha_display.png",
-      "sha256": "42a565aeb484c5a82d50954477bb661a655dd8743e94ba65e041287a862d3483",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "acb157cfeced98e8c1870e0dd9cf44f8244f6236e26e3f8336b43d10cb4f0670",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/page_system.png",
-      "sha256": "dac08603167fbcc8b515a1fe3f0638fad142f346a3a1869ceca6cd2204ed0c21",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "14a380dbb20c5187498a41b8a13827ed273b1e47101a601c760502b7304ee03f",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/page_blogs.png",
-      "sha256": "2adfb507d3dde8a7f66da4ef386f308362367c8ddf7f695b120239f2be1413d9",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "2083b08cdc7daa07277f0e890ffbcf358125b8ca17a86ae770710b2ec305c64c",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/page_friends.png",
-      "sha256": "8e62081d54904438ff1c25d4fe8ffd7a1d9fa470f494b00eb1b5f3c6bc5af5f8",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "a8f3fd143c8b0394cfb6afe8310064bc60cad99ec77432f2ddd51752c6827d80",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/page_bf6.png",
-      "sha256": "2a8481d2ea8a1c886e7626024e3ee4131d58784295e503c9815458de54c76dcc",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "498c8fc193de15e1717f5cb3a3fce46582d33d261aadae2cbd3ea00bf56bb30a",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "docs/screenshots/en/display-bf6-dark.png",
@@ -72,28 +77,33 @@
     },
     {
       "path": "anleitung/bilder/en/ha_display.png",
-      "sha256": "534f3377ff6d8193eff882d029f8ce4f112955b1bba1a903d3a54668ab3a8470",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "5002c6b1901c0e7c6e7c3f5bfa5ca7c711398c0a9169ea205e88ef39cfc636df",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/en/page_system.png",
-      "sha256": "17f42ae7ec1383383cb9d137a7553540416763d489554fdb5e5ffac154507e79",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "ccb8cc61f3e3aae4057c3c1328ec51d19ea68f9172ae6c8959ca9f0d101f5e50",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/en/page_blogs.png",
-      "sha256": "e87890120324f322424c96483316267f4e2d0f6c7c2caf2dadf92dc8af46dd2c",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "5bba229912211d44c9da0555b642eb087b0bd51b3a3f21f8d168a114039fbe96",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/en/page_friends.png",
-      "sha256": "bf8884dfb15ffd84a80e02671b1a7b4f44324e004a8b428b186f480504036596",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "fbe8729df5379322a8ab485089009493236752e52261f52ddac6a2631079a8a2",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/en/page_bf6.png",
-      "sha256": "2c42b4a10da9517dd99352c1df5877f43322267b9f635a08fcd2559cefe7cff5",
-      "source": "current C++ renderer; fixed synthetic test fixture"
+      "sha256": "98c223e5a5a2888738e4d5a9869678cd95031c961ef36f1038c42d190deb9908",
+      "source": "Rute · fl-tests render",
+      "hardware_evidence": false
     },
     {
       "path": "anleitung/bilder/app.png",
