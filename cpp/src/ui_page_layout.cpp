@@ -461,7 +461,7 @@ private:
         const auto& cfg=host_->config();
         if(!cfg.is_object() || !cfg.contains("display") || !cfg["display"].is_object()) return "default";
         const auto& d=cfg["display"];
-        return d.value("theme",std::string())+"|"+std::to_string(std::hash<std::string>{}(d.contains("theme_inline")?d["theme_inline"].dump():std::string()));
+        return d.value("theme",std::string())+"|"+std::to_string(std::hash<std::string>{}(d.contains("theme_colors")?d["theme_colors"].dump():std::string()));
     }
     std::string page_key() const { return catalog_?"b:"+catalog_->key:"p:"+base_.id; }
     std::string thumb_key(const std::string& id) const { return page_key()+"|"+id+"|192x108|"+theme_identity(); }

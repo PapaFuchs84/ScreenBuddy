@@ -15,6 +15,7 @@
 #include "resources.h"
 #include "rss.h"
 #include "sysinfo.h"
+#include "theme.h"
 #include "util.h"
 #include "spotify.h"
 #include "winsetup.h"
@@ -22,6 +23,18 @@
 namespace fl {
 
 namespace {
+
+// Farben aller Themes (Hell/Dunkel je Stil, Windows) für die Farbanpassung der Einstellungsseite
+ojson theme_presets() {
+    ojson out = ojson::object();
+    for (const auto& key : theme::all_keys()) {
+        const auto colors = theme::resolve(key).colors;
+        ojson one = ojson::object();
+        for (const char* ck : theme::COLOR_KEYS) one[ck] = theme::to_hex(*colors.slot(ck));
+        out[key] = one;
+    }
+    return out;
+}
 
 // Meldungstexte, die i18n übersetzt (wie Version 1.x: nur Werte in Objekten, Listen bleiben unverändert)
 ojson tr_messages(const ojson& data) {
@@ -215,7 +228,7 @@ bool SettingsServer::start() {
             ojson dp = ojson::object();
             if (body.is_object() && body.contains("display") && body["display"].is_object())
                 for (auto& [k, v] : body["display"].items())
-                    if (k == "theme" || k == "color_base" || config::is_color_key(k)) dp[k] = v;
+                    if (k == "theme" || k == "theme_colors") dp[k] = v;
             merged = config::merge(app.cfg(), {{"display", dp}})["display"];
         } catch (const std::exception& e) {
             json_reply(res, {{"ok", false}, {"error", e.what()}}, 400);
@@ -226,7 +239,7 @@ bool SettingsServer::start() {
     svr.Get("/api/display/options", [&app](const httplib::Request&, httplib::Response& res) {
         // Angeschlossene Bildschirme, Touch-Fähigkeit und die Farben der Vorlagen
         auto [w, h] = app.size();
-        json_reply(res, {{"monitors", monitors_json()}, {"touch", touch_info()}, {"presets", render::presets_json()}, {"size", {w, h}}});
+        json_reply(res, {{"monitors", monitors_json()}, {"touch", touch_info()}, {"presets", theme_presets()}, {"size", {w, h}}});
     });
     svr.Post("/api/display/touch-setup", [&app](const httplib::Request&, httplib::Response& res) {
         if (!touch_info().value("available", false))

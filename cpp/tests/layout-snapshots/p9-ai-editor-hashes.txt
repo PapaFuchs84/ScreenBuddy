@@ -1,2 +1,2 @@
-custom-editor-ai.de 31be2e083225c5a6
-custom-editor-ai.en 2cb8c635aeefd468
+custom-editor-ai.de fbfa26562aef3e85
+custom-editor-ai.en e9b8651ba1e100fa

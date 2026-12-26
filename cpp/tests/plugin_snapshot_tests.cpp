@@ -49,8 +49,7 @@ constexpr Size kSizes[] = {{"landscape", 480, 320}, {"portrait", 320, 480},
 
 Image draw(const plugins::Page& page, const ThemeCase& theme_case, const Size& size, bool sample) {
     std::lock_guard lock(render::mutex());
-    if (theme_case.inline_theme.is_null()) render::apply_theme({{"theme", theme_case.name}});
-    else render::apply_theme({{"theme_inline", theme_case.inline_theme}});
+    render::apply_theme(theme_case.display);
     return plugins::draw_page(page, size.w, size.h, sample);
 }
 
@@ -116,21 +115,15 @@ int main(int argc, char** argv) {
     const auto themes = theme_cases();
     { // P7b-0: Kontrast additiv, ohne die bestehenden Snapshot-Schlüssel zu ändern.
         std::lock_guard lock(render::mutex());
-        render::apply_theme({{"theme",theme::DEFAULT_ID}});
-        check_contrast(contrast_input(theme::DEFAULT_ID));
+        render::apply_theme({{"theme","material-dunkel"}});
+        check_contrast(contrast_input("material-dunkel"));
         CHECK(render::theme().style==theme::Style::Material);
         CHECK(theme::contrast(render::theme().accent,render::theme().card)>=4.5);
     }
     for (const auto& theme_case : themes) {  // every theme must be valid and pass the text contrast rule (>= 4.5:1)
-        if (!theme_case.inline_theme.is_null()) {
-            std::string err;
-            auto parsed_theme = theme::parse(theme_case.inline_theme, err);
-            CHECK(parsed_theme);
-            if (!parsed_theme) { std::printf("Invalid theme %s: %s\n", theme_case.name.c_str(), err.c_str()); continue; }
-        }
+        CHECK(theme::valid_theme_key(theme_case.display.value("theme", std::string())));
         std::lock_guard lock(render::mutex());  // contrast of what the renderer really uses (built-in hell/dunkel included)
-        if (theme_case.inline_theme.is_null()) render::apply_theme({{"theme", theme_case.name}});
-        else render::apply_theme({{"theme_inline", theme_case.inline_theme}});
+        render::apply_theme(theme_case.display);
         check_contrast(contrast_input(theme_case.name));
     }
     {  // built-in "windows" key resolved with fixed settings (the registry is never read): light, dark, accent, high contrast
@@ -141,18 +134,15 @@ int main(int argc, char** argv) {
         theme::WindowsSettings plain;           // no accent
         theme::WindowsSettings high = light;
         high.high_contrast = true;
-        const theme::Store store(fs::temp_directory_path() / "fl-plugin-snapshot-no-themes");  // never created or read
         const std::pair<const char*, const theme::WindowsSettings*> windows_cases[] = {
             {"windows-light", &light}, {"windows-dark", &dark}, {"windows-no-accent", &plain}, {"windows-high-contrast", &high}};
         for (const auto& [name, settings] : windows_cases) {
-            const auto resolved = theme::resolve("windows", store, settings);
+            const auto resolved = theme::resolve("windows", ojson(), settings);
             CHECK(resolved.found);
             check_contrast(contrast_input(name, resolved));
         }
-        for (bool is_dark : {false, true})  // dark profile palettes of the optional styles
-            for (auto style : {theme::Style::Cupertino, theme::Style::Fluent, theme::Style::Material})
-                check_contrast(contrast_input(std::string("profile-") + theme::style_name(style) + (is_dark ? "-dark" : "-light"),
-                    theme::resolve_custom(make_custom("p", style, is_dark, theme::profile_palette(style, is_dark)))));
+        for (const auto& key : theme::all_keys())  // every theme key, light and dark (resolved, corrected like the renderer)
+            if (key != "windows") check_contrast(contrast_input("key-" + key, theme::resolve(key)));
     }
     for (const auto& [key, seen] : g_known_findings) {
         CHECK(seen);
@@ -175,8 +165,8 @@ int main(int argc, char** argv) {
                 auto cfg=config::defaults();
                 for(auto section:{"companion","system","discord","friends","bf6","rss","streaming","homeassistant","spotify"}) cfg[section]["enabled"]=false;
                 cfg["ui"]["update_check"]=false; cfg["ui"]["port"]=18865;
-                cfg["display"]["theme"]=tc.name;
-                if(!tc.inline_theme.is_null()) cfg["display"]["theme_inline"]=tc.inline_theme;
+                cfg["display"]["theme"]=tc.display["theme"];
+                if(tc.display.contains("theme_colors")) cfg["display"]["theme_colors"]=tc.display["theme_colors"];
                 const auto temp=fs::temp_directory_path()/("fl-editor-preview-"+std::to_string(_getpid()));
                 struct Cleanup { fs::path path; ~Cleanup() { std::error_code ec; fs::remove_all(path,ec); CHECK(!ec); } } cleanup{temp};
                 App app(cfg,temp/"test.toml",nullptr,temp/"preview");
@@ -217,7 +207,7 @@ int main(int argc, char** argv) {
         if (parsed) for (const auto& tc:themes) for (const auto& size:kSizes) {
             plugins::RenderContext ctx;auto page=plugins::render_page(*parsed.manifest,ctx);
             std::lock_guard lk(render::mutex());
-            ojson dp={{"theme",tc.name}};if(!tc.inline_theme.is_null())dp["theme_inline"]=tc.inline_theme;
+            ojson dp=tc.display;
             render::apply_theme(dp);
             using namespace plugins::schedule;
             std::vector<ZoneChoice> choices{{"main","eins",{},Shape::cut,1}};
@@ -589,8 +579,7 @@ int main(int argc, char** argv) {
     auto draw_hooked = [](const plugins::Page& page, const ThemeCase& theme_case, const Size& size, bool sample,
                           const plugins::testing::DrawHooks& hooks) {
         std::lock_guard lock(render::mutex());
-        if (theme_case.inline_theme.is_null()) render::apply_theme({{"theme", theme_case.name}});
-        else render::apply_theme({{"theme_inline", theme_case.inline_theme}});
+        render::apply_theme(theme_case.display);
         return plugins::testing::draw_page(page, size.w, size.h, sample, hooks);
     };
     auto load_page = [&](const char* file) -> std::optional<plugins::Page> {
@@ -835,7 +824,7 @@ int main(int argc, char** argv) {
     if (update) {
         fs::create_directories(snapshots);
         std::ofstream out(hash_file, std::ios::binary);
-        out << "# Render snapshot baseline (FNV-1a 64 of size+ARGB pixels), themes dunkel (reference, unprefixed) hell windows custom custom-cupertino custom-fluent custom-material (prefixed), sizes landscape portrait landscape-small portrait-small, clock 12:34, date 2026-01-01. Rewrite: fl-plugin-snapshot-tests update\n";
+        out << "# Render snapshot baseline (FNV-1a 64 of size+ARGB pixels), themes dunkel (reference, unprefixed) hell windows custom material-dunkel cupertino-hell fluent-dunkel vice-hell taktik-dunkel (prefixed), sizes landscape portrait landscape-small portrait-small, clock 12:34, date 2026-01-01. Rewrite: fl-plugin-snapshot-tests update\n";
         for (const auto& [name, entry] : actual) {
             out << name << ' ' << entry.first << '\n';
             write_png(snapshots / (name + ".png"), entry.second);

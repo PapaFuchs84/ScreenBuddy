@@ -132,7 +132,7 @@ Sie erscheint in einem nativen Win32-Fenster (Direct2D/DirectWrite, ohne WebView
 | **Updates & Autostart** | installierte Version mit Update-Prüfung (**Automatisch nach Updates suchen**, **Jetzt nach Updates suchen**, **Release-Seite öffnen**), **Mit Windows starten**, Hersteller-App beenden/Autostart abschalten, **Neu starten**, **Beenden**. Sprache und Hell/Dunkel des Fensters stehen oben rechts. |
 | **Übersicht** | Kennzahlen (Display verbunden, Auflösung, aktive Quellen, Seiten), Verbindungsstatus von Discord, Steam, Xbox und Home Assistant, Schnellzugriff, „Einrichtung in 3 Schritten“ |
 | **Seiten & Reihenfolge** | Seiten (auch aktivierte Plugins) ein-/ausblenden und mit ▲/▼ sortieren |
-| **Farben & Design** | Hell, Dunkel, „An Windows anpassen“, eigene Themes (Editor, Import/Export) oder signierte Themes direkt aus dem Store (Karte „Themes aus dem Store“), mit Vorschau; siehe [docs/THEMES.md](docs/THEMES.md) |
+| **Farben & Design** | Sechs Themes (FuchsLabs, Material, Cupertino, Fluent, Vice Sunset, Taktik-HUD) in Hell oder Dunkel, „An Windows anpassen“, Farben je Theme und Modus anpassbar, mit Vorschau; siehe [docs/THEMES.md](docs/THEMES.md) |
 | **Freunde** | gemeinsame Liste: Seite an/aus, Discord einbeziehen, Steam- und Xbox-Zugang mit „Verbindung prüfen“ und Anleitung, Personen zusammenführen, Anzeigenamen |
 | **Discord** | Seite an/aus, Bot-Token, Offline-Freunde, Auswahl der Personen aus den Server-Mitgliedern, Server- und Ignorierlisten |
 | **Battlefield 6** | Spieler hinzufügen (PC/PlayStation/Xbox), sofort **Prüfen**, Abrufintervall |

@@ -1,4 +1,4 @@
-material-orange.editor-drag 9077a5ef6a024a0a
-material-orange.editor-drag-trash 0b2a854ae831fc33
-material-orange.editor-spotify 9c7584405c185a0a
-material-orange.editor-system c95b5d5930a181e8
+material-orange.editor-drag bf25b49f17a568df
+material-orange.editor-drag-trash 29e67ac7eac89fef
+material-orange.editor-spotify b7863985cac783d4
+material-orange.editor-system 22be0f989fbf2678

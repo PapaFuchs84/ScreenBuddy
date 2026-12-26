@@ -26,10 +26,7 @@ bool token_is_plaintext(const std::filesystem::path& path);
 ojson merge(const ojson& cfg, const ojson& incoming);  // wirft std::invalid_argument mit verständlicher Meldung
 ojson public_view(const ojson& cfg);                   // ohne Geheimnisse, IDs als Text
 void save(const std::filesystem::path& path, const ojson& cfg);
-bool is_color_key(const std::string& key);             // color_bg … color_muted
-bool standard_theme_pending(const ojson& cfg);
 // Keine Antwort: keinerlei Änderung. Erst nach erfolgreichem Speichern live übernehmen.
-bool save_standard_theme_answer(const std::filesystem::path& path, ojson& cfg, std::optional<bool> answer);
 
 }  // namespace config
 }  // namespace fl

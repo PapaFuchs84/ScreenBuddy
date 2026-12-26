@@ -22,7 +22,7 @@ Die Seiten heißen in allen Themes gleich. Das Design bestimmt, wie du sie errei
 3. Das installierte Theme ist oben bereits ausgewählt. **Speichern & anwenden** übernimmt die Wahl und startet ScreenBuddy neu.
 4. Nach dem Neustart Auswahl und Vorschau kontrollieren. Eigene Theme-Dateien werden sofort gespeichert; **Verwerfen** nimmt die noch nicht angewandte Auswahl zurück und deinstalliert keine Datei.
 
-Der Plugin-Store enthält die Plugin-Verwaltung; Themes stehen unter Farben & Design. Der gemeinsame Schalter **App → Plugin-Store → Plugin-Store verwenden** steuert weiterhin den Abruf beider signierter Kataloge. Ist er aus, dort einschalten und speichern. Ein Store-Theme kann ein reines Farbdesign sein; es muss nicht das gleichnamige Designprofil aktivieren. **Designsystem** im Theme-Editor bestimmt den Aufbau. Hell/Dunkel oben betrifft das Fenster; das Farbschema unter Farben & Design betrifft die Displayausgabe. Mit **Windows** können Windows-Systemfarben die eigene Palette ersetzen.
+Plugins stehen im Plugin-Store; Themes unter Design. Der Schalter **App → Plugin-Store → Plugin-Store verwenden** steuert den Abruf des signierten Plugin-Katalogs. Ist er aus, dort einschalten und speichern. Jedes Theme bringt seinen Aufbau mit (z. B. Cupertino, Fluent, Material). Hell/Dunkel oben betrifft das Fenster; das Theme unter Design betrifft die Displayausgabe. Mit **An Windows anpassen** bestimmen Windows-Systemfarben die Palette. Eigene Farben stellt die Karte „Farben anpassen“ je Theme und Modus ein.
 
 ## Bilder
 

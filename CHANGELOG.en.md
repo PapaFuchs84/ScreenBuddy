@@ -6,9 +6,10 @@ All notable changes to the app. Format based on [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
-- **New "Rute" design (FuchsLabs brand guideline):** new app icon and logo (three displays, mark with a fox tail), colours and Commissioner typeface per guideline, app colour petrol teal `#0092AB`. Applies to the window, web UI, installer, tray icon and Store logos. The earlier themes (Vice, Tactical, Cupertino, Fluent, Material) stay selectable.
+- **New "Rute" design (FuchsLabs brand guideline):** new app icon and logo (three displays, mark with a fox tail), colours and Commissioner typeface per guideline, app colour petrol teal `#0092AB`. Applies to the window, web UI, installer, tray icon and Store logos. The default theme is "FuchsLabs" (dark).
 - **The companion is now called "ScreenBuddy Companion"** and follows the same design (header in tile colour, light/dark by system, new info line with version and homepage). Package id unchanged.
 - Guide wording: "ScreenBuddy icon" instead of "fox icon".
+- **Theming slimmed down:** six themes (FuchsLabs, Material, Cupertino, Fluent, Vice Sunset, Tactical HUD), each in light and dark, plus "Match Windows". Colours can be adjusted per theme and mode (`display.theme_colors`). Removed: theme store, theme editor with import/export and the "set new default?" prompt. Old settings (`eigen`, `custom:<id>`, legacy keys) are converted automatically on start; Vice and Tactical get new light variants. See [Themes](docs/THEMES.md).
 
 ## [2.19.1] - 2026-12-16
 

@@ -50,11 +50,7 @@ const Theme& Theme::get(bool dark) {
 }
 
 void Kit::use_design(const ojson& display) {
-    auto resolved = fl::theme::resolve(display.value("theme", std::string("hell")), fl::theme::Store());
-    if(display.contains("theme_inline")) {
-        std::string error;
-        if(auto t=fl::theme::parse(display["theme_inline"],error)) resolved=fl::theme::resolve_custom(*t);
-    }
+    auto resolved = fl::theme::resolve(display.value("theme", std::string("hell")), display.contains("theme_colors") ? display["theme_colors"] : ojson());
     design = fl::theme::design(resolved.style);
     designed_ = resolved.style != fl::theme::Style::FuchsLabs;
     for (auto& f : formats_) f.Reset();

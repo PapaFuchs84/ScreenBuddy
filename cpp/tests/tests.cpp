@@ -69,12 +69,12 @@ static void test_config() {
     ojson cfg = config::load(tmp);
     CHECK_EQ(cfg["ui"]["port"].get<int>(), 8765);
     CHECK_EQ(cfg["display"]["pages"].size(), 10u);
-    ojson in = {{"display", {{"brightness", "250"}, {"theme", "dunkel"}, {"color_bg", "#aabbcc"}}},
+    ojson in = {{"display", {{"brightness", "250"}, {"theme", "dunkel"}, {"theme_colors", {{"dunkel", {{"bg", "#aabbcc"}}}}}}},
                 {"discord", {{"token", "geheim"}, {"guild_ids", {"123456789012345678", " ", "5"}}}},
                 {"rss", {{"feeds", {"a.de", "a.de", " b.de "}}}}};
     ojson m = config::merge(cfg, in);
     CHECK_EQ(m["display"]["brightness"].get<int>(), 100);
-    CHECK_EQ(m["display"]["color_bg"].get<std::string>(), std::string("#AABBCC"));
+    CHECK_EQ(m["display"]["theme_colors"]["dunkel"]["bg"].get<std::string>(), std::string("#AABBCC"));
     CHECK_EQ(m["discord"]["guild_ids"].size(), (size_t)2);
     CHECK_EQ(m["rss"]["feeds"].size(), (size_t)2);
     // Streaming-Neustarts: Standardwerte, Region, Anbieter-Zeilen, Key-Prüfung
@@ -959,7 +959,7 @@ static void test_render(const fs::path& out) {
     write("setup-arbeit.png", installer::preview_png(true, true, 1, tr("Dateien werden kopiert …"), 1.0f));
     write("setup-fehler.png", installer::preview_png(false, false, 3,
         tr("Die laufende App ließ sich nicht beenden. Bitte über das ScreenBuddy-Symbol beenden und erneut versuchen."), 1.0f));
-    render::set_theme("eigen", {{"header", "#202020"}, {"bg", "#FFFFFF"}});
+    render::apply_theme({{"theme", "hell"}, {"theme_colors", {{"hell", {{"header", "#202020"}, {"bg", "#FFFFFF"}}}}}});
     render::Renderer r(480, 320, "Eigen");
     save_png(out / "480x320-eigen-freunde.png", r.render_friends(render::demo_friends(), 0, true, "", 1792606500));
     render::set_theme("hell");
@@ -967,17 +967,12 @@ static void test_render(const fs::path& out) {
 
 static void test_themes() {
     namespace th = theme;
-    // Same palette, different structural profiles: strict input, round-trip,
-    // geometry and matching row hit targets, independent of color differences.
+    // Gleiche Palette, verschiedene Strukturprofile: Geometrie und passende Zeilen-Trefferflächen, unabhängig von Farben.
     for (auto style : {th::Style::FuchsLabs, th::Style::Cupertino, th::Style::Fluent, th::Style::Material}) {
-        th::Custom source;
-        source.name = "Profile test"; source.base = "hell";
-        source.colors = th::builtin(false); source.style = style;
-        std::string error;
-        auto parsed = th::parse(th::to_json(source), error);
-        CHECK(parsed && parsed->style == style);
-        CHECK(th::resolve_custom(*parsed).style == style);
-        render::apply_theme({{"theme_inline", th::to_json(source)}});
+        const std::string key = th::theme_key(style, false);
+        CHECK(th::valid_theme_key(key) && th::key_style(key) == style && !th::key_dark(key));
+        CHECK(th::resolve(key).style == style);
+        render::apply_theme({{"theme", key}});
         using Sys = render::SysRenderer;
         const auto areas = Sys::regions(480, 320, style);
         for (size_t i = 0; i < areas.size(); ++i) {
@@ -995,29 +990,27 @@ static void test_themes() {
         const int row = style == th::Style::Cupertino ? 48 : style == th::Style::Material ? 52 : 44;
         CHECK(render::Renderer::row_at(480, 320, 36 + row) == 1);
         CHECK(render::Renderer::row_at(480, 320, 35 + row) == 0);
-        auto j = th::to_json(source); j["style"] = "download-and-run";
-        CHECK(!th::parse(j, error));
-        j["style"] = 9; CHECK(!th::parse(j, error));
     }
-    th::Custom legacy; legacy.name = "Cupertino-Stil"; legacy.base = "hell"; legacy.colors = th::builtin(false);
-    std::string profile_error;
-    auto old_starter = th::to_json(legacy); old_starter.erase("style");
-    CHECK(th::parse(old_starter, profile_error)->style == th::Style::Cupertino);
-    auto override_style = th::to_json(legacy); override_style["style"] = "fuchslabs";
-    CHECK(th::parse(override_style, profile_error)->style == th::Style::FuchsLabs);
-    CHECK(th::parse(th::to_json(*th::parse(override_style, profile_error)), profile_error)->style == th::Style::FuchsLabs);
-    for (auto style : {th::Style::Cupertino, th::Style::Fluent, th::Style::Material}) {
+    // Alle Themes gibt es hell und dunkel, gut lesbar und mit passender Helligkeit
+    for (auto style : {th::Style::FuchsLabs, th::Style::Material, th::Style::Cupertino, th::Style::Fluent, th::Style::Vice, th::Style::Taktik}) {
         for (bool dark : {false, true}) {
-            const auto p = th::correct_contrast(th::profile_palette(style, dark));
-            CHECK(th::contrast_warnings(p).empty());
-            CHECK(th::contrast(p.text, p.bg) >= th::MIN_TEXT);
-            CHECK(th::contrast(p.text, p.card) >= th::MIN_TEXT);
-            CHECK(dark ? p.bg.r < 60 : p.bg.r > 200);
+            const std::string key = th::theme_key(style, dark);
+            CHECK(th::valid_theme_key(key) && th::normalize_key(key) == key);
+            const auto r = th::resolve(key);
+            CHECK(r.found && r.dark == dark && r.style == style && r.base == (dark ? "dunkel" : "hell"));
+            CHECK(th::contrast_warnings(r.colors).empty());
+            CHECK(th::contrast(r.colors.text, r.colors.bg) >= th::MIN_TEXT);
+            CHECK(th::contrast(r.colors.text, r.colors.card) >= th::MIN_TEXT);
+            CHECK(th::contrast(th::readable_on(r.colors.header), r.colors.header) >= th::MIN_TEXT);
+            CHECK(dark ? r.colors.bg.r < 90 : r.colors.bg.r > 200);
         }
     }
+    CHECK(th::all_keys().size() == 13);
     render::set_theme("hell");
 
-    // FuchsLabs-CI: Text und Akzentschrift lesbar
+    // FuchsLabs-CI: Text und Akzentschrift lesbar, Standard ist FuchsLabs dunkel
+    CHECK_EQ(std::string(th::DEFAULT_ID), std::string("dunkel"));
+    CHECK(config::defaults()["display"]["theme"] == th::DEFAULT_ID);
     for (bool dark : {false, true}) {
         auto p = th::builtin(dark);
         CHECK(th::contrast(p.text, p.bg) >= th::MIN_TEXT);
@@ -1026,7 +1019,7 @@ static void test_themes() {
     }
     CHECK(th::contrast_warnings(th::builtin(false)).empty());
     CHECK(th::contrast_warnings(th::builtin(true)).empty());
-    // Windows-Farben: Hell/Dunkel, Akzent ersetzt nur accent, Kopfzeile bleibt Fuchs-Orange
+    // Windows-Farben: Hell/Dunkel, Akzent ersetzt nur accent, Kopfzeile bleibt in der ScreenBuddy-Farbe
     th::WindowsSettings w;
     w.light = true; w.has_accent = true; w.accent = {255, 255, 0};   // Gelb auf Hell: müsste korrigiert werden
     auto pl = th::windows_palette(w);
@@ -1062,7 +1055,7 @@ static void test_themes() {
     // Balken-Farbe ≥ 3:1 gegen Hintergrund und Karte
     for (bool light : {true, false}) {
         th::WindowsSettings x; x.light = light; x.has_accent = true; x.accent = {200, 200, 200};
-        auto r = th::resolve("windows", th::Store(fs::temp_directory_path() / "fl-no-such-themes"), &x);
+        auto r = th::resolve("windows", ojson(), &x);
         CHECK(r.windows);
         CHECK(th::contrast(r.bar, r.colors.bg) >= th::MIN_BAR);
         CHECK(th::contrast(r.bar, r.colors.card) >= th::MIN_BAR);
@@ -1077,46 +1070,71 @@ static void test_themes() {
     CHECK(!changed.empty());
     CHECK(!th::contrast_warnings(bad).empty());
 
-    // JSON strikt
-    th::Custom c;
-    c.name = "Mein Design"; c.base = "dunkel"; c.dark = true; c.colors = th::builtin(true);
-    ojson j = th::to_json(c);
-    std::string err;
-    auto back = th::parse(j, err);
-    CHECK(back.has_value());
-    CHECK(back && back->colors == c.colors && back->name == c.name && back->dark);
-    auto bad_json = [&](auto mutate) { ojson x = th::to_json(c); mutate(x); std::string e; return !th::parse(x, e).has_value() && !e.empty(); };
-    CHECK(bad_json([](ojson& x) { x["extra"] = 1; }));
-    CHECK(bad_json([](ojson& x) { x.erase("version"); }));
-    CHECK(bad_json([](ojson& x) { x["version"] = 2; }));
-    CHECK(bad_json([](ojson& x) { x["version"] = "1"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = ""; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = "<b>x</b>"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = "a/b"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = std::string(41, 'a'); }));
-    CHECK(bad_json([](ojson& x) { x["name"] = " lead"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = "tab\there"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = "rtl\xE2\x80\xAE" "x"; }));
-    CHECK(bad_json([](ojson& x) { x["name"] = "\xC3\x28"; }));
-    CHECK(bad_json([](ojson& x) { x["base"] = "windows"; }));
-    CHECK(bad_json([](ojson& x) { x["dark"] = "yes"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = "#FFF"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = "red"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = "#GG0000"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = "#12345678"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = " #123456"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["bg"] = 5; }));
-    CHECK(bad_json([](ojson& x) { x["colors"].erase("danger"); }));
-    CHECK(bad_json([](ojson& x) { x["colors"]["glow"] = "#000000"; }));
-    CHECK(bad_json([](ojson& x) { x["colors"] = ojson::array(); }));
-    { std::string e; CHECK(!th::parse(ojson::array(), e).has_value()); }
-    CHECK_EQ(th::slugify("Mein Design!"), std::string("mein-design"));
-    CHECK_EQ(th::slugify("Größe"), std::string("gr-e"));
-    CHECK_EQ(th::slugify("!!!"), std::string("theme"));
-    CHECK_EQ(th::slugify("Windows"), std::string("windows-theme"));
-    CHECK(th::valid_id("abc-1") && !th::valid_id("../x") && !th::valid_id("A") && !th::valid_id("-a") && !th::valid_id("hell") && !th::valid_id(""));
-    CHECK(th::valid_theme_key("hell") && th::valid_theme_key("windows") && th::valid_theme_key("custom:abc"));
-    CHECK(!th::valid_theme_key("custom:../x") && !th::valid_theme_key("Windows") && !th::valid_theme_key("custom:") && !th::valid_theme_key("eigen"));
+    // Schlüssel: neue gelten, alte werden umgesetzt, Unsinn wird abgelehnt
+    CHECK(th::valid_theme_key("hell") && th::valid_theme_key("windows") && th::valid_theme_key("vice-dunkel") && th::valid_theme_key("taktik-hell"));
+    CHECK_EQ(th::normalize_key("material-orange"), std::string("material-dunkel"));
+    CHECK_EQ(th::normalize_key("cupertino"), std::string("cupertino-hell"));
+    CHECK_EQ(th::normalize_key("fluent"), std::string("fluent-hell"));
+    CHECK_EQ(th::normalize_key("vice-sunset"), std::string("vice-dunkel"));
+    CHECK_EQ(th::normalize_key("taktik-hud"), std::string("taktik-dunkel"));
+    for (const char* key : {"custom:abc", "custom:../x", "Windows", "eigen", "blau", "", "hell-dunkel"}) CHECK(!th::valid_theme_key(key));
+    CHECK(!th::resolve("blau").found);
+
+    // Eigene Farbanpassungen je Theme und Modus
+    {
+        const ojson overrides = {{"dunkel", {{"bg", "#123456"}, {"accent", "#abcdef"}}}, {"hell", {{"bg", "nonsense"}}}, {"quatsch", {{"bg", "#000000"}}}};
+        const auto clean = th::sanitize_overrides(overrides);
+        CHECK(clean.contains("dunkel") && !clean.contains("quatsch") && !clean.contains("hell"));
+        CHECK_EQ(clean["dunkel"]["accent"].get<std::string>(), std::string("#ABCDEF"));
+        const auto custom = th::resolve("dunkel", clean);
+        CHECK(custom.colors.bg == Color(0x12, 0x34, 0x56) && custom.colors.accent == Color(0xAB, 0xCD, 0xEF));
+        CHECK(custom.colors.card == th::builtin(true).card && custom.bar == custom.colors.header);
+        CHECK(th::resolve("hell", clean).colors.bg == th::builtin(false).bg);   // andere Modi bleiben unberührt
+        CHECK(th::resolve("material-dunkel", clean).colors == th::resolve("material-dunkel").colors);
+        render::apply_theme({{"theme", "dunkel"}, {"theme_colors", clean}});
+        CHECK(render::theme().bg == Color(0x12, 0x34, 0x56));
+        render::apply_theme({{"theme", "dunkel"}, {"theme_colors", ojson{{"x", 1}}}});   // ungültige Anpassung → Theme gilt
+        CHECK(render::theme().bg == th::builtin(true).bg);
+        render::apply_theme({{"theme", "windows"}});
+        CHECK(render::theme().bar.r + render::theme().bar.g + render::theme().bar.b >= 0);
+        render::set_theme("hell");
+    }
+
+    // Migration alter Einstellungen
+    {
+        ojson cfg = {{"display", {{"theme", "eigen"}, {"color_base", "dunkel"}, {"color_bg", "#101010"}, {"color_card", ""},
+                                  {"color_header", "#00AA00"}, {"color_accent", ""}, {"color_text", "#FFFFFF"}, {"color_muted", ""}}}};
+        CHECK(th::migrate_config(cfg));
+        CHECK_EQ(cfg["display"]["theme"].get<std::string>(), std::string("dunkel"));
+        const auto r = th::resolve("dunkel", cfg["display"]["theme_colors"]);
+        CHECK(r.colors.bg == Color(16, 16, 16) && r.colors.header == Color(0, 170, 0) && r.colors.text == Color(255, 255, 255) &&
+              r.colors.card == brand::FLAECHE_D);
+        CHECK(!th::migrate_config(cfg));   // zweiter Lauf ändert nichts
+        for (auto [old, now] : {std::pair{"material-orange", "material-dunkel"}, {"cupertino", "cupertino-hell"}, {"fluent", "fluent-hell"},
+                                {"vice-sunset", "vice-dunkel"}, {"taktik-hud", "taktik-dunkel"}, {"hell", "hell"}, {"windows", "windows"},
+                                {"custom:gibt-es-nicht", "dunkel"}, {"quatsch", "dunkel"}}) {
+            ojson one = {{"display", {{"theme", old}}}};
+            th::migrate_config(one);
+            CHECK_EQ(one["display"]["theme"].get<std::string>(), std::string(now));
+        }
+    }
+    // Einstellungen: nur gültige Themes, alte Schlüssel werden umgesetzt
+    ojson inc = {{"display", {{"theme", "windows"}}}};
+    CHECK_EQ(config::merge(config::defaults(), inc)["display"]["theme"].get<std::string>(), std::string("windows"));
+    inc["display"]["theme"] = "vice-sunset";
+    CHECK_EQ(config::merge(config::defaults(), inc)["display"]["theme"].get<std::string>(), std::string("vice-dunkel"));
+    for (const char* bad_key : {"custom:../x", "Windows", "custom:", "blau"}) {
+        inc["display"]["theme"] = bad_key;
+        bool threw = false;
+        try { config::merge(config::defaults(), inc); } catch (const std::invalid_argument&) { threw = true; }
+        CHECK(threw);
+    }
+    {
+        ojson colors = {{"display", {{"theme_colors", {{"dunkel", {{"bg", "#abcdef"}, {"glow", "#000000"}}}, {"nope", {{"bg", "#000000"}}}}}}}};
+        const auto merged = config::merge(config::defaults(), colors)["display"]["theme_colors"];
+        CHECK_EQ(merged["dunkel"]["bg"].get<std::string>(), std::string("#ABCDEF"));
+        CHECK(!merged["dunkel"].contains("glow") && !merged.contains("nope"));
+    }
 
     // Statuspunkte der Navigation: reine Einstellungsseiten sind immer grün, abschaltbare folgen ihrem Schalter
     {
@@ -1129,106 +1147,6 @@ static void test_themes() {
             if (id == "store" || id == "game_mode" || id == "ai") CHECK(page->active(on) && !page->active(off));
         }
     }
-    // Mitgelieferte Beispiel-Themes (Stil-Anlehnung): gültig und gut lesbar
-    for (const char* f : {"cupertino-stil", "material-stil", "fluent-stil"}) {
-        std::ifstream in(fs::path(FL_THEME_EXAMPLE_DIR) / (std::string(f) + ".json"), std::ios::binary);
-        std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        auto ex = th::parse(ojson::parse(text, nullptr, false), err);
-        CHECK(ex.has_value());
-        CHECK(ex && th::contrast_warnings(ex->colors).empty());
-    }
-    // Ablage (eigener Ordner, nie die echte Installation)
-    fs::path dir = fs::temp_directory_path() / "fl-test-themes";
-    std::error_code ec;
-    fs::remove_all(dir, ec);
-    th::Store st(dir);
-    CHECK(st.list().empty());
-    th::Custom a = c;
-    CHECK(st.save(a, err) && a.id == "mein-design");
-    th::Custom a2 = c;
-    CHECK(st.save(a2, err) && a2.id == "mein-design-2");   // gleicher Name: eigene Datei
-    CHECK_EQ(st.list().size(), (size_t)2);
-    auto ld = st.load("mein-design");
-    CHECK(ld && ld->colors == c.colors);
-    CHECK(!st.load("../mein-design") && !st.load("nope"));
-    auto dup = st.duplicate("mein-design", err);
-    CHECK(dup && dup->name == "Mein Design (Kopie)" && dup->id != "mein-design");
-    CHECK(st.rename("mein-design", "Neuer Name", err));
-    CHECK(st.load("mein-design") && st.load("mein-design")->name == "Neuer Name");
-    CHECK(!st.rename("mein-design", "<x>", err));
-    fs::path exp = fs::temp_directory_path() / "fl-test-theme-export.json";
-    CHECK(st.export_file("mein-design", exp, err));
-    auto imp = st.import_file(exp, err);
-    CHECK(imp && imp->name == "Neuer Name" && imp->id != "mein-design");
-    auto write_file = [&](const fs::path& p, const std::string& s) { std::ofstream f(p, std::ios::binary); f << s; };
-    write_file(dir / "kaputt.json", "{ nicht json");
-    write_file(dir / "zu-gross.json", std::string(th::MAX_FILE_BYTES + 1, ' '));
-    write_file(dir / "Gross.json", th::to_json(c).dump());
-    std::vector<std::string> problems;
-    auto all = st.list(&problems);
-    CHECK_EQ(problems.size(), (size_t)3);
-    for (auto& t : all) CHECK(th::valid_id(t.id));
-    write_file(exp, std::string(th::MAX_FILE_BYTES + 1, ' '));
-    CHECK(!st.import_file(exp, err));
-    write_file(exp, "{}");
-    CHECK(!st.import_file(exp, err));
-    CHECK(!st.import_file(fs::temp_directory_path() / "fl-test-theme-export.txt", err));
-    CHECK(st.import_text(std::string("\xEF\xBB\xBF") + th::to_json(c).dump(), err).has_value());   // BOM erlaubt
-    CHECK(st.remove("mein-design-2", err) && !st.remove("mein-design-2", err) && !st.remove("../x", err));
-    // Resolve
-    auto rc = th::resolve("custom:mein-design", st);
-    CHECK(rc.found && !rc.windows && rc.dark && rc.colors == c.colors && rc.bar == c.colors.header);
-    CHECK(!th::resolve("custom:gibts-nicht", st).found);
-    CHECK(th::resolve("dunkel", st).dark && !th::resolve("hell", st).dark);
-    // Migration von "Eigene Farben"
-    ojson cfg = {{"display", {{"theme", "eigen"}, {"color_base", "dunkel"}, {"color_bg", "#101010"}, {"color_card", ""},
-                              {"color_header", "#00AA00"}, {"color_accent", ""}, {"color_text", "#FFFFFF"}, {"color_muted", ""}}}};
-    CHECK(th::migrate_config(cfg, st));
-    CHECK_EQ(cfg["display"]["theme"].get<std::string>(), std::string("custom:eigene-farben"));
-    CHECK_EQ(cfg["display"]["color_bg"].get<std::string>(), std::string(""));
-    auto mig = st.load("eigene-farben");
-    CHECK(mig && mig->dark && mig->colors.bg == Color(16, 16, 16) && mig->colors.header == Color(0, 170, 0) &&
-          mig->colors.card == brand::FLAECHE_D);
-    CHECK(!th::migrate_config(cfg, st));
-    // Vorhandenes Theme gleicher ID wird nie überschrieben; nicht beschreibbare Ablage lässt die Einstellung unverändert
-    ojson cfg2 = {{"display", {{"theme", "eigen"}, {"color_base", "hell"}, {"color_bg", "#222222"}}}};
-    CHECK(th::migrate_config(cfg2, st));
-    CHECK_EQ(cfg2["display"]["theme"].get<std::string>(), std::string("custom:eigene-farben-2"));
-    CHECK(st.load("eigene-farben") && st.load("eigene-farben")->colors.bg == Color(16, 16, 16));
-    ojson cfg3 = {{"display", {{"theme", "eigen"}, {"color_bg", "#222222"}}}};
-    {   // Ablage ist eine Datei statt eines Ordners
-        fs::path blocked = fs::temp_directory_path() / "fl-test-themes-blocked";
-        std::ofstream(blocked) << "x";
-        CHECK(!th::migrate_config(cfg3, th::Store(blocked)));
-        CHECK_EQ(cfg3["display"]["theme"].get<std::string>(), std::string("eigen"));
-        CHECK_EQ(cfg3["display"]["color_bg"].get<std::string>(), std::string("#222222"));
-        fs::remove(blocked, ec);
-    }
-    // Einstellungen: nur gültige Themes
-    ojson inc = {{"display", {{"theme", "windows"}}}};
-    CHECK_EQ(config::merge(config::defaults(), inc)["display"]["theme"].get<std::string>(), std::string("windows"));
-    inc["display"]["theme"] = "custom:mein-design";
-    CHECK(config::merge(config::defaults(), inc)["display"]["theme"] == "custom:mein-design");
-    for (const char* bad : {"custom:../x", "Windows", "custom:", "blau"}) {
-        inc["display"]["theme"] = bad;
-        bool threw = false;
-        try { config::merge(config::defaults(), inc); } catch (const std::invalid_argument&) { threw = true; }
-        CHECK(threw);
-    }
-    // Darstellung: Windows-Thema und Vorschau eines ungespeicherten Themes
-    render::apply_theme({{"theme", "windows"}});
-    CHECK(render::theme().bar.r + render::theme().bar.g + render::theme().bar.b >= 0);
-    ojson inl = th::to_json(c);
-    inl["colors"]["bg"] = "#123456";
-    render::apply_theme({{"theme", "hell"}, {"theme_inline", inl}});
-    CHECK(render::theme().bg == Color(0x12, 0x34, 0x56));
-    render::apply_theme({{"theme", "hell"}, {"theme_inline", ojson{{"x", 1}}}});   // ungültige Vorschau → Theme gilt
-    CHECK(render::theme().bg == brand::CREME);
-    render::set_theme("dunkel");
-    CHECK(render::theme().bar == render::theme().orange);
-    render::set_theme("hell");
-    fs::remove_all(dir, ec);
-    fs::remove(exp, ec);
 }
 #include <dpp/dpp.h>
 
@@ -1399,9 +1317,9 @@ static void test_editor_contrast() {
     };
     check(ui::Theme::get(false));
     ui::Kit kit; kit.dark=false;
-    for(auto style:{theme::Style::Cupertino,theme::Style::Fluent,theme::Style::Material}) {
-        theme::Custom t; t.name="Editor"; t.base="hell"; t.style=style; t.colors=theme::profile_palette(style,false);
-        kit.use_design({{"theme_inline",theme::to_json(t)}}); check(kit.theme());
+    for(auto key:theme::all_keys()) {
+        if(key=="windows") continue;
+        kit.dark=theme::key_dark(key); kit.use_design({{"theme",key}}); check(kit.theme());
     }
     kit.use_design({{"theme",theme::DEFAULT_ID}});kit.dark=true;check(kit.theme());
     kit.dark=false;
@@ -1419,46 +1337,26 @@ static void test_vice_font() {
     CHECK(c.textlength("Vice Sunset", b) != c.textlength("Vice Sunset", s));
 }
 static void test_standard_theme() {
-    const auto root=fs::temp_directory_path()/("fl-standard-theme-"+std::to_string(GetCurrentProcessId()));
-    fs::create_directories(root);const auto path=root/"config.toml";fs::remove(path);
-    auto fresh=config::load(path);
-    CHECK(fresh["display"]["theme"]==theme::DEFAULT_ID);CHECK(!config::standard_theme_pending(fresh));
-    auto legacy=[&](const std::string& display) {std::ofstream out(path);out<<display<<"\n[ui]\nsettings_theme = \"hell\"\n";out.close();return config::load(path);};
-    auto old=legacy("[display]\ntheme = \"custom:previous\"");
-    CHECK(config::standard_theme_pending(old));CHECK(old["display"]["theme"]=="custom:previous");
-    const auto unchanged=old;
-    CHECK(!config::save_standard_theme_answer(path,old,std::nullopt));CHECK(old==unchanged);
-    CHECK(config::save_standard_theme_answer(path,old,false));CHECK(old["display"]["theme"]=="custom:previous");
-    CHECK(old["ui"]["settings_theme"]=="hell");CHECK(!config::standard_theme_pending(config::load(path)));
-    CHECK(!config::save_standard_theme_answer(path,old,true));CHECK(old["display"]["theme"]=="custom:previous");
-    old=legacy("[display]");CHECK(old["display"]["theme"]=="hell");
-    CHECK(config::save_standard_theme_answer(path,old,true));CHECK(old["display"]["theme"]==theme::DEFAULT_ID);
-    CHECK(old["ui"]["settings_theme"]=="dunkel");CHECK(!config::standard_theme_pending(config::load(path)));
-    old=legacy("[display]\ntheme = \"dunkel\"");const auto before=old;
-    bool failed=false;try {config::save_standard_theme_answer(root/"missing"/"config.toml",old,true);}catch(const std::exception&){failed=true;}
-    CHECK(failed);CHECK(old==before);
-    for(bool en:{false,true}) {auto prompt=theme::default_prompt(en);CHECK(!prompt.default_yes);CHECK(prompt.no==(en?L"No":L"Nein"));CHECK(prompt.title==(en?L"Set the new default?":L"Neuen Standard setzen?"));}
-    const auto resolved=theme::resolve(theme::DEFAULT_ID,theme::Store(root/"themes"));
-    CHECK(resolved.found && resolved.dark && resolved.style==theme::Style::Material);
+    CHECK(config::defaults()["display"]["theme"]==theme::DEFAULT_ID);
+    const auto resolved=theme::resolve(theme::DEFAULT_ID);
+    CHECK(resolved.found && resolved.dark && resolved.style==theme::Style::FuchsLabs);
     CHECK(resolved.colors.accent==brand::AKTION_D);CHECK(theme::contrast_warnings(resolved.colors).empty());
     for(auto bg:{resolved.colors.bg,resolved.colors.card}) {
         CHECK(theme::contrast(resolved.colors.text,bg)>=4.5);CHECK(theme::contrast(resolved.colors.muted,bg)>=4.5);
         CHECK(theme::contrast(resolved.colors.accent,bg)>=4.5);CHECK(theme::contrast(resolved.bar,bg)>=3);
     }
-    const auto taktik=theme::resolve(theme::TAKTIK_ID,theme::Store(root/"themes"));
-    CHECK(theme::valid_theme_key(theme::TAKTIK_ID));CHECK(taktik.found && taktik.dark && taktik.style==theme::Style::Taktik);
+    const auto taktik=theme::resolve("taktik-dunkel");
+    CHECK(theme::valid_theme_key("taktik-dunkel"));CHECK(taktik.found && taktik.dark && taktik.style==theme::Style::Taktik);
     CHECK(std::string(theme::style_name(taktik.style))=="taktik");CHECK(theme::parse_style("taktik")==theme::Style::Taktik);
     CHECK((taktik.colors.bg==Color{16,24,30}));CHECK((taktik.colors.card==Color{25,36,44}));CHECK((taktik.colors.accent==Color{255,145,66}));
     // Der Zeichner muss den Schlüssel selbst annehmen, sonst fällt er still auf Hell zurück.
-    render::apply_theme({{"theme",theme::TAKTIK_ID}});CHECK(render::theme().style==theme::Style::Taktik);
+    render::apply_theme({{"theme","taktik-dunkel"}});CHECK(render::theme().style==theme::Style::Taktik);
     render::apply_theme({{"theme","hell"}});
     CHECK(!res::get(res::TAKTIK_SCENE_JPG).empty());
     CHECK(taktik_scene_background(240,120)->w==240 && taktik_scene_background(240,120)->h==120);
     CHECK(taktik_scene_header(240,17)->w==240 && taktik_scene_intro(240,160)->h==160);
-    for(auto key:{"cupertino","fluent","vice-sunset",theme::TAKTIK_ID,"hell","dunkel"}) {CHECK(theme::valid_theme_key(key));CHECK(theme::resolve(key,theme::Store(root/"themes")).found);}
-    fs::remove_all(root);
-}
-int main(int argc, char** argv) {
+    for(auto key:theme::all_keys()) {CHECK(theme::valid_theme_key(key));CHECK(theme::resolve(key).found);}
+}int main(int argc, char** argv) {
     wchar_t aiModule[MAX_PATH];GetModuleFileNameW(nullptr,aiModule,MAX_PATH);
     if(std::filesystem::path(aiModule).filename()==L"codex.exe" || std::filesystem::path(aiModule).filename()==L"claude.exe") return ai_cli_fixture(argc,argv);
     if(argc>=2 && std::string(argv[1])=="ai-cli-test") return test_ai_cli(false);

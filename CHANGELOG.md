@@ -6,9 +6,10 @@ Alle nennenswerten Änderungen an der App. Format angelehnt an [Keep a Changelog
 
 ## [Unveröffentlicht]
 
-- **Neues Design „Rute“ (FuchsLabs-Markenrichtlinie):** neues App-Icon und Logo (drei Displays, Zeichen mit Fuchsschweif), Farben und Schrift Commissioner nach Richtlinie, App-Farbe Petrol-Türkis `#0092AB`. Gilt für Fenster, Web-Oberfläche, Installer, Infobereich und Store-Logos. Die früheren Themes (Vice, Taktik, Cupertino, Fluent, Material) bleiben wählbar.
+- **Neues Design „Rute“ (FuchsLabs-Markenrichtlinie):** neues App-Icon und Logo (drei Displays, Zeichen mit Fuchsschweif), Farben und Schrift Commissioner nach Richtlinie, App-Farbe Petrol-Türkis `#0092AB`. Gilt für Fenster, Web-Oberfläche, Installer, Infobereich und Store-Logos. Standard-Theme ist „FuchsLabs“ (Dunkel).
 - **Companion heißt jetzt „ScreenBuddy Companion“** und folgt demselben Design (Kopfzeile in Kachelfarbe, Hell/Dunkel nach System, neue Info-Zeile mit Version und Homepage). Paket-ID unverändert.
 - Anleitungstexte: „ScreenBuddy-Symbol“ statt „Fuchs-Symbol“.
+- **Theming verschlankt:** sechs Themes (FuchsLabs, Material, Cupertino, Fluent, Vice Sunset, Taktik-HUD), jedes in Hell und Dunkel, plus „An Windows anpassen“. Farben lassen sich je Theme und Modus einzeln anpassen (`display.theme_colors`). Entfernt: Theme-Store, Theme-Editor samt Import/Export und die Abfrage „Neuen Standard setzen?“. Alte Einstellungen (`eigen`, `custom:<id>`, alte Schlüssel) werden beim Start automatisch umgesetzt; Vice und Taktik haben neue helle Varianten. Siehe [Themes](docs/THEMES.md).
 
 ## [2.19.1] - 2026-12-16
 

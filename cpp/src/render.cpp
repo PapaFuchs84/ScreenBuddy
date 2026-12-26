@@ -49,14 +49,6 @@ std::string num(std::optional<double> v, int decimals = 0, const std::string& un
 const std::map<std::string, std::string> STATUS_LABEL = {
     {"online", "Online"}, {"idle", "Abwesend"}, {"dnd", "Bitte nicht stören"}, {"offline", "Offline"}};
 
-struct Preset {
-    Color bg, card, header, accent, text, muted;
-};
-const std::map<std::string, Preset> PRESETS = {
-    {"hell", {brand::GRUND, brand::FLAECHE, brand::AKTION, brand::AKTION, brand::TEXT, brand::TEXT2}},
-    {"dunkel", {brand::GRUND_D, brand::FLAECHE_D, brand::AKTION, brand::AKTION_D, brand::TEXT_D, brand::TEXT2_D}},
-};
-
 // Einmal beim Laden: helles Design als Ausgangszustand
 struct InitTheme {
     InitTheme() { set_theme("hell"); }
@@ -180,33 +172,9 @@ void set_resolved(const theme::Resolved& r) {
 }
 
 void apply_theme(const ojson& dp) {
-    auto str = [&](const char* k, const char* def) {
-        return dp.contains(k) && dp[k].is_string() ? dp[k].get<std::string>() : std::string(def);
-    };
-    if (dp.contains("theme_inline") && dp["theme_inline"].is_object()) {   // ungespeicherte Vorschau des Theme-Editors
-        std::string err;
-        if (auto t = theme::parse(dp["theme_inline"], err)) { set_resolved(theme::resolve_custom(*t)); return; }
-    }
-    const std::string key = str("theme", "hell");
-    if (key == theme::DEFAULT_ID || key == "cupertino" || key == "fluent" || key == theme::VICE_ID || key == theme::TAKTIK_ID || key == "windows" || key.rfind("custom:", 0) == 0) {
-        set_resolved(theme::resolve(key, theme::Store()));
-    } else if (key == "eigen") {
-        std::map<std::string, std::string> custom;
-        for (const char* k : {"bg", "card", "header", "accent", "text", "muted"}) custom[k] = str((std::string("color_") + k).c_str(), "");
-        set_theme(str("color_base", "hell"), custom);
-    } else {
-        set_theme(key);
-    }
+    const std::string wanted = dp.contains("theme") && dp["theme"].is_string() ? dp["theme"].get<std::string>() : std::string("hell");
+    set_resolved(theme::resolve(wanted, dp.contains("theme_colors") ? dp["theme_colors"] : ojson()));
 }
-
-ojson presets_json() {
-    ojson out = ojson::object();
-    for (auto& [name, p] : PRESETS)
-        out[name] = {{"bg", hex_color(p.bg)}, {"card", hex_color(p.card)}, {"header", hex_color(p.header)},
-                     {"accent", hex_color(p.accent)}, {"text", hex_color(p.text)}, {"muted", hex_color(p.muted)}};
-    return out;
-}
-
 std::string clean_text(const std::string& text) {
     std::u32string out;
     for (char32_t o : to_u32(text)) {

@@ -55,9 +55,8 @@ const ojson& defaults() {
                         {"output", "serial"}, {"monitor", ""}, {"touch", true}, {"outputs", ojson::array()},
                         // sync: lokale Ausgänge zeigen dieselbe Seite wie der erste (eigenes Layout je Ausgang); aus = eigene Seitenrotation je Ausgang
                         {"sync", true},
-                        // Eigene Farben (theme = "eigen"): Vorlage plus #RRGGBB-Werte; leer = Farbe der Vorlage
-                        {"color_base", "hell"}, {"color_bg", ""}, {"color_card", ""}, {"color_header", ""},
-                        {"color_accent", ""}, {"color_text", ""}, {"color_muted", ""}};
+                        // Eigene Farbanpassungen je Theme und Modus: {"dunkel": {"accent": "#RRGGBB", …}}; fehlt eine Farbe, gilt die des Themes
+                        {"theme_colors", ojson::object()}};
         j["system"] = {{"enabled", true}, {"hardware_hud", false}, {"hardware_hud_fps", 60},
                        {"hud_colors", "theme"}, {"hud_color_primary", ""}, {"hud_color_secondary", ""}, {"hud_color_background", ""}, {"title", "System"}, {"net_adapter", ""}, {"net_unit", "bit"},
                        {"disk", "C:"}, {"cpu_temp_sensor", ""}, {"cpu_fan_sensor", ""}};
@@ -80,7 +79,7 @@ const ojson& defaults() {
         j["companion"] = {{"enabled", false}, {"port", 8777}, {"page_seconds", 15}, {"pages", PAGES}, {"sync", true}, {"keepout", {{"top",0},{"right",0},{"bottom",0},{"left",0}}}};
         j["ui"] = {{"enabled", true}, {"port", 8765}, {"setup_done", false}, {"language", "de"}, {"update_check", true}, {"plugin_store", true},
                    // Darstellung des nativen Einstellungsfensters: auto = wie Windows
-                   {"settings_theme", "auto"}, {"standard_theme_choice", "new"}};
+                   {"settings_theme", "auto"}};
         return j;
     }();
     return d;
@@ -101,22 +100,14 @@ static const std::map<Key, std::vector<std::string>> CHOICES = {
     {{"display", "orientation"}, {"landscape", "reverse_landscape", "portrait", "reverse_portrait"}},
     {{"system", "net_unit"}, {"bit", "byte"}},
     {{"system", "hud_colors"}, {"theme", "neon", "custom"}},
-    {{"display", "color_base"}, {"hell", "dunkel"}},
     {{"display", "page_transition"}, {"auto", "fade", "slide", "none"}},
     {{"display", "output"}, {"serial", "monitor", "network"}},
     {{"ui", "language"}, {"de", "en"}},
     {{"ui", "settings_theme"}, {"auto", "hell", "dunkel", "windows"}},
-    {{"ui", "standard_theme_choice"}, {"new", "pending", "accepted", "declined"}},
 };
 static const std::set<Key> ID_LISTS = {{"discord", "guild_ids"}, {"discord", "friend_ids"}, {"discord", "ignore_ids"}};
 static const std::vector<Key> SECRETS = {{"discord", "token"}, {"friends", "steam_api_key"}, {"friends", "xbox_api_key"}, {"friends", "psn_npsso"},
                                          {"homeassistant", "token"}, {"streaming", "api_key"}};
-
-bool is_color_key(const std::string& key) {
-    static const std::set<std::string> k = {"color_bg", "color_card", "color_header", "color_accent", "color_text",
-                                            "color_muted"};
-    return k.count(key) > 0;
-}
 
 static bool is_secret(const std::string& sec, const std::string& key) {
     return std::find(SECRETS.begin(), SECRETS.end(), Key{sec, key}) != SECRETS.end();
@@ -248,7 +239,6 @@ ojson load(const std::filesystem::path& path) {
     if (std::filesystem::exists(path, ec)) {
         // Alte Installationen behalten auch bei fehlendem theme-Schlüssel ihren alten Standard.
         cfg["display"]["theme"] = "hell";
-        cfg["ui"]["standard_theme_choice"] = "pending";
         user = read_toml(path);
         for (auto& [sec, vals] : user.items()) {
             if (!vals.is_object()) continue;
@@ -258,6 +248,7 @@ ojson load(const std::filesystem::path& path) {
         // Inspect the user document rather than defaults: an old explicit 60 must survive migration.
         import_animation_fps(cfg, user);
     }
+    theme::migrate_config(cfg);   // alte Theme-Schlüssel und eigene Farben → neue Schlüssel und display.theme_colors
     migrate_outputs(cfg, user);
     for (auto& [sec, key] : SECRETS) cfg[sec][key] = secure::unprotect(py_str(cfg[sec].value(key, ojson(""))));
     // Seiten, die eine ältere Konfiguration noch nicht kennt (z. B. "friends"), hinten anhängen
@@ -279,18 +270,6 @@ ojson load(const std::filesystem::path& path) {
         if (!std::count(pages.begin(), pages.end(), p)) pages.push_back(p);
     cfg["display"]["pages"] = pages;
     return cfg;
-}
-
-bool standard_theme_pending(const ojson& cfg) {
-    return cfg.contains("ui") && cfg["ui"].is_object() &&
-        cfg["ui"].contains("standard_theme_choice") && cfg["ui"]["standard_theme_choice"] == "pending";
-}
-bool save_standard_theme_answer(const std::filesystem::path& path, ojson& cfg, std::optional<bool> answer) {
-    if(!answer || !standard_theme_pending(cfg)) return false;
-    auto next=cfg;
-    next["ui"]["standard_theme_choice"]=*answer?"accepted":"declined";
-    if(*answer) {next["display"]["theme"]=theme::DEFAULT_ID;next["ui"]["settings_theme"]="dunkel";}
-    save(path,next);cfg=std::move(next);return true;
 }
 
 bool token_is_plaintext(const std::filesystem::path& path) {
@@ -331,6 +310,10 @@ static ojson coerce(const std::string& sec, const std::string& key, const ojson&
             out[edge] = v;
         }
         return out;
+    }
+    if (sec == "display" && key == "theme_colors") {
+        if (!value.is_object()) throw std::invalid_argument("Objekt erwartet / object required");
+        return theme::sanitize_overrides(value);
     }
     if (def.is_boolean()) {
         if (value.is_boolean()) return value;
@@ -443,11 +426,13 @@ static ojson coerce(const std::string& sec, const std::string& key, const ojson&
     }
     if (k == Key{"streaming", "api_key"} && !v.empty() && tmdb::key_kind(v) == tmdb::KeyKind::None)
         throw std::invalid_argument("Ungültiger TMDB-Key");
-    if (k == Key{"display", "theme"} && !(v == "eigen" || theme::valid_theme_key(v)))
-        throw std::invalid_argument("erlaubt: material-orange, cupertino, fluent, hell, dunkel, windows, custom:<id>");
+    if (k == Key{"display", "theme"}) {
+        v = theme::normalize_key(v);
+        if (v.empty()) throw std::invalid_argument("erlaubt: hell, dunkel, <stil>-hell, <stil>-dunkel (material, cupertino, fluent, vice, taktik), windows");
+    }
     if (auto it = CHOICES.find(k); it != CHOICES.end() && !std::count(it->second.begin(), it->second.end(), v))
         throw std::invalid_argument("erlaubt: " + join(it->second, ", "));
-    if (((sec == "display" && is_color_key(key)) || (sec == "system" && key.rfind("hud_color_", 0) == 0)) && !v.empty()) {
+    if ((sec == "system" && key.rfind("hud_color_", 0) == 0) && !v.empty()) {
         static const std::regex rx("#[0-9a-fA-F]{6}");
         if (!std::regex_match(v, rx)) throw std::invalid_argument("Farbe als #RRGGBB erwartet");
         for (auto& c : v) c = (char)toupper((unsigned char)c);
